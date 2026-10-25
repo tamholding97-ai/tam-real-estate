@@ -559,7 +559,8 @@ export async function appleSignIn(input: AppleBody, req: SignInRequest, locale: 
 export async function refresh(refreshToken: string): Promise<AuthTokens> {
   const outcome = await withTransaction(async (tx) => {
     const session = await lockSessionByHash(hashToken(refreshToken), tx);
-    if (!session) throw refreshInvalid();
+    // A website session (cookie) can't be swapped for app tokens
+    if (!session || session.device_name === "Website") throw refreshInvalid();
     if (session.revoked_at) {
       if (session.revoked_reason === "rotated") {
         await revokeFamily(session.family_id, "reuse_detected", tx);

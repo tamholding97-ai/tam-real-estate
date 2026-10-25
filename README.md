@@ -12,12 +12,46 @@ dashboard/       Next.js staff dashboard (English / Arabic, light / dark)       
 dashboard-api/   API for the dashboard: staff, roles, settings, website accounts      :4010
 mobile-api/      API for website accounts: sign-up, sign-in, profile (tam.com.qa/api/) :4110
 database/        PostgreSQL migrations, seeds and the migration runner
+documents/       the Company Profile files (private, git-ignored)
 deploy/          Hostinger VPS: setup, nginx, PM2, deploy script and guide
 prototype/       The dashboard prototype: the spec for every dashboard screen
 ```
 
 Both APIs share one PostgreSQL database. The dashboard talks only to the Dashboard API; the website's
 accounts use the Mobile API.
+Both APIs share one PostgreSQL database. The spec for every screen is the TAM development brief and
+the dashboard prototype.
+
+## TAM: website accounts (added to the base)
+
+Visitors create a free account on tam.com.qa to request viewings and send enquiries (brief §3). In
+the base these are "members"; the dashboard calls them **Website accounts**.
+
+- **Mobile API, `/api/v1/website/...`** (`mobile-api/src/modules/website/`): create account (name,
+  email, phone, password 8+, consent; no code), sign in (8 wrong passwords lock it for 10 minutes),
+  sign out, me, My requests, request a viewing (today or later, morning / afternoon / evening),
+  send an enquiry, Company Profile documents and downloads (name, email, phone; no account needed).
+  New requests and downloads are emailed to `LEADS_EMAIL_TO` (info@tam.com.qa).
+- **Sign-in is an httpOnly cookie** (`tam_session`, 30 days with "Keep me signed in"), stored hashed in
+  `member_sessions`. Requests that change something must come from `WEBSITE_ORIGINS` (CSRF). The app's
+  bearer tokens still work, should TAM get a phone app.
+- **The website calls `/api/v1/website/...` on its own address**: nginx sends `/api/v1/` to port 4110
+  on the server; in development `WEBSITE_API_URL=http://localhost:4110` in `website/.env.local` does
+  the same. `website/src/lib/account-api.js` has every call ready for the pages.
+- **Dashboard → Website accounts**: list with requests count and a Locked badge; a page per account
+  with its requests and downloads; **Unlock** and **Set new password** (the website's "Forgot
+  password?" sends visitors to the team).
+- **Database**: `002_website_accounts` (members.source `website`, consent, lockout; `property_requests`,
+  `website_documents`, `document_requests`); seeds `003_project_roles` (Employee, Editor, Client) and
+  `004_website_accounts`.
+- **Tests**: `mobile-api/tests/website.e2e.test.mjs`.
+
+### Next modules (brief §4)
+
+Properties and units · Clients, leases and payments · Employees and targets · Inquiries & leads and
+Viewing requests (stage, owner, notes on `property_requests`) · Website content editors (draft,
+publish, history) · Chat support · Visitor statistics (cookieless) · Client portal · Add as a client ·
+Per-person permission overrides.
 
 ## What's included
 

@@ -10,6 +10,8 @@ export interface AuthMember {
   mustChangePassword: boolean;
   /** The sign-in (session family) the access token belongs to */
   sessionFamily: string;
+  /** bearer: the app's access token · cookie: signed in on the website */
+  via?: "bearer" | "cookie";
 }
 
 export interface MemberCredentials {

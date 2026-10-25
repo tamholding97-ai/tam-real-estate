@@ -13,6 +13,7 @@ import { fail } from "@/lib/response";
 import type { AuthMember } from "@/modules/auth/auth.types";
 import { markActive } from "@/modules/auth/auth.repository";
 import { touchDevice } from "@/modules/devices/devices.repository";
+import { assertWebsiteOrigin } from "@/modules/website/website.session";
 import { authenticate } from "./auth.middleware";
 
 type Params = Record<string, string | string[]>;
@@ -116,6 +117,8 @@ export function route<P extends Params = Params>(fn: (ctx: Context<P>) => Promis
       if (!options.skipVersionCheck) await assertSupportedApp(ctx.client);
       const member = await authenticate(req);
       memberId = member.id;
+      // Website (cookie) requests that change something must come from the website itself (CSRF)
+      if (member.via === "cookie" && req.method !== "GET" && req.method !== "HEAD") assertWebsiteOrigin(req);
       // A runaway app loop or a stolen token can't hammer the API: 300 requests a minute per member
       if (hitRateLimit(`member:${member.id}`, 300, 60_000)) throw Errors.tooManyAttempts();
       const { deviceId, appVersion, locale } = ctx.client;

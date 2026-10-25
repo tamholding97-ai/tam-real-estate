@@ -19,3 +19,7 @@ coverage/
 
 # Members' private card photos (local development)
 uploads-private/
+
+# Company Profile files (private; on the server they live in DOCUMENTS_DIR)
+/documents/*
+!/documents/README.md

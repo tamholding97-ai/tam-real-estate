@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { AlertCircle, Download, KeyRound, Pencil, ShieldCheck, ShieldOff, Smartphone, ToggleRight, UserPlus, Users } from "lucide-react";
+import { AlertCircle, Download, Globe, KeyRound, Lock, LockOpen, Pencil, ShieldCheck, ShieldOff, Smartphone, ToggleRight, UserPlus, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -25,17 +25,18 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useRouter } from "@/i18n/navigation";
 import { membersService } from "@/services/members.service";
 import { useMembers } from "../hooks/use-members";
-import { LastActiveCell, TimeOnAppCell } from "./activity-cells";
+import { LastActiveCell } from "./activity-cells";
 import { MemberDialog } from "./member-dialog";
 import { MemberStatusDialog, statusTargets } from "./member-status-dialog";
 import { SegmentBar } from "./segment-bar";
 import { TwoFactorOffDialog } from "./two-factor-off-dialog";
+import { SetPasswordDialog, UnlockDialog } from "./website-account-dialogs";
 
 // A click on a button, link or field inside a row does only that; anywhere else opens the member
 const isControl = (e) => Boolean(e.target.closest("button, a, input, select, [role=dialog]"));
 
 export const STATUS_TONES = { active: "success", suspended: "danger", deactivated: "neutral", deleted: "neutral" };
-const SOURCE_ICONS = { mobile_app: Smartphone, admin: UserPlus };
+const SOURCE_ICONS = { website: Globe, mobile_app: Smartphone, admin: UserPlus };
 const NO_FILTERS = { search: "", source: "", dateFrom: "", dateTo: "" };
 const dateFormat = { month: "short", day: "numeric", year: "numeric" };
 // Actions stay in view while the wide table scrolls sideways (solid background, soft edge shadow)
@@ -63,6 +64,8 @@ export function MembersView() {
   const [editing, setEditing] = useState(null);
   const [statusMember, setStatusMember] = useState(null);
   const [twoFactorMember, setTwoFactorMember] = useState(null);
+  const [unlockMember, setUnlockMember] = useState(null);
+  const [passwordMember, setPasswordMember] = useState(null);
   const [exporting, setExporting] = useState(false);
   const { page, setPage, pageSize, setPageSize, resetPage } = usePagination("members");
   const filters = useFilters(NO_FILTERS, { onChange: resetPage });
@@ -132,7 +135,7 @@ export function MembersView() {
           <Field label={t("members.columns.source")} htmlFor="mf-source">
             <Select id="mf-source" value={f.source} onChange={filters.set("source")}>
               <option value="">{t("members.allSources")}</option>
-              {["mobile_app", "admin"].map((s) => (
+              {["website", "admin"].map((s) => (
                 <option key={s} value={s}>
                   {t(`members.source.${s}`)}
                 </option>
@@ -179,7 +182,7 @@ export function MembersView() {
                   <SortableTh column="name" {...sortProps}>{t("members.columns.member")}</SortableTh>
                   <SortableTh column="status" {...sortProps}>{t("members.columns.status")}</SortableTh>
                   <SortableTh column="lastActive" {...sortProps}>{t("members.columns.lastActive")}</SortableTh>
-                  <SortableTh column="timeOnApp" {...sortProps}>{t("members.columns.timeOnApp")}</SortableTh>
+                  <Th>{t("members.columns.requests")}</Th>
                   <SortableTh column="source" {...sortProps}>{t("members.columns.source")}</SortableTh>
                   <SortableTh column="createdAt" {...sortProps}>{t("members.columns.joined")}</SortableTh>
                   {canManage && (
@@ -224,6 +227,12 @@ export function MembersView() {
                         <Badge tone={STATUS_TONES[member.status] ?? "neutral"} dot>
                           {t(`members.status.${member.status}`)}
                         </Badge>
+                        {member.locked && (
+                          <Badge tone="warning" className="ms-1">
+                            <Lock className="size-3" aria-hidden />
+                            {t("members.locked")}
+                          </Badge>
+                        )}
                         {changed && (
                           <p className="text-muted mt-1 text-xs whitespace-nowrap">
                             {member.closedByMember
@@ -237,9 +246,7 @@ export function MembersView() {
                       <Td>
                         <LastActiveCell at={member.lastActiveAt} />
                       </Td>
-                      <Td>
-                        <TimeOnAppCell seconds={member.timeOnAppSeconds} />
-                      </Td>
+                      <Td className="text-[13px] tabular-nums">{format.number(member.requests ?? 0)}</Td>
                       <Td className="text-[13px] whitespace-nowrap">
                         <span className="text-muted inline-flex items-center gap-1.5">
                           <SourceIcon className="size-3.5" aria-hidden />
@@ -256,7 +263,14 @@ export function MembersView() {
                       <Td className="text-muted text-[13px] whitespace-nowrap">{format.dateTime(new Date(member.createdAt), dateFormat)}</Td>
                       {canManage && (
                         <Td className={cn(STICKY_END, "bg-surface group-hover:bg-[color-mix(in_srgb,var(--color-paper)_50%,var(--color-surface))]")}>
-                          <MemberActions member={member} onEdit={() => setEditing(member)} onStatus={() => setStatusMember(member)} onTwoFactorOff={() => setTwoFactorMember(member)} />
+                          <MemberActions
+                            member={member}
+                            onEdit={() => setEditing(member)}
+                            onStatus={() => setStatusMember(member)}
+                            onTwoFactorOff={() => setTwoFactorMember(member)}
+                            onUnlock={() => setUnlockMember(member)}
+                            onSetPassword={() => setPasswordMember(member)}
+                          />
                         </Td>
                       )}
                     </tr>
@@ -275,6 +289,8 @@ export function MembersView() {
           <MemberDialog member={editing} onClose={() => setEditing(null)} />
           <MemberStatusDialog member={statusMember} onClose={() => setStatusMember(null)} />
           <TwoFactorOffDialog member={twoFactorMember} onClose={() => setTwoFactorMember(null)} />
+          <UnlockDialog member={unlockMember} onClose={() => setUnlockMember(null)} />
+          <SetPasswordDialog member={passwordMember} onClose={() => setPasswordMember(null)} />
         </>
       )}
     </>
@@ -282,7 +298,7 @@ export function MembersView() {
 }
 
 /** Edit, turn off two-step verification, change status. Deleted (by the member): nothing to change. */
-export function MemberActions({ member, onEdit, onStatus, onTwoFactorOff }) {
+export function MemberActions({ member, onEdit, onStatus, onTwoFactorOff, onUnlock, onSetPassword }) {
   const t = useTranslations("members.actions");
   const icon = "size-4";
   if (member.status === "deleted") return null;
@@ -297,6 +313,16 @@ export function MemberActions({ member, onEdit, onStatus, onTwoFactorOff }) {
       <Button variant="ghost" size="icon" onClick={onEdit} aria-label={t("edit", { name: member.name })}>
         <Pencil className={icon} />
       </Button>
+      {member.locked && onUnlock && (
+        <Button variant="ghost" size="icon" onClick={onUnlock} aria-label={t("unlockLabel", { name: member.name })} tooltip={t("unlock")}>
+          <LockOpen className={icon} />
+        </Button>
+      )}
+      {onSetPassword && (
+        <Button variant="ghost" size="icon" onClick={onSetPassword} aria-label={t("setPasswordLabel", { name: member.name })} tooltip={t("setPassword")}>
+          <KeyRound className={icon} />
+        </Button>
+      )}
       {member.twoFactorEnabled && (
         <Button variant="ghost" size="icon" onClick={onTwoFactorOff} aria-label={t("twoFactorOffLabel", { name: member.name })} tooltip={t("twoFactorOff")}>
           <ShieldOff className={icon} />

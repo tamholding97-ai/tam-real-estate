@@ -27,6 +27,14 @@ const ERRORS: Record<string, Text> = {
   PHONE_ALREADY_EXISTS: { en: "An account with this mobile number already exists.", ar: "يوجد حساب برقم الجوال هذا." },
   CONTACT_UNCHANGED: { en: "This is already on your account.", ar: "هذا موجود في حسابك بالفعل." },
   PHONE_CHANGE_NEEDS_CODE: { en: "Confirm the new mobile number with the code sent to it.", ar: "أكّد رقم الجوال الجديد بالرمز المرسل إليه." },
+  ACCOUNT_LOCKED: {
+    en: "Too many wrong passwords. Sign-in is locked for 10 minutes; try again later or contact us.",
+    ar: "محاولات خاطئة كثيرة. تم إيقاف تسجيل الدخول لمدة 10 دقائق؛ حاول لاحقًا أو تواصل معنا.",
+  },
+  ORIGIN_NOT_ALLOWED: { en: "This request must come from the website.", ar: "يجب أن يأتي هذا الطلب من الموقع." },
+  CONSENT_REQUIRED: { en: "Please agree to be contacted by our team.", ar: "يرجى الموافقة على تواصل فريقنا معك." },
+  DATE_IN_PAST: { en: "Choose today or a later date.", ar: "اختر تاريخ اليوم أو تاريخًا لاحقًا." },
+  DOCUMENT_NOT_FOUND: { en: "This document isn't available.", ar: "هذا المستند غير متاح." },
   INVALID_CREDENTIALS: {
     en: "Invalid credentials. Please check your details and try again.",
     ar: "بيانات غير صحيحة. يرجى التحقق من بياناتك والمحاولة مرة أخرى.",
@@ -97,6 +105,12 @@ const FIELDS: Record<string, Text> = {
   page: { en: "Page", ar: "الصفحة" },
   pageSize: { en: "Page size", ar: "حجم الصفحة" },
   message: { en: "Message", ar: "الرسالة" },
+  consent: { en: "Consent", ar: "الموافقة" },
+  kind: { en: "Request type", ar: "نوع الطلب" },
+  propertySlug: { en: "Property", ar: "العقار" },
+  propertyName: { en: "Property", ar: "العقار" },
+  preferredDate: { en: "Date", ar: "التاريخ" },
+  timeSlot: { en: "Time", ar: "الوقت" },
 };
 
 /** Messages for successful answers that carry one (two-factor authentication). */
@@ -133,6 +147,7 @@ const LABELS: Record<string, Record<string, Text>> = {
     deleted: { en: "Deleted", ar: "محذوف" },
   },
   source: {
+    website: { en: "Signed up on the website", ar: "التسجيل عبر الموقع" },
     mobile_app: { en: "Signed up in the app", ar: "التسجيل عبر التطبيق" },
     admin: { en: `Added by ${APP_NAME.en}`, ar: `أُضيف من قبل ${APP_NAME.ar}` },
   },

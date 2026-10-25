@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { AlertCircle, BarChart3, FileCheck2, History, Smartphone, UserRound } from "lucide-react";
+import { AlertCircle, BarChart3, ClipboardList, History, Lock, Smartphone, UserRound } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -17,24 +17,25 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { useScreenLabel } from "@/hooks/use-screen-label";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
-import { FEATURES } from "@/lib/features";
 import { useMemberProfile, useMemberSection } from "../hooks/use-members";
 import { MemberDialog } from "./member-dialog";
 import { MemberStatusDialog } from "./member-status-dialog";
 import { MemberActions, STATUS_TONES } from "./members-view";
 import { TwoFactorOffDialog } from "./two-factor-off-dialog";
+import { SetPasswordDialog, UnlockDialog } from "./website-account-dialogs";
 
 // The tabs: each shows one or more sections (tables), every one in pages, newest first. A project
 // adds its own sections (and the API's member-profile SECTIONS) here.
+// TAM website accounts: their requests and downloads first, then sign-ins and notifications.
 const TABS = [
-  { key: "devices", icon: Smartphone, sections: ["signIns", "devices", "sessions"] },
-  { key: "activity", icon: History, sections: ["activity", "notifications", ...(FEATURES.feedback ? ["feedback"] : [])] },
-  { key: "legal", icon: FileCheck2, sections: ["legal"] },
+  { key: "requests", icon: ClipboardList, sections: ["requests", "downloads"] },
+  { key: "signIns", icon: Smartphone, sections: ["signIns"] },
+  { key: "activity", icon: History, sections: ["notifications"] },
 ];
 const TAB_COUNT = {
-  devices: (c) => c.signIns + c.devices + c.sessions,
-  activity: (c) => c.activity + c.notifications + (FEATURES.feedback ? c.feedback : 0),
-  legal: (c) => c.legal,
+  requests: (c) => (c.requests ?? 0) + (c.downloads ?? 0),
+  signIns: (c) => c.signIns,
+  activity: (c) => c.notifications,
 };
 
 /** Members -> one member: details, what they accepted, numbers, and their history in tabs. */
@@ -46,8 +47,8 @@ export function MemberDetailView({ id }) {
   const errorMessage = useErrorMessage();
   const { can } = useAuth();
   const { data, isPending, isError, error, refetch } = useMemberProfile(id);
-  const [tab, setTab] = useState("devices");
-  const [dialog, setDialog] = useState(null); // "edit" | "status" | "twoFactor"
+  const [tab, setTab] = useState("requests");
+  const [dialog, setDialog] = useState(null); // "edit" | "status" | "twoFactor" | "unlock" | "password"
 
   const crumbs = [{ label: t("nav.items.members"), href: "/members" }, { label: data?.member.name ?? t("members.detail.title") }];
 
@@ -77,7 +78,7 @@ export function MemberDetailView({ id }) {
       </>
     );
 
-  const { member, counts, notificationsOff, legal } = data;
+  const { member, counts } = data;
   const date = (v) => (v ? format.dateTime(new Date(v), { dateStyle: "medium" }) : "—");
   const item = (label, value) => (
     <div key={label} className="min-w-0">
@@ -99,17 +100,30 @@ export function MemberDetailView({ id }) {
             <Badge tone={STATUS_TONES[member.status] ?? "neutral"} dot>
               {t(`members.status.${member.status}`)}
             </Badge>
+            {member.locked && (
+              <Badge tone="warning">
+                <Lock className="size-3" aria-hidden />
+                {t("members.lockedUntil", { time: format.dateTime(new Date(member.lockedUntil), { timeStyle: "short" }) })}
+              </Badge>
+            )}
           </div>
           <p className="text-muted mt-0.5 text-sm" dir="ltr">
             {[member.email, member.phone].filter(Boolean).join(" · ") || "—"}
           </p>
         </div>
         {can("members.manage") && (
-          <MemberActions member={member} onEdit={() => setDialog("edit")} onStatus={() => setDialog("status")} onTwoFactorOff={() => setDialog("twoFactor")} />
+          <MemberActions
+            member={member}
+            onEdit={() => setDialog("edit")}
+            onStatus={() => setDialog("status")}
+            onTwoFactorOff={() => setDialog("twoFactor")}
+            onUnlock={() => setDialog("unlock")}
+            onSetPassword={() => setDialog("password")}
+          />
         )}
       </div>
 
-      <div className="mb-5 grid gap-4 lg:grid-cols-3">
+      <div className="mb-5 grid gap-4 lg:grid-cols-2">
         <Panel className="p-5">
           <h2 className="text-ink mb-3 flex items-center gap-2 font-semibold">
             <UserRound className="size-4" aria-hidden />
@@ -119,35 +133,12 @@ export function MemberDetailView({ id }) {
             {item(t("members.detail.joined"), date(member.createdAt))}
             {item(t("members.detail.source"), t(`members.source.${member.source}`))}
             {item(t("members.detail.lastActive"), member.lastActiveAt ? format.relativeTime(new Date(member.lastActiveAt), now) : t("members.detail.never"))}
-            {item(t("members.detail.timeOnApp"), `${format.number(Math.round(member.timeOnAppSeconds / 60))} ${t("members.detail.minutes")}`)}
-            {item(t("members.detail.twoFactor"), member.twoFactorEnabled ? t("members.detail.on") : t("members.detail.off"))}
-            {item(t("members.detail.linked"), linked || t("members.detail.none"))}
-            {item(t("members.detail.verified"), [member.emailVerifiedAt && t("members.fields.email"), member.phoneVerifiedAt && t("members.fields.phone")].filter(Boolean).join(", ") || t("members.detail.none"))}
+            {item(t("members.detail.lastLogin"), member.lastLoginAt ? format.relativeTime(new Date(member.lastLoginAt), now) : t("members.detail.never"))}
+            {item(t("members.detail.consent"), member.contactConsentAt ? date(member.contactConsentAt) : t("members.detail.none"))}
+            {item(t("members.detail.failedLogins"), format.number(member.failedLogins ?? 0))}
+            {linked && item(t("members.detail.linked"), linked)}
             {member.statusChangedAt && item(t("members.detail.statusChanged"), `${date(member.statusChangedAt)}${member.statusChangedBy ? ` · ${member.statusChangedBy.name}` : ""}`)}
             {member.closeReason && item(t("members.detail.closeReason"), member.closeReason)}
-          </dl>
-        </Panel>
-
-        <Panel className="p-5">
-          <h2 className="text-ink mb-3 flex items-center gap-2 font-semibold">
-            <FileCheck2 className="size-4" aria-hidden />
-            {t("members.detail.legalTitle")}
-          </h2>
-          <dl className="grid grid-cols-1 gap-y-3">
-            {legal.map((l) =>
-              item(
-                t(`members.detail.legal.${l.kind}`),
-                l.acceptedVersion ? (
-                  <span className={l.upToDate ? "text-success" : "text-warning"}>
-                    {t("members.detail.acceptedVersion", { version: l.acceptedVersion, date: date(l.acceptedAt) })}
-                    {!l.upToDate && ` · ${t("members.detail.latestIs", { version: l.latestVersion })}`}
-                  </span>
-                ) : (
-                  <span className="text-warning">{t("members.detail.notAccepted")}</span>
-                ),
-              ),
-            )}
-            {item(t("members.detail.notificationsOff"), notificationsOff.length ? notificationsOff.map((n) => n.name).join(", ") : t("members.detail.none"))}
           </dl>
         </Panel>
 
@@ -157,11 +148,10 @@ export function MemberDetailView({ id }) {
             {t("members.detail.numbers")}
           </h2>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-            {item(t("members.detail.notifications"), `${format.number(counts.notifications)} (${t("members.detail.unread", { count: counts.unreadNotifications })})`)}
+            {item(t("members.detail.requests"), format.number(counts.requests ?? 0))}
+            {item(t("members.detail.downloads"), format.number(counts.downloads ?? 0))}
             {item(t("members.detail.signIns"), format.number(counts.signIns))}
-            {item(t("members.detail.devices"), format.number(counts.devices))}
-            {item(t("members.detail.sessions"), format.number(counts.sessions))}
-            {FEATURES.feedback && item(t("members.detail.feedback"), format.number(counts.feedback))}
+            {item(t("members.detail.notifications"), `${format.number(counts.notifications)} (${t("members.detail.unread", { count: counts.unreadNotifications })})`)}
           </dl>
         </Panel>
       </div>
@@ -185,6 +175,8 @@ export function MemberDetailView({ id }) {
       <MemberDialog member={dialog === "edit" ? member : null} onClose={() => setDialog(null)} />
       <MemberStatusDialog member={dialog === "status" ? member : null} onClose={() => setDialog(null)} />
       <TwoFactorOffDialog member={dialog === "twoFactor" ? member : null} onClose={() => setDialog(null)} />
+      <UnlockDialog member={dialog === "unlock" ? member : null} onClose={() => setDialog(null)} />
+      <SetPasswordDialog member={dialog === "password" ? member : null} onClose={() => setDialog(null)} />
     </>
   );
 }
@@ -205,6 +197,21 @@ function SectionTable({ memberId, section, showTitle }) {
   const label = (group, value) => (value && t.has(`${group}.${value}`) ? t(`${group}.${value}`) : (value ?? "—"));
 
   const COLUMNS = {
+    requests: [
+      ["when", (r) => <span className="whitespace-nowrap">{when(r.at)}</span>],
+      ["ref", (r) => <span className="font-mono text-[12.5px]" dir="ltr">{r.ref}</span>],
+      ["kind", (r) => label("requestKinds", r.kind)],
+      ["property", (r) => r.property],
+      ["viewing", (r) => (r.preferredDate ? `${format.dateTime(new Date(`${r.preferredDate}T12:00:00`), { dateStyle: "medium" })} · ${label("timeSlots", r.timeSlot)}` : "—")],
+      ["message", (r) => <span className="block max-w-md whitespace-pre-line">{r.message ?? "—"}</span>],
+      ["stage", (r) => <Badge tone={r.stage === "new" ? "warning" : r.stage === "won" ? "success" : "neutral"}>{label("stages", r.stage)}</Badge>],
+    ],
+    downloads: [
+      ["when", (r) => <span className="whitespace-nowrap">{when(r.at)}</span>],
+      ["document", (r) => r.document],
+      ["email", (r) => <span dir="ltr">{r.email}</span>],
+      ["phone", (r) => <span dir="ltr">{r.phone}</span>],
+    ],
     signIns: [
       ["when", (r) => <span className="whitespace-nowrap">{when(r.at)}</span>],
       ["method", (r) => label("signInMethods", r.method)],

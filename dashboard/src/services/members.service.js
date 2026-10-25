@@ -11,7 +11,7 @@ export const membersService = {
   get: (id) => apiFetch(`/api/v1/members/${id}`),
   // The member page: the member, notifications turned off, Terms / Privacy accepted, counts per tab
   profile: (id) => apiFetch(`/api/v1/members/${id}/profile`),
-  // One tab of the member page (signIns, devices, sessions, notifications, feedback, activity, legal), newest first
+  // One tab of the member page (requests, downloads, signIns, devices, sessions, notifications, activity, legal), newest first
   history: (id, section, { page = 1, pageSize = 10 } = {}) => apiFetch(`/api/v1/members/${id}/history/${section}`, { query: { page, pageSize } }),
   // { name, email, phone }
   update: (id, payload) => apiFetch(`/api/v1/members/${id}`, { method: "PUT", body: payload }),
@@ -19,4 +19,8 @@ export const membersService = {
   changeStatus: (id, payload) => apiFetch(`/api/v1/members/${id}`, { method: "PATCH", body: payload }),
   // Turn off the member's two-step verification (lost phone and backup codes)
   disableTwoFactor: (id) => apiFetch(`/api/v1/members/${id}/two-factor/disable`, { method: "POST" }),
+  // Website accounts: unlock sign-in after 8 wrong passwords
+  unlock: (id) => apiFetch(`/api/v1/members/${id}/unlock`, { method: "POST" }),
+  // Website accounts: set a new password { password } (unlocks it and signs it out everywhere)
+  setPassword: (id, payload) => apiFetch(`/api/v1/members/${id}/password`, { method: "POST", body: payload }),
 };

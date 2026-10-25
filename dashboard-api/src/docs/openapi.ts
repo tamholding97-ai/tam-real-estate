@@ -221,7 +221,7 @@ const ROUTES: RouteDoc[] = [
     tag: "Members",
     access: "members.view",
     summary:
-      "One history list: signIns, devices, sessions, notifications, feedback, activity, legal",
+      "One history list: requests, downloads, signIns, devices, sessions, notifications, activity, legal",
     query: PAGE,
   },
   {
@@ -230,6 +230,21 @@ const ROUTES: RouteDoc[] = [
     tag: "Members",
     access: "members.manage",
     summary: "Turn off a member's two-step verification (lost phone)",
+  },
+  {
+    method: "post",
+    path: "/api/v1/members/{id}/unlock",
+    tag: "Members",
+    access: "members.manage",
+    summary: "Website account: unlock sign-in after 8 wrong passwords",
+  },
+  {
+    method: "post",
+    path: "/api/v1/members/{id}/password",
+    tag: "Members",
+    access: "members.manage",
+    summary: "Website account: set a new password (unlocks it and signs it out everywhere)",
+    body: { password: "NewPass2026" },
   },
 
   // ---------------------------------------------------------------- feedback

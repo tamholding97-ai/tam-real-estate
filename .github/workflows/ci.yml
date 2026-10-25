@@ -74,6 +74,8 @@ jobs:
       - name: Mobile API
         run: |
           npm run build:mobile
+          # A stand-in Company Profile file for the download test (the real files aren't in git)
+          mkdir -p documents && echo "%PDF-1.4 test" > documents/company-profile-tam-real-estate.pdf
           (cd mobile-api && SMS_PROVIDER=webhook SMS_WEBHOOK_URL=http://127.0.0.1:4199/sms npx next start -p 4100 > ../mobile-api.log 2>&1 &)
           for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:4100/api/v1/app/version && break; sleep 1; done
 
