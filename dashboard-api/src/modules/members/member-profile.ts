@@ -28,7 +28,10 @@ export const profile = route<{ id: string }>(
            (SELECT count(*)::int FROM notifications WHERE member_id = $1 AND read_at IS NULL) AS "unreadNotifications",
            (SELECT count(*)::int FROM app_feedback WHERE member_id = $1) AS "feedback",
            (SELECT count(*)::int FROM member_usage_events WHERE member_id = $1) AS "activity",
-           (SELECT count(*)::int FROM legal_acceptances WHERE member_id = $1) AS "legal"`,
+           (SELECT count(*)::int FROM legal_acceptances WHERE member_id = $1) AS "legal",
+           (SELECT count(*)::int FROM property_requests WHERE member_id = $1) AS "requests",
+           (SELECT count(*)::int FROM document_requests WHERE member_id = $1
+              OR lower(email) = (SELECT lower(email) FROM members WHERE id = $1)) AS "downloads"`,
         [id],
       ),
       queryRows<{ type_key: string; name_en: string; name_ar: string }>(
@@ -69,6 +72,34 @@ interface Section {
 }
 
 const SECTIONS: Record<string, Section> = {
+  // TAM website: viewing requests and enquiries, newest first
+  requests: {
+    select: `pr.id, pr.ref_no, pr.kind, pr.property_name, to_char(pr.preferred_date, 'YYYY-MM-DD') AS preferred_date, pr.time_slot,
+             pr.message, pr.stage, u.name AS assigned_to_name, pr.email_sent, pr.created_at`,
+    from: `property_requests pr LEFT JOIN users u ON u.id = pr.assigned_to WHERE pr.member_id = $1`,
+    order: `pr.created_at DESC`,
+    present: (r) => ({
+      id: r.id,
+      ref: `${r.kind === "viewing" ? "VR" : "EN"}-${String(r.ref_no).padStart(6, "0")}`,
+      kind: r.kind,
+      property: r.property_name,
+      preferredDate: r.preferred_date,
+      timeSlot: r.time_slot,
+      message: r.message,
+      stage: r.stage,
+      assignedTo: r.assigned_to_name,
+      emailSent: r.email_sent,
+      at: d(r.created_at),
+    }),
+  },
+  // Company Profile downloads by this account, or with its email before signing up
+  downloads: {
+    select: `dr.id, dr.document_key, wd.title_en, wd.title_ar, dr.name, dr.email, dr.phone, dr.created_at`,
+    from: `document_requests dr JOIN website_documents wd ON wd.key = dr.document_key
+           WHERE dr.member_id = $1 OR lower(dr.email) = (SELECT lower(email) FROM members WHERE id = $1)`,
+    order: `dr.created_at DESC`,
+    present: (r, locale) => ({ id: r.id, document: pick(r.title_en as string, r.title_ar as string, locale), name: r.name, email: r.email, phone: r.phone, at: d(r.created_at) }),
+  },
   signIns: {
     select: `id, method, success, failure_code, platform, device_model, os_version, app_version, ip, created_at`,
     from: `member_sign_ins WHERE member_id = $1`,

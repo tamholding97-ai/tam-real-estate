@@ -371,6 +371,11 @@ export const openApiSpec = {
   servers: [{ url: "/", description: "This server" }],
   tags: [
     {
+      name: "Website",
+      description:
+        "tam.com.qa: website accounts, viewing requests, enquiries and Company Profile downloads. The website calls these on its own address (`https://tam.com.qa/api/v1/website/...`); sign-in is an httpOnly cookie (`tam_session`), not a bearer token. Requests that change something must carry the website's `Origin` (else `ORIGIN_NOT_ALLOWED`).",
+    },
+    {
       name: "Auth",
       description: "Registration, sign-in, tokens and passwords",
     },
@@ -680,6 +685,78 @@ export const openApiSpec = {
     },
   },
   paths: {
+    "/api/v1/website/auth/register": {
+      post: {
+        tags: ["Website"],
+        summary: "Create a website account (signed in at once; sets the cookie)",
+        description: "No verification code. Password 8+ characters. `remember` (default true): the cookie lasts 30 days, else until the browser closes.",
+        requestBody: jsonBody(
+          { type: "object", required: ["name", "email", "phone", "password", "consent"], properties: { name: { type: "string" }, email: { type: "string" }, phone: { type: "string" }, password: { type: "string", minLength: 8 }, consent: { type: "boolean", enum: [true] }, remember: { type: "boolean" } } },
+          { name: "Sara Al-Kuwari", email: "sara@example.com", phone: "+974 5555 1234", password: "secret123", consent: true, remember: true },
+        ),
+        responses: {
+          201: ok("Account created and signed in", { type: "object" }, { member: { id: "…", name: "Sara Al-Kuwari", email: "sara@example.com", phone: "+97455551234", createdAt: "2026-10-25T10:00:00.000Z" } }),
+          400: errors(400, [VALIDATION, BAD_JSON, ["CONSENT_REQUIRED", "Consent to be contacted is required"], ["WEAK_PASSWORD", "Fewer than 8 characters"], ["EMAIL_ALREADY_EXISTS", "Email taken"], ["PHONE_ALREADY_EXISTS", "Mobile number taken"], ["ORIGIN_NOT_ALLOWED", "Not sent from the website"], ["TOO_MANY_ATTEMPTS", "Too many sign-ups from this address"]]),
+        },
+      },
+    },
+    "/api/v1/website/auth/login": {
+      post: {
+        tags: ["Website"],
+        summary: "Sign in with email and password (sets the cookie)",
+        description: "8 wrong passwords in a row lock sign-in for 10 minutes (`ACCOUNT_LOCKED`); the dashboard can unlock it. `remember`: 30 days.",
+        requestBody: jsonBody(
+          { type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string" }, remember: { type: "boolean" } } },
+          { email: "sara@example.com", password: "secret123", remember: true },
+        ),
+        responses: {
+          200: ok("Signed in", { type: "object" }),
+          400: errors(400, [VALIDATION, BAD_JSON, ["INVALID_CREDENTIALS", "Wrong email or password"], ["ACCOUNT_LOCKED", "Locked for 10 minutes"], ["ACCOUNT_SUSPENDED", "Suspended"], ["ACCOUNT_DEACTIVATED", "Deactivated"], ["ORIGIN_NOT_ALLOWED", "Not sent from the website"]]),
+        },
+      },
+    },
+    "/api/v1/website/auth/logout": {
+      post: { tags: ["Website"], summary: "Sign out (clears the cookie; always succeeds)", responses: { 200: ok("Signed out", { type: "object" }, { loggedOut: true }) } },
+    },
+    "/api/v1/website/me": {
+      get: { tags: ["Website"], summary: "The signed-in visitor", responses: { 200: ok("The visitor", { type: "object" }), 401: errors(401, [["AUTH_REQUIRED", "Not signed in"]]) } },
+    },
+    "/api/v1/website/requests": {
+      get: { tags: ["Website"], summary: "My requests, newest first (status: received · in_progress · closed)", responses: { 200: ok("The visitor's requests", { type: "array", items: { type: "object" } }), 401: errors(401, [["AUTH_REQUIRED", "Not signed in"]]) } },
+      post: {
+        tags: ["Website"],
+        summary: "Request a viewing, or send an enquiry",
+        description: "Saved, then emailed to LEADS_EMAIL_TO. Viewing: `preferredDate` today or later (Qatar time) and `timeSlot`; message optional. Enquiry: message required.",
+        requestBody: jsonBody(
+          { type: "object", required: ["kind", "propertySlug", "propertyName"], properties: { kind: { type: "string", enum: ["viewing", "enquiry"] }, propertySlug: { type: "string" }, propertyName: { type: "string" }, preferredDate: { type: "string", format: "date" }, timeSlot: { type: "string", enum: ["morning", "afternoon", "evening"] }, message: { type: "string" } } },
+          { kind: "viewing", propertySlug: "al-wukair-walk-villa", propertyName: "Al Wukair Walk Villa", preferredDate: "2026-11-02", timeSlot: "evening" },
+        ),
+        responses: {
+          201: ok("Request sent", { type: "object" }, { id: "…", ref: "VR-000001", kind: "viewing", status: "received" }),
+          400: errors(400, [VALIDATION, BAD_JSON, ["DATE_IN_PAST", "Date before today"], ["ORIGIN_NOT_ALLOWED", "Not sent from the website"], ["TOO_MANY_ATTEMPTS", "More than 20 an hour"]]),
+          401: errors(401, [["AUTH_REQUIRED", "Not signed in"]]),
+        },
+      },
+    },
+    "/api/v1/website/documents": {
+      get: { tags: ["Website"], summary: "The Company Profile page's documents", responses: { 200: ok("Documents", { type: "array", items: { type: "object" } }, [{ key: "company-profile", title: "Company Profile" }]) } },
+    },
+    "/api/v1/website/documents/{key}/download": {
+      post: {
+        tags: ["Website"],
+        summary: "Download a document (name, email and phone required; no account needed)",
+        description: "Saves who asked, emails LEADS_EMAIL_TO and answers with the file itself (Content-Disposition: attachment).",
+        parameters: [{ name: "key", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: jsonBody(
+          { type: "object", required: ["name", "email", "phone"], properties: { name: { type: "string" }, email: { type: "string" }, phone: { type: "string" } } },
+          { name: "Omar Visitor", email: "omar@example.com", phone: "+974 6666 1111" },
+        ),
+        responses: {
+          200: { description: "The file", content: { "application/pdf": { schema: { type: "string", format: "binary" } } } },
+          400: errors(400, [VALIDATION, BAD_JSON, ["DOCUMENT_NOT_FOUND", "Unknown or hidden document"], ["ORIGIN_NOT_ALLOWED", "Not sent from the website"]]),
+        },
+      },
+    },
     "/api/v1/auth/register": {
       post: {
         tags: ["Auth"],

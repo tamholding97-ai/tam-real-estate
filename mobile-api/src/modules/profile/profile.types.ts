@@ -6,7 +6,7 @@ export interface ProfileRow {
   email: string | null;
   phone: string | null;
   status: MemberStatus;
-  source: "mobile_app" | "admin";
+  source: "website" | "mobile_app" | "admin";
   must_change_password: boolean;
   has_password: boolean;
   google_linked: boolean;
@@ -32,7 +32,7 @@ export interface Profile {
   status: MemberStatus;
   /** The status in the member's language, for display */
   statusLabel: string;
-  source: "mobile_app" | "admin";
+  source: "website" | "mobile_app" | "admin";
   sourceLabel: string;
   mustChangePassword: boolean;
   hasPassword: boolean;

@@ -92,6 +92,22 @@ const schema = z.object({
   LATEST_APP_VERSION_IOS: z.preprocess(blankToUndefined, z.string().regex(/^\d+(\.\d+)*$/).optional()),
   STORE_URL_ANDROID: z.preprocess(blankToUndefined, z.string().url().optional()),
   STORE_URL_IOS: z.preprocess(blankToUndefined, z.string().url().optional()),
+  // ---------------------------------------------------------------- website accounts (tam.com.qa)
+  // The website's addresses, comma-separated. Signed-in website requests (a cookie) are only accepted
+  // from these (Origin header), so another site can't send forms in a visitor's name.
+  WEBSITE_ORIGINS: z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .default("http://localhost:3001")
+      .transform((v) => v.split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean)),
+  ),
+  // "Keep me signed in" on the website: days the cookie lasts (brief: 30)
+  WEBSITE_SESSION_DAYS: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(90).default(30)),
+  // Where new viewing requests, enquiries and downloads are emailed (brief: info@tam.com.qa)
+  LEADS_EMAIL_TO: z.preprocess(blankToUndefined, z.string().trim().email().default("info@tam.com.qa")),
+  // The private folder with the Company Profile files (never served directly). Default: documents/ at the repo root.
+  DOCUMENTS_DIR: z.preprocess(blankToUndefined, z.string().trim().optional()),
   // Public address of the uploaded pictures (the same value as the Dashboard API's MEDIA_BASE_URL)
   MEDIA_BASE_URL: z.preprocess(blankToUndefined, z.string().trim().url().default("http://localhost:4000/media")),
   // Where uploaded files are kept: the same folder as the Dashboard API's UPLOADS_DIR (members' photos are

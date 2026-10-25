@@ -73,6 +73,11 @@ interface MemberRow {
   status_changed_by_name: string | null;
   closed_by_member_at: Date | null;
   close_reason: string | null;
+  contact_consent_at: Date | null;
+  locked: boolean;
+  locked_until: Date | null;
+  failed_logins: number;
+  requests: number;
   created_at: Date;
 }
 
@@ -80,7 +85,9 @@ const SELECT = `
   SELECT m.id, m.name, m.email, m.phone, m.status, m.source, m.must_change_password, m.two_factor_enabled,
          m.google_sub IS NOT NULL AS google, m.apple_sub IS NOT NULL AS apple, m.email_verified_at, m.phone_verified_at,
          m.last_login_at, m.last_active_at, m.app_time_seconds::text, m.status_changed_at, m.status_changed_by,
-         u.name AS status_changed_by_name, m.closed_by_member_at, m.close_reason, m.created_at
+         u.name AS status_changed_by_name, m.closed_by_member_at, m.close_reason,
+         m.contact_consent_at, COALESCE(m.locked_until > now(), false) AS locked, m.locked_until, m.failed_logins,
+         (SELECT count(*)::int FROM property_requests pr WHERE pr.member_id = m.id) AS requests, m.created_at
   FROM members m LEFT JOIN users u ON u.id = m.status_changed_by`;
 
 const present = (r: MemberRow) => ({
@@ -90,7 +97,7 @@ const present = (r: MemberRow) => ({
   phone: r.phone,
   /** active · suspended (temporary block) · deactivated (by an admin) · deleted (by the member, in the app) */
   status: r.status,
-  /** mobile_app (signed up in the app) · admin (added from the dashboard) */
+  /** website (signed up on tam.com.qa) · mobile_app (signed up in the app) · admin (added from the dashboard) */
   source: r.source,
   mustChangePassword: r.must_change_password,
   twoFactorEnabled: r.two_factor_enabled,
@@ -107,6 +114,14 @@ const present = (r: MemberRow) => ({
   /** The member deleted their account in the app (and why, if they said) */
   closedByMember: r.status === "deleted" && Boolean(r.closed_by_member_at),
   closeReason: r.close_reason,
+  /** Website: agreed to be contacted at sign-up */
+  contactConsentAt: toIso(r.contact_consent_at),
+  /** Website: sign-in locked after 8 wrong passwords (until lockedUntil, or "Unlock") */
+  locked: r.locked,
+  lockedUntil: r.locked ? toIso(r.locked_until) : null,
+  failedLogins: r.failed_logins,
+  /** Viewing requests and enquiries sent from the website */
+  requests: r.requests,
   createdAt: r.created_at.toISOString(),
 });
 
@@ -163,15 +178,16 @@ export const list = route(
     if (q.format === "csv") {
       const rows = await queryRows<MemberRow>(`${SELECT} ${sql} ORDER BY ${order} LIMIT ${CSV_MAX_ROWS}`, values);
       await audit(req, user.id, { action: "member.export", entityType: "member", summary: `${rows.length} rows` });
-      return csvResponse(`members-${new Date().toISOString().slice(0, 10)}`, ["Name", "Email", "Phone", "Status", "Source", "Joined", "Last active", "Minutes in the app"], rows.map((r) => [
+      return csvResponse(`members-${new Date().toISOString().slice(0, 10)}`, ["Name", "Email", "Phone", "Status", "Source", "Joined", "Last sign-in", "Requests", "Agreed to be contacted"], rows.map((r) => [
         r.name,
         r.email,
         r.phone,
         r.status,
         r.source,
         r.created_at,
-        r.last_active_at,
-        Math.round(Number(r.app_time_seconds) / 60),
+        r.last_login_at,
+        r.requests,
+        r.contact_consent_at,
       ]));
     }
     const [rows, total] = await Promise.all([

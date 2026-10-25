@@ -437,12 +437,12 @@
       "saved": "{name} updated"
     },
     "title": "Website accounts",
-    "description": "Everyone who has an account in the app, and members added by admins.",
+    "description": "Visitors who created an account on tam.com.qa to request viewings and send enquiries.",
     "allStatuses": "All statuses",
     "allSources": "All sources",
     "loadFailed": "Members didn't load",
-    "empty": "No members yet",
-    "emptyHint": "Members appear here when they sign up in the app or an admin adds them.",
+    "empty": "No website accounts yet",
+    "emptyHint": "Visitors appear here when they create an account on tam.com.qa.",
     "emptyFiltered": "No members match these filters",
     "clearFilters": "Clear filters",
     "tempPasswordPending": "Still on temporary password",
@@ -454,15 +454,17 @@
     },
     "source": {
       "mobile_app": "Mobile app",
-      "admin": "Added by admin"
+      "admin": "Added by admin",
+      "website": "Website"
     },
     "columns": {
-      "member": "Member",
+      "member": "Visitor",
       "status": "Status",
       "source": "Joined via",
       "joined": "Joined",
       "lastActive": "Last active",
-      "timeOnApp": "Time on app"
+      "timeOnApp": "Time on app",
+      "requests": "Requests"
     },
     "filters": {
       "dateFrom": "Joined from",
@@ -483,7 +485,11 @@
       "changeStatus": "Change status",
       "changeStatusLabel": "Change status of {name}",
       "twoFactorOff": "Turn off two-factor",
-      "twoFactorOffLabel": "Turn off two-factor for {name}"
+      "twoFactorOffLabel": "Turn off two-factor for {name}",
+      "unlock": "Unlock",
+      "unlockLabel": "Unlock {name}",
+      "setPassword": "Set new password",
+      "setPasswordLabel": "Set a new password for {name}"
     },
     "statusDialog": {
       "suspend": {
@@ -590,9 +596,9 @@
       "feedback": "Feedback",
       "tabsLabel": "Member history",
       "tabs": {
-        "devices": "Sign-ins & devices",
-        "activity": "Activity",
-        "legal": "Terms accepted"
+        "requests": "Requests & downloads",
+        "signIns": "Sign-ins",
+        "activity": "Notifications"
       },
       "sections": {
         "signIns": "Sign-ins",
@@ -601,7 +607,9 @@
         "activity": "What they opened",
         "notifications": "Notifications",
         "feedback": "Feedback",
-        "legal": "Terms & privacy accepted"
+        "legal": "Terms & privacy accepted",
+        "requests": "Viewing requests & enquiries",
+        "downloads": "Company Profile downloads"
       },
       "empty": {
         "signIns": "No sign-ins yet.",
@@ -610,7 +618,9 @@
         "activity": "No activity yet.",
         "notifications": "No notifications yet.",
         "feedback": "No feedback sent.",
-        "legal": "Nothing accepted yet."
+        "legal": "Nothing accepted yet.",
+        "requests": "No requests yet.",
+        "downloads": "No downloads yet."
       },
       "columns": {
         "when": "When",
@@ -633,7 +643,12 @@
         "message": "Message",
         "reviewed": "Reviewed",
         "document": "Document",
-        "version": "Version"
+        "version": "Version",
+        "ref": "Ref",
+        "property": "Property",
+        "viewing": "Viewing",
+        "stage": "Stage",
+        "phone": "Phone"
       },
       "signInMethods": {
         "password": "Password",
@@ -670,7 +685,45 @@
       "activeDevice": "Active",
       "durationMinutes": "{minutes} min",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "lastLogin": "Last sign-in",
+      "consent": "Agreed to be contacted",
+      "failedLogins": "Wrong passwords in a row",
+      "requests": "Viewing requests & enquiries",
+      "downloads": "Downloads",
+      "requestKinds": {
+        "viewing": "Viewing",
+        "enquiry": "Enquiry"
+      },
+      "timeSlots": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening"
+      },
+      "stages": {
+        "new": "New",
+        "contacted": "Contacted",
+        "qualified": "Qualified",
+        "won": "Won",
+        "closed": "Closed",
+        "spam": "Spam"
+      }
+    },
+    "locked": "Locked",
+    "lockedUntil": "Locked until {time}",
+    "unlock": {
+      "title": "Unlock {name}?",
+      "body": "Sign-in was locked after 8 wrong passwords. Unlocking lets them try again now instead of waiting 10 minutes.",
+      "submit": "Unlock",
+      "done": "{name} can sign in again"
+    },
+    "setPassword": {
+      "title": "Set a new password for {name}",
+      "body": "For a visitor who called because they forgot their password. Tell them the new password by phone. This also unlocks the account and signs it out on every device.",
+      "label": "New password (8+ characters)",
+      "submit": "Save password",
+      "done": "New password saved for {name}",
+      "tooShort": "Use at least 8 characters"
     }
   },
   "notificationsPage": {

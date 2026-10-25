@@ -1,5 +1,11 @@
 # Deploying TAM Real Estate on a Hostinger VPS
 
+> **TAM:** there is no `mobile-api.` address. The mobile API serves the website accounts at
+> `https://tam.com.qa/api/v1/` (nginx sends that path to port 4100), so skip the `mobile-api` DNS record
+> and certificate below. In `mobile-api/.env.production` set `WEBSITE_ORIGINS=https://tam.com.qa,https://www.tam.com.qa`,
+> `LEADS_EMAIL_TO=info@tam.com.qa` and `DOCUMENTS_DIR=/var/www/tam_real_estate-documents` (put the Company
+> Profile files there; never inside a served folder). Leave `WEBSITE_API_URL` empty in `website/.env.production`.
+
 Everything (dashboard, Dashboard API, Mobile API, PostgreSQL) runs on one Hostinger **VPS**. nginx sits in front with free HTTPS certificates from Let's Encrypt. A project without one of the apps skips its address, its `.env.production` and its nginx block (`deploy.sh` and PM2 only run the apps the project has).
 
 ```

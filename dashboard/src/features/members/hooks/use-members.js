@@ -46,4 +46,6 @@ function useMemberChange(mutationFn) {
 
 export const useUpdateMember = () => useMemberChange(({ id, ...payload }) => membersService.update(id, payload));
 export const useDisableMemberTwoFactor = () => useMemberChange((id) => membersService.disableTwoFactor(id));
+export const useUnlockMember = () => useMemberChange((id) => membersService.unlock(id));
+export const useSetMemberPassword = () => useMemberChange(({ id, ...payload }) => membersService.setPassword(id, payload));
 export const useChangeMemberStatus = () => useMemberChange(({ id, ...payload }) => membersService.changeStatus(id, payload));

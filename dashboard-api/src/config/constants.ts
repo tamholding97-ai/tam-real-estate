@@ -9,7 +9,7 @@ export const USER_STATUSES = ["active", "invited", "suspended"] as const;
 /** active · suspended (temporary block) · deactivated (by an admin) · deleted (by the member, in the app) */
 export const MEMBER_STATUSES = ["active", "suspended", "deactivated", "deleted"] as const;
 /** mobile_app: signed up in the app · admin: added from the dashboard */
-export const MEMBER_SOURCES = ["mobile_app", "admin"] as const;
+export const MEMBER_SOURCES = ["website", "mobile_app", "admin"] as const;
 
 export const PAGE_SIZE_MAX = 100;
 export const LIST_LIMIT_MAX = 100;
