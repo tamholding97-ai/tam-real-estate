@@ -1,0 +1,116 @@
+# TAM Real Estate: website (tam.com.qa), staff dashboard + client portal, and the website-accounts API
+name: tam-real-estate
+
+displayName:
+  en: TAM Real Estate
+  ar: تم العقارية
+
+description: TAM Real Estate website (tam.com.qa) and dashboard for leads, clients, payments and website content.
+
+company: TAM Real Estate W.L.L.
+
+apps:
+  website: true
+  dashboard: true
+  dashboardApi: true
+  # Kept for website accounts: visitors who sign up on tam.com.qa ("members" in the base)
+  mobileApi: true
+
+languages: [en, ar]
+defaultLanguage: en
+
+brand:
+  primaryColor: "#1F7AB8"    # from the dashboard prototype (--primary)
+  accentColor: "#12A3B8"     # the teal of the logo's dots
+  logo: ./tam-icon.png
+
+website:
+  pages:
+    about: true
+    services: true
+    faq: false
+    contact: true
+    privacy: true
+    terms: true
+  features:
+    contactForm: true
+    whatsapp: true
+    map: true
+    socialLinks: true
+  contact:
+    email: info@tam.com.qa
+    phone: "+974 3133 3472"
+    whatsapp: "+974 3133 3472"
+    address: { en: "Lusail, Qatar", ar: "لوسيل، قطر" }
+    hours: { en: "Saturday to Thursday", ar: "من السبت إلى الخميس" }
+    mapQuery: "Lusail, Qatar"
+  social:
+    instagram: ""
+    x: ""
+    facebook: ""
+    linkedin: ""
+    tiktok: ""
+    youtube: ""
+  googleAnalyticsId: ""
+
+appUsers:
+  label: { en: Website accounts, ar: حسابات الموقع }
+  signIn:
+    emailPassword: true
+    phoneOtp: false
+    google: false
+    apple: false
+  twoFactor: false
+  pushNotifications: false
+  feedback: false
+  appVersions: false
+
+dashboard:
+  superAdmin:
+    name: General Manager
+    email: admin@tam.com.qa
+  roles: [employee, editor, client]
+  adminTwoFactor: true
+  darkMode: true
+
+email:
+  provider: smtp
+  from: "TAM Real Estate <noreply@tam.com.qa>"
+
+sms:
+  provider: none
+  defaultCountryCode: "+974"
+
+payments: none
+
+domains:
+  website: tam.com.qa
+  dashboard: admin.tam.com.qa
+  dashboardApi: api.tam.com.qa
+  mobileApi: ""              # served at tam.com.qa/api/ instead (same site, cookie sign-in)
+
+deploy: hostinger-vps
+
+ports:
+  website: 3001
+  dashboard: 3000
+  dashboardApi: 4000
+  mobileApi: 4100
+  postgres: 5432
+
+timezone: Asia/Qatar
+currency: QAR
+
+git:
+  remote: ""
+  branch: main
+  devBranch: dev
+
+notes: |
+  The spec for every screen is the TAM development brief and the dashboard prototype (tam-real-estate-dashboard.zip).
+  Website accounts (members) are visitors who sign up on tam.com.qa to request viewings and send enquiries.
+  Sign-up: name, email, phone, password (8+), consent; no verification code. 8 wrong passwords lock sign-in for 10 minutes.
+  "Keep me signed in" lasts 30 days. The website calls the mobile API at tam.com.qa/api/ with an httpOnly cookie.
+  Staff roles: Super admin, Admin, Employee, Editor; clients sign in to the dashboard's client portal (Client role).
+  Next modules: properties and units, clients / leases / payments, employees, leads and viewings,
+  website content editors, chat support, visitor statistics (cookieless).
