@@ -1,17 +1,29 @@
-import { useTranslations } from "next-intl";
-import { buttonClass } from "@/components/page";
-import { Link } from "@/i18n/navigation";
+import { getLocale } from "next-intl/server";
+import { Ic } from "@/components/site/icons";
+import { href } from "@/lib/paths";
+import { texts } from "@/lib/text";
 
-export default function NotFound() {
-  const t = useTranslations("notFound");
+export default async function NotFound() {
+  const locale = await getLocale();
+  const { T } = texts(locale);
+  const ar = locale === "ar";
   return (
-    <section className="mx-auto flex max-w-xl flex-col items-center px-4 py-28 text-center">
-      <p className="text-brand text-6xl font-extrabold">404</p>
-      <h1 className="text-ink mt-4 text-3xl font-extrabold">{t("title")}</h1>
-      <p className="text-muted mt-3">{t("text")}</p>
-      <Link href="/" className={`${buttonClass()} mt-8`}>
-        {t("home")}
-      </Link>
-    </section>
+    <div className="view">
+      <section className="phead">
+        <div className="wrap">
+          <div className="blog-head">
+            <div>
+              <p className="eyebrow">404</p>
+              <h1 className="blog-title">{ar ? "الصفحة غير موجودة" : "Page not found"}</h1>
+            </div>
+            <p className="blog-lead">{ar ? "ربما نُقلت هذه الصفحة أو لم تعد متاحة." : "This page may have moved or is no longer available."}</p>
+          </div>
+          <a className="btn btn--solid" href={href(locale, "home")}>
+            <span>{T("nav.home")}</span>
+            <Ic id="i-arrow" className="ic ic-dir" />
+          </a>
+        </div>
+      </section>
+    </div>
   );
 }

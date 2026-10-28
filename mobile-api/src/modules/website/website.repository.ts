@@ -90,6 +90,7 @@ export function insertPropertyRequest(
   input: {
     memberId: string;
     kind: "viewing" | "enquiry";
+    listingId: string;
     propertySlug: string;
     propertyName: string;
     preferredDate: string | null;
@@ -101,8 +102,8 @@ export function insertPropertyRequest(
   q: Queryable = db,
 ) {
   return queryOne<PropertyRequestRow>(
-    `INSERT INTO property_requests (member_id, kind, property_slug, property_name, preferred_date, time_slot, message, locale, ip)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `INSERT INTO property_requests (member_id, kind, property_slug, property_name, preferred_date, time_slot, message, locale, ip, listing_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      RETURNING ${REQUEST_COLUMNS}`,
     [
       input.memberId,
@@ -114,6 +115,7 @@ export function insertPropertyRequest(
       input.message,
       input.locale,
       ipOrNull(input.ip),
+      input.listingId,
     ],
     q,
   );

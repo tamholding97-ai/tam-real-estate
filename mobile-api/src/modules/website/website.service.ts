@@ -26,6 +26,7 @@ import {
 } from "./website.repository";
 import { startWebsiteSession } from "./website.session";
 import { sendDownloadEmail, sendRequestEmail } from "./website.emails";
+import { findVisibleListing } from "./website.listings";
 import type { DocumentDownloadBody, PropertyRequestBody, WebsiteLoginBody, WebsiteRegisterBody } from "./website.validation";
 
 /** Brief §3: 8 wrong passwords in a row lock sign-in for 10 minutes. */
@@ -149,12 +150,16 @@ export async function createPropertyRequest(memberId: string, input: PropertyReq
   }
   const member = await findWebsiteProfile(memberId);
   if (!member) throw Errors.tokenInvalid();
+  // Only properties on the website now; the name is kept as the website showed it in English
+  const listing = await findVisibleListing(input.propertySlug);
+  if (!listing) throw new AppError("PROPERTY_NOT_FOUND", "This property is no longer on the website.");
 
   const row = (await insertPropertyRequest({
     memberId,
     kind: input.kind,
+    listingId: listing.id,
     propertySlug: input.propertySlug,
-    propertyName: input.propertyName,
+    propertyName: listing.name_en,
     preferredDate: input.kind === "viewing" ? input.preferredDate : null,
     timeSlot: input.kind === "viewing" ? input.timeSlot : null,
     message: input.message ?? null,

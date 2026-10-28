@@ -33,9 +33,9 @@ export const accountApi = {
   me: (locale) => call("GET", "/me", { locale }),
   /** My requests, newest first */
   myRequests: (locale) => call("GET", "/requests", { locale }),
-  /** { propertySlug, propertyName, preferredDate: "YYYY-MM-DD", timeSlot: morning | afternoon | evening, message? } */
+  /** { propertySlug, preferredDate: "YYYY-MM-DD", timeSlot: morning | afternoon | evening, message? } */
   requestViewing: (payload, locale) => call("POST", "/requests", { body: { kind: "viewing", ...payload }, locale }),
-  /** { propertySlug, propertyName, message } */
+  /** { propertySlug, message } */
   sendEnquiry: (payload, locale) => call("POST", "/requests", { body: { kind: "enquiry", ...payload }, locale }),
   /** The Company Profile page's documents: [{ key, title }] */
   documents: (locale) => call("GET", "/documents", { locale }),

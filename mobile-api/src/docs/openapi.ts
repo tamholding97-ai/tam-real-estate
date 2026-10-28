@@ -726,16 +726,24 @@ export const openApiSpec = {
       post: {
         tags: ["Website"],
         summary: "Request a viewing, or send an enquiry",
-        description: "Saved, then emailed to LEADS_EMAIL_TO. Viewing: `preferredDate` today or later (Qatar time) and `timeSlot`; message optional. Enquiry: message required.",
+        description: "Saved, then emailed to LEADS_EMAIL_TO. Viewing: `preferredDate` today or later (Qatar time) and `timeSlot`; message optional. Enquiry: message required. `propertySlug` is a listing on the website (`/website/listings` id); its name is taken from the listing.",
         requestBody: jsonBody(
-          { type: "object", required: ["kind", "propertySlug", "propertyName"], properties: { kind: { type: "string", enum: ["viewing", "enquiry"] }, propertySlug: { type: "string" }, propertyName: { type: "string" }, preferredDate: { type: "string", format: "date" }, timeSlot: { type: "string", enum: ["morning", "afternoon", "evening"] }, message: { type: "string" } } },
-          { kind: "viewing", propertySlug: "al-wukair-walk-villa", propertyName: "Al Wukair Walk Villa", preferredDate: "2026-11-02", timeSlot: "evening" },
+          { type: "object", required: ["kind", "propertySlug"], properties: { kind: { type: "string", enum: ["viewing", "enquiry"] }, propertySlug: { type: "string" }, preferredDate: { type: "string", format: "date" }, timeSlot: { type: "string", enum: ["morning", "afternoon", "evening"] }, message: { type: "string" } } },
+          { kind: "viewing", propertySlug: "ww-villas", preferredDate: "2026-11-02", timeSlot: "evening" },
         ),
         responses: {
           201: ok("Request sent", { type: "object" }, { id: "…", ref: "VR-000001", kind: "viewing", status: "received" }),
-          400: errors(400, [VALIDATION, BAD_JSON, ["DATE_IN_PAST", "Date before today"], ["ORIGIN_NOT_ALLOWED", "Not sent from the website"], ["TOO_MANY_ATTEMPTS", "More than 20 an hour"]]),
+          400: errors(400, [VALIDATION, BAD_JSON, ["DATE_IN_PAST", "Date before today"], ["PROPERTY_NOT_FOUND", "Not a property on the website (unknown or hidden)"], ["ORIGIN_NOT_ALLOWED", "Not sent from the website"], ["TOO_MANY_ATTEMPTS", "More than 20 an hour"]]),
           401: errors(401, [["AUTH_REQUIRED", "Not signed in"]]),
         },
+      },
+    },
+    "/api/v1/website/listings": {
+      get: {
+        tags: ["Website"],
+        summary: "The properties on the website, in Recommended order (hidden ones left out)",
+        description: "Read by the website's server. `id` is the page address (/property/{id}); texts are { en, ar }; `photos[0]` is the card photo. Answers in maintenance mode too.",
+        responses: { 200: ok("Listings", { type: "array", items: { type: "object" } }, [{ id: "vb26", name: { en: "Viva Bahriya 26", ar: "فيفا بحرية 26" }, purposes: ["rent", "buy"], price: { rent: 9000, buy: 1250000 } }]) },
       },
     },
     "/api/v1/website/documents": {

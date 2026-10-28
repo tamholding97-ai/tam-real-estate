@@ -154,6 +154,39 @@ describe("members", () => {
   });
 });
 
+describe("properties", () => {
+  test("projects with occupancy; a unit added, changed and deleted", async () => {
+    const projects = data(await call("GET", "/api/v1/properties/projects", { token })).items;
+    assert.ok(projects.length > 0);
+    const p = projects[0];
+    assert.equal(typeof p.occupied, "number");
+    expectError(await call("PATCH", `/api/v1/properties/projects/${p.id}`, { token, body: { mix: [{ kind: "villas", total: 1, occupied: 2 }] } }), 400, "VALIDATION_ERROR");
+
+    const code = `T-${unique()}`.toUpperCase();
+    const unit = data(await call("POST", "/api/v1/properties/units", { token, body: { projectId: p.id, code, type: "retail", sizeSqm: 50, rentMonthly: 17000 } }), 201);
+    assert.equal(unit.status, "available");
+    expectError(await call("POST", "/api/v1/properties/units", { token, body: { projectId: p.id, code: code.toLowerCase(), type: "retail" } }), 400, "UNIT_CODE_EXISTS");
+    assert.equal(data(await call("PATCH", `/api/v1/properties/units/${unit.id}`, { token, body: { status: "reserved" } })).status, "reserved");
+    const found = data(await call("GET", `/api/v1/properties/units?search=${code}&status=reserved`, { token }));
+    assert.equal(found.total, 1);
+    data(await call("DELETE", `/api/v1/properties/units/${unit.id}`, { token }));
+    expectError(await call("PATCH", `/api/v1/properties/units/${unit.id}`, { token, body: { status: "available" } }), 400, "UNIT_NOT_FOUND");
+  });
+
+  test("a website listing: added hidden, edited, deleted", async () => {
+    const slug = `test-${unique()}`;
+    const l = data(await call("POST", "/api/v1/website/listings", { token, body: { slug, nameEn: "Test Tower", nameAr: "برج تجريبي" } }), 201);
+    assert.equal(l.isVisible, false);
+    expectError(await call("POST", "/api/v1/website/listings", { token, body: { slug, nameEn: "Again", nameAr: "مرة أخرى" } }), 400, "LISTING_SLUG_EXISTS");
+    expectError(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { bedsMin: 4, bedsMax: 2 } }), 400, "VALIDATION_ERROR");
+    const edited = data(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { rentFrom: 9000, purposes: ["rent"], photos: [{ src: "/img/int1.webp" }] } }));
+    assert.equal(edited.rentFrom, 9000);
+    assert.match(edited.photos[0].preview, /^https?:\/\/.+\/img\/int1\.webp$/);
+    data(await call("DELETE", `/api/v1/website/listings/${l.id}`, { token }));
+    expectError(await call("GET", `/api/v1/website/listings/${l.id}`, { token }), 400, "LISTING_NOT_FOUND");
+  });
+});
+
 describe("super admin", () => {
   test("maintenance mode on and off", async () => {
     const on = data(await call("PUT", "/api/v1/maintenance", { token, body: { enabled: true, messageEn: "Back soon", messageAr: "نعود قريبًا" } }));

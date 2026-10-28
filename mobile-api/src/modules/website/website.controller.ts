@@ -10,6 +10,7 @@ import {
   websiteLogin,
   websiteRegister,
 } from "./website.service";
+import { listPublicListings } from "./website.listings";
 import { assertWebsiteOrigin, clearSessionCookie, endWebsiteSession, readWebsiteSession, setSessionCookie } from "./website.session";
 import { documentDownloadBody, propertyRequestBody, websiteLoginBody, websiteRegisterBody } from "./website.validation";
 
@@ -61,6 +62,11 @@ export const createRequestRoute = route(async (ctx) => {
   const body = await parseBody(ctx.req, propertyRequestBody);
   return created(await createPropertyRequest(ctx.member.id, body, { ip: ctx.ip, locale: ctx.locale }));
 });
+
+// GET /api/v1/website/listings  -> the properties on the website, in "Recommended" order. Read by the
+// website's server (it keeps a copy for a minute, or until the dashboard says they changed); still
+// answers in maintenance mode, so the website keeps its properties.
+export const listingsRoute = publicRoute(async () => ok(await listPublicListings()), { skipMaintenance: true });
 
 // GET /api/v1/website/documents  -> the Company Profile page's documents
 export const documentsRoute = publicRoute(async ({ locale }) => ok(await listDocuments(locale)), { empty: [] });
