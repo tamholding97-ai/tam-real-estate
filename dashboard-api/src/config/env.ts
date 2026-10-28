@@ -79,6 +79,11 @@ const schema = z.object({
   STORAGE_DRIVER: z.preprocess(blankToUndefined, z.enum(["local"]).default("local")),
   UPLOADS_DIR: z.preprocess(blankToUndefined, z.string().trim().optional()),
   MEDIA_BASE_URL: z.preprocess(blankToUndefined, z.string().trim().url().default("http://localhost:4000/media")),
+  // The website (tam.com.qa): its own photos (/img/...) shown in the dashboard, and where listing changes
+  // are announced so it shows them at once (REVALIDATE_SECRET, the same value as the website's). Without
+  // the secret the website picks changes up within a minute.
+  WEBSITE_URL: z.preprocess(blankToUndefined, z.string().trim().url().default("http://localhost:3001")),
+  REVALIDATE_SECRET: z.preprocess(blankToUndefined, z.string().min(16).optional()),
 });
 
 export type Env = z.infer<typeof schema>;

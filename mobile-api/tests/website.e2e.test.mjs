@@ -85,7 +85,7 @@ describe("website account: sign-up, requests, sign-out", () => {
   });
 
   test("a viewing request: today or later, with a time of day", async () => {
-    const base = { kind: "viewing", propertySlug: "al-wukair-walk-villa", propertyName: "Al Wukair Walk Villa", timeSlot: "evening" };
+    const base = { kind: "viewing", propertySlug: "ww-villas", propertyName: "Al Wukair Walk Villas", timeSlot: "evening" };
     expectError(await visitor.call("POST", `${W}/requests`, { ...base, preferredDate: "2020-01-01" }), 400, "DATE_IN_PAST");
     const r = data(await visitor.call("POST", `${W}/requests`, { ...base, preferredDate: tomorrow }), 201);
     assert.match(r.ref, /^VR-\d{6}$/);
@@ -93,9 +93,14 @@ describe("website account: sign-up, requests, sign-out", () => {
   });
 
   test("an enquiry needs a message", async () => {
-    const base = { kind: "enquiry", propertySlug: "viva-bahriya-26", propertyName: "Viva Bahriya 26" };
+    const base = { kind: "enquiry", propertySlug: "vb26", propertyName: "Viva Bahriya 26" };
     expectError(await visitor.call("POST", `${W}/requests`, base), 400, "VALIDATION_ERROR");
     assert.match(data(await visitor.call("POST", `${W}/requests`, { ...base, message: "Is a 2-bedroom available?" }), 201).ref, /^EN-\d{6}$/);
+  });
+
+  test("a request for a property that isn't on the website", async () => {
+    const body = { kind: "enquiry", propertySlug: "no-such-property", propertyName: "Nothing", message: "Hello" };
+    expectError(await visitor.call("POST", `${W}/requests`, body), 400, "PROPERTY_NOT_FOUND");
   });
 
   test("another site can't send a request with the visitor's cookie", async () => {
@@ -141,6 +146,18 @@ describe("website sign-in", () => {
     data(await v.call("POST", `${W}/auth/register`, { name: "Other Visitor", email: other, phone: `+97466${String(stamp).slice(-6)}`, password: PASSWORD, consent: true, remember: false }), 201);
     const res = await fetch(`${API_URL}/api/v1/auth/refresh`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refreshToken: v.cookie }) });
     expectError({ status: res.status, body: await res.json() }, 401, "REFRESH_TOKEN_INVALID");
+  });
+});
+
+describe("Property listings", () => {
+  test("the listings on the website, in Recommended order, without hidden ones", async () => {
+    const list = data(await browser().call("GET", `${W}/listings`));
+    assert.ok(list.length > 0);
+    const villas = list.find((l) => l.id === "ww-villas");
+    assert.ok(villas, "the seeded Al Wukair Walk Villas");
+    assert.equal(villas.name.en, "Al Wukair Walk Villas");
+    assert.ok(villas.photos.length > 0 && villas.photos[0].src);
+    assert.ok(villas.purposes.includes("rent"));
   });
 });
 

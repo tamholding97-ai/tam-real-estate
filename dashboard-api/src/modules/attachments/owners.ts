@@ -21,4 +21,6 @@ export interface OwnerRule {
 export const OWNERS: Record<string, OwnerRule> = {
   // An app user's profile photo, set or removed by an admin
   member: { table: "members", folder: "members", permission: "members.manage", purposes: { photo: { single: true } } },
+  // A website listing's photos (their order and which are shown are kept on the listing)
+  listing: { table: "listings", folder: "listings", permission: "website.content", purposes: { gallery: { max: 60 } } },
 };

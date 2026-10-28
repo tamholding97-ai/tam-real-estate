@@ -1,4 +1,4 @@
-import { Bell, Bug, ClipboardList, FileText, IdCard, Inbox, KeyRound, LayoutGrid, LifeBuoy, LockKeyhole, Power, Settings, Smartphone, Timer, UserCog } from "lucide-react";
+import { Bell, Bug, Building2, ClipboardList, FileText, Home, IdCard, Inbox, KeyRound, LayoutGrid, LifeBuoy, LockKeyhole, Power, Settings, Smartphone, Timer, UserCog } from "lucide-react";
 import { FEATURES } from "@/lib/features";
 
 // The sidebar. `group` -> messages nav.groups.<group>, `key` -> messages nav.items.<key>
@@ -12,10 +12,16 @@ export const NAV_GROUPS = [
     group: "platform",
     items: [
       { key: "overview", href: "/dashboard", icon: LayoutGrid },
+      { key: "properties", href: "/properties", icon: Building2, permission: "properties.view" },
       { key: "members", href: "/members", icon: IdCard, permission: "members.view", feature: "appUsers" },
       { key: "feedback", href: "/feedback", icon: Inbox, permission: "feedback.manage", feature: "feedback", badge: "feedback" },
       { key: "notifications", href: "/notifications", icon: Bell, permission: "notifications.send", feature: "pushNotifications" },
     ],
+  },
+  {
+    // What tam.com.qa shows, edited by the team (Website content editors)
+    group: "website",
+    items: [{ key: "listings", href: "/website/listings", icon: Home, permission: "website.content" }],
   },
   {
     // What the app shows that the team edits

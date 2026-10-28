@@ -58,7 +58,6 @@ Fill them in (`nano dashboard-api/.env.production`, etc.):
 | --- | --- | --- |
 | `dashboard-api` and `mobile-api` | `DATABASE_URL` | from step 2 (the same database) |
 | `website/.env.production` | `SITE_URL` | `https://tam.com.qa` (the sitemap and sharing previews use it) |
-| | `CONTACT_TO`, `SMTP_*`, `MAIL_FROM` | where the contact form's messages go, and your mail server |
 | | `NEXT_PUBLIC_GA_ID` | optional: Google Analytics (baked in at build time) |
 | `dashboard/.env.production` | `NEXT_PUBLIC_API_URL` | `https://api.tam.com.qa` (baked in at build time) |
 | `dashboard-api/.env.production` | `JWT_SECRET` | `openssl rand -base64 48` |

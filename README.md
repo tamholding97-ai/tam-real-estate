@@ -52,11 +52,14 @@ Per-person permission overrides.
 ## What's included
 
 **Website**
-- Home, About, Services, FAQ, Contact, Privacy policy, Terms of use (each can be switched off), in English
-  and Arabic (right-to-left), built ahead of time so pages load fast
-- Contact form emailed to you (bots filtered, rate limited), WhatsApp button, Google map with directions,
-  social links, optional Google Analytics
-- SEO: titles, sharing previews, both languages linked, sitemap.xml, robots.txt, FAQ structured data
+- The 16th draft's design and texts, in English and Arabic (right-to-left), built ahead of time:
+  Home (About, Services, Contact sections), Our Project, Properties (all / for rent / for sale) with
+  search and filters, a page per property, Blog and articles, Company Profile and its downloads, Account
+- Texts in `website/src/content/text.js`, properties in `listings.js`, photos in `public/img/` (the
+  dashboard's Website content editors take these over)
+- Accounts, viewing requests, enquiries and downloads through the Website API; the contact form opens
+  WhatsApp or email with the message filled in (nothing is sent by the website itself)
+- SEO: titles, sharing previews, both languages linked, sitemap.xml, robots.txt
 
 **Dashboard**
 - Sign-in, forgot / reset password, invites, change password, two-step verification (authenticator app,

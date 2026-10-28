@@ -313,6 +313,54 @@ const ROUTES: RouteDoc[] = [
     body: { isActive: true, defaultOn: true },
   },
 
+  // ---------------------------------------------------------------- properties
+  { method: "get", path: "/api/v1/properties/projects", tag: "Properties", access: "properties.view", summary: "The projects, with occupancy and units per status" },
+  {
+    method: "patch",
+    path: "/api/v1/properties/projects/{id}",
+    tag: "Properties",
+    access: "properties.manage",
+    summary: "Edit a project (names, location, kind, units and occupied per kind)",
+    body: { mix: [{ kind: "villas", total: 159, occupied: 71 }] },
+  },
+  {
+    method: "get",
+    path: "/api/v1/properties/units",
+    tag: "Properties",
+    access: "properties.view",
+    summary: "Units: projectId, status, type, search (code), sortBy, sortDir, page, pageSize",
+  },
+  {
+    method: "post",
+    path: "/api/v1/properties/units",
+    tag: "Properties",
+    access: "properties.manage",
+    summary: "Add a unit",
+    body: { projectId: "…", code: "WW-R-11", type: "retail", sizeSqm: 50, rentMonthly: 17000, status: "available" },
+  },
+  { method: "patch", path: "/api/v1/properties/units/{id}", tag: "Properties", access: "properties.manage", summary: "Edit a unit", body: { status: "reserved" } },
+  { method: "delete", path: "/api/v1/properties/units/{id}", tag: "Properties", access: "properties.manage", summary: "Delete a unit (kept)" },
+  { method: "get", path: "/api/v1/website/listings", tag: "Website", access: "website.content", summary: "The website's properties in Recommended order, and the projects" },
+  {
+    method: "post",
+    path: "/api/v1/website/listings",
+    tag: "Website",
+    access: "website.content",
+    summary: "Add a property (hidden until shown)",
+    body: { slug: "lusail-tower", nameEn: "Lusail Tower", nameAr: "برج لوسيل" },
+  },
+  { method: "get", path: "/api/v1/website/listings/{id}", tag: "Website", access: "website.content", summary: "A property, with the projects" },
+  {
+    method: "patch",
+    path: "/api/v1/website/listings/{id}",
+    tag: "Website",
+    access: "website.content",
+    summary: "Edit a property's card and page (live on the website when saved)",
+    body: { rentFrom: 9000, isVisible: true },
+  },
+  { method: "delete", path: "/api/v1/website/listings/{id}", tag: "Website", access: "website.content", summary: "Delete a property (its requests stay)" },
+  { method: "put", path: "/api/v1/website/listings/order", tag: "Website", access: "website.content", summary: "Recommended order", body: { ids: ["…"] } },
+
   // ---------------------------------------------------------------- content
   {
     method: "get",

@@ -8,6 +8,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
+    // The site's texts are in src/content/text.js (from the 16th draft); next-intl only routes the languages
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

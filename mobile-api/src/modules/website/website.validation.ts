@@ -33,7 +33,8 @@ const property = {
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9][a-z0-9-]{0,99}$/, "Invalid property"),
-  propertyName: z.string().trim().min(1, "Property is required").max(200),
+  // Ignored: the name is taken from the listing (older pages still send it)
+  propertyName: z.string().trim().max(200).optional(),
 };
 
 /** Viewing: a day (today or later, checked in the service) and a part of the day; message optional. */
