@@ -36,7 +36,7 @@ Bring each part over, keeping this project's package names, ports and `.env.loca
   Unlock, Set new password).
 - **Deploy:** the nginx route that sends `tam.com.qa/api/v1/` to the mobile API.
 
-## Phase 2: the new look
+## Phase 2: the new look (done)
 Restyle the dashboard before adding pages, so every new page is built in the new look from the start.
 - **Colours:** move the tokens from `prototype/dashboard/css/theme.css` into `dashboard/src/styles/globals.css`, for
   both light and dark: the ice background, white panels, the navy side menu, navy `#094A6A`, teal `#12B4C9`, lines and

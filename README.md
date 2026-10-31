@@ -87,7 +87,7 @@ One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md
 
 - **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
   already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
-- **Phase 2:** the prototype's look (colours, fonts, shell, components, sign-in page, menu).
+- **Phase 2** (the prototype's look: colours, fonts, shell, components, sign-in page, menu) is done.
 - **Phase 3:** the prototype's pages, in order of value.
 
 Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
