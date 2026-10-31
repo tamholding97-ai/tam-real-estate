@@ -112,7 +112,7 @@ export function NotificationsView() {
                             open(b);
                           }
                         }}
-                        className="hover:bg-paper/50 focus-visible:bg-paper/50 cursor-pointer focus-visible:outline-none"
+                        className="hover:bg-surface-2 focus-visible:bg-surface-2 cursor-pointer focus-visible:outline-none"
                       >
                         <Td className="text-muted text-[13px] whitespace-nowrap">
                           {format.dateTime(new Date(b.createdAt), dateFormat)}

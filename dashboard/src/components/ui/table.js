@@ -22,7 +22,7 @@ export function Th({ className, children, ...props }) {
   return (
     <th
       scope="col"
-      className={cn("whitespace-nowrap border-b border-line bg-paper/60 px-5 py-2.5 text-start text-[13px] font-medium text-muted", className)}
+      className={cn("caps whitespace-nowrap border-b border-line bg-surface-2 px-5 py-3 text-start !text-[0.7rem] font-bold text-muted [html[lang=ar]_&]:!text-[0.82rem]", className)}
       {...props}
     >
       {children}
@@ -32,7 +32,7 @@ export function Th({ className, children, ...props }) {
 
 export function Td({ className, children, ...props }) {
   return (
-    <td className={cn("border-b border-line px-5 py-3 align-middle", className)} {...props}>
+    <td className={cn("border-b border-line px-5 py-3.5 align-middle text-[0.93rem]", className)} {...props}>
       {children}
     </td>
   );

@@ -297,7 +297,7 @@ function UnitsPanel({ canManage }) {
                     !e.target.closest("button, select, input, [role=listbox]") &&
                     setEditing(u)
                   }
-                  className={canManage ? "hover:bg-paper/50 cursor-pointer" : undefined}
+                  className={canManage ? "hover:bg-surface-2 cursor-pointer" : undefined}
                 >
                   <Td className="font-medium" dir="ltr">
                     {u.code}

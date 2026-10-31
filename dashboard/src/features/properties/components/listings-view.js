@@ -132,19 +132,19 @@ function ListingCard({ l, first, last, onMove, moving }) {
         )}
         <span className="absolute start-3 top-3 flex flex-wrap gap-1.5">
           {l.purposes.map((pu) => (
-            <Badge key={pu} className="bg-white/90">
+            <Badge key={pu} className="bg-white/90 !text-[#06304a]">
               {t(`purposes.${pu}`)}
             </Badge>
           ))}
           {l.isExclusive && (
-            <Badge tone="brand" className="bg-white/90">
+            <Badge tone="brand" className="bg-white/90 !text-[#094a6a]">
               {t("exclusive")}
             </Badge>
           )}
         </span>
         {!l.isVisible && (
           <span className="absolute end-3 top-3">
-            <Badge className="bg-ink/80 text-white">
+            <Badge className="bg-black/70 text-white">
               <EyeOff className="size-3" aria-hidden />
               {t("hidden")}
             </Badge>

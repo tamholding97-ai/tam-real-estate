@@ -13,12 +13,17 @@ export function Switch({ checked, onChange, label, disabled, className }) {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)] disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-brand" : "bg-line",
+        "relative inline-flex h-6 w-[42px] shrink-0 items-center rounded-full transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50",
+        checked ? "bg-gold-ink" : "bg-line-2",
         className,
       )}
     >
-      <span className={cn("inline-block size-5 rounded-full bg-white shadow transition-transform", checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0.5 rtl:-translate-x-0.5")} />
+      <span
+        className={cn(
+          "ease-soft inline-block size-[18px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.25)] transition-transform duration-300",
+          checked ? "translate-x-[21px] rtl:-translate-x-[21px]" : "translate-x-[3px] rtl:-translate-x-[3px]",
+        )}
+      />
     </button>
   );
 }

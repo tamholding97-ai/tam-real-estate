@@ -227,7 +227,7 @@ export function UsersView() {
               </thead>
               <tbody>
                 {data.items.map((user) => (
-                  <tr key={user.id} className="hover:bg-paper/50">
+                  <tr key={user.id} className="hover:bg-surface-2">
                     <Td>
                       <div className="flex items-center gap-3">
                         <Avatar name={user.name} />

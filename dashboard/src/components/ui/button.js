@@ -5,20 +5,23 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useTooltip } from "./tooltip";
 
+// The prototype's buttons: pills with small uppercase labels (not in Arabic); the solid one sweeps a
+// gradient in from the reading start on hover
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] font-medium transition-colors disabled:pointer-events-none disabled:opacity-55",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-300 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-white hover:bg-brand-strong",
-        secondary: "border border-line bg-surface text-ink hover:bg-paper",
-        ghost: "text-ink hover:bg-ink/5",
-        danger: "bg-danger text-white hover:bg-danger/90",
+        primary:
+          "btn-sweep bg-brand text-on-brand shadow-[0_14px_28px_-16px_rgb(9_74_106/0.7)] hover:-translate-y-px",
+        secondary: "border-line-2 bg-surface text-brand hover:border-brand hover:bg-brand hover:text-on-brand",
+        ghost: "text-brand hover:bg-brand-soft",
+        danger: "border-danger-soft bg-danger-soft text-danger hover:border-danger hover:bg-danger hover:text-surface",
       },
       size: {
-        sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4 text-sm",
-        icon: "size-9",
+        sm: "h-[34px] px-4 text-[0.72rem] uppercase tracking-[0.1em] [html[lang=ar]_&]:text-[0.86rem] [html[lang=ar]_&]:font-semibold",
+        md: "h-[42px] px-5 text-[0.8rem] uppercase tracking-[0.1em] [html[lang=ar]_&]:text-[0.92rem] [html[lang=ar]_&]:font-semibold",
+        icon: "size-9 [&_svg]:size-[17px]",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

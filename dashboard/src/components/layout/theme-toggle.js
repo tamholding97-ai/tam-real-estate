@@ -22,7 +22,7 @@ function apply(theme) {
 }
 
 /** The top bar's button: system -> light -> dark. Hidden when the project has no dark mode. */
-export function ThemeToggle() {
+export function ThemeToggle({ className }) {
   const t = useTranslations("theme");
   const [theme, setTheme] = useState("system");
   useEffect(() => {
@@ -36,8 +36,9 @@ export function ThemeToggle() {
   const Icon = ICONS[theme];
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       size="icon"
+      className={className}
       aria-label={t("label", { theme: t(theme) })}
       tooltip={t("label", { theme: t(theme) })}
       onClick={() => {
@@ -49,7 +50,7 @@ export function ThemeToggle() {
         } catch {}
       }}
     >
-      <Icon className="size-4" />
+      <Icon strokeWidth={1.6} />
     </Button>
   );
 }

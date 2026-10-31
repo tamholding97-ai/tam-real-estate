@@ -2,9 +2,9 @@ import { cn } from "@/lib/cn";
 
 export function Field({ label, htmlFor, error, hint, className, children }) {
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-[7px]", className)}>
       {label && (
-        <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
+        <label htmlFor={htmlFor} className="caps !text-[0.78rem] text-ink-2 [html[lang=ar]_&]:!text-[0.92rem]">
           {label}
         </label>
       )}

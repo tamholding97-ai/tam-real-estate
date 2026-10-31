@@ -2,15 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, KeyRound, LogOut, ShieldCheck } from "lucide-react";
+import { ExternalLink, KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ChangePasswordDialog } from "@/features/auth/components/change-password-dialog";
 import { Link } from "@/i18n/navigation";
 import { FEATURES } from "@/lib/features";
 import { shortName } from "@/lib/initials";
+import { WEBSITE_URL } from "@/lib/brand";
 
-/** The signed-in admin in the top bar: opens a menu with Change password, Two-step verification and Log out. */
+/** The signed-in admin in the top bar: opens a menu with Change password, Two-step verification, View website and Log out. */
 export function UserMenu() {
   const t = useTranslations();
   const locale = useLocale();
@@ -32,7 +33,8 @@ export function UserMenu() {
     };
   }, [open]);
 
-  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-[13.5px] hover:bg-paper focus-visible:bg-paper focus-visible:outline-none";
+  const item =
+    "flex w-full items-center gap-[11px] rounded-[11px] px-3 py-2.5 text-start text-[0.94rem] text-ink hover:bg-surface-3 focus-visible:bg-surface-3 focus-visible:outline-none [&>svg]:size-[18px] [&>svg]:shrink-0 [&>svg]:text-muted";
 
   return (
     <div ref={ref} className="relative">
@@ -43,47 +45,62 @@ export function UserMenu() {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={t("auth.accountMenu")}
-        className="flex cursor-pointer items-center gap-2.5 rounded-full py-1 pe-2 ps-1 transition-colors hover:bg-ink/5"
+        className="flex items-center gap-[9px] rounded-full border border-line-2 bg-surface p-[3px] pe-3 text-ink transition-colors hover:border-brand max-[900px]:pe-[3px]"
       >
-        <Avatar name={user?.name} variant="solid" />
-        <div className="hidden text-start leading-tight sm:block">
-          <p className="text-[13px] font-bold">{shortName(user?.name, locale)}</p>
-          <p className="text-xs text-muted">{user?.role?.name}</p>
-        </div>
-        <ChevronDown className="size-4 text-muted" aria-hidden />
+        <Avatar name={user?.name} className="size-7 text-[12px]" />
+        <b dir="auto" className="whitespace-nowrap text-[0.9rem] font-semibold max-[900px]:hidden">{shortName(user?.name, locale)}</b>
       </button>
 
       {open && (
-        <div id={menuId} role="menu" className="absolute end-0 top-full z-40 mt-2 w-64 rounded-xl border border-line bg-surface p-1.5 shadow-lg">
-          <div className="border-b border-line px-3 pb-2.5 pt-1.5">
-            <p className="truncate text-[13px] font-bold">{user?.name}</p>
-            <p className="truncate text-xs text-muted" dir="ltr">{user?.email}</p>
-          </div>
-          <div className="pt-1.5">
-            <button
-              type="button"
-              role="menuitem"
-              className={item}
-              onClick={() => {
-                setOpen(false);
-                setChanging(true);
-              }}
-            >
-              <KeyRound className="size-4 text-muted" aria-hidden />
-              {t("auth.changePassword.menu")}
-            </button>
-            {FEATURES.adminTwoFactor && (
-              <Link href="/account/security" role="menuitem" className={item} onClick={() => setOpen(false)}>
-                <ShieldCheck className="size-4 text-muted" aria-hidden />
-                {t("account.menu")}
-                {user?.twoFactorEnabled && <span className="text-success ms-auto text-xs font-semibold">{t("account.on")}</span>}
-              </Link>
+        <div
+          id={menuId}
+          role="menu"
+          className="animate-rise absolute end-0 top-[calc(100%+10px)] z-[60] w-[270px] rounded-[18px] border border-line-2 bg-surface p-2 shadow-[var(--shadow-float)] [animation-duration:.25s]"
+        >
+          <div className="mb-1.5 border-b border-line px-2.5 pb-2.5 pt-2">
+            <div className="flex min-w-0 items-center gap-[11px]">
+              <Avatar name={user?.name} className="size-9 text-[15px]" />
+              <span className="grid min-w-0 leading-tight">
+                <b dir="auto" className="truncate text-start font-semibold">{user?.name}</b>
+                <small className="truncate text-[0.84rem] text-muted" dir="ltr">
+                  {user?.email}
+                </small>
+              </span>
+            </div>
+            {user?.role?.name && (
+              <span className="mt-2.5 inline-flex rounded-full bg-brand px-2.5 py-0.5 text-[0.74rem] font-bold uppercase tracking-[0.06em] text-on-brand [html[lang=ar]_&]:text-[0.85rem]">
+                {user.role.name}
+              </span>
             )}
-            <button type="button" role="menuitem" className={`${item} text-danger`} onClick={logout}>
-              <LogOut className="size-4 rtl:rotate-180" aria-hidden />
-              {t("nav.logOut")}
-            </button>
           </div>
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            onClick={() => {
+              setOpen(false);
+              setChanging(true);
+            }}
+          >
+            <KeyRound aria-hidden />
+            {t("auth.changePassword.menu")}
+          </button>
+          {FEATURES.adminTwoFactor && (
+            <Link href="/account/security" role="menuitem" className={item} onClick={() => setOpen(false)}>
+              <ShieldCheck aria-hidden />
+              {t("account.menu")}
+              {user?.twoFactorEnabled && <span className="ms-auto text-xs font-semibold text-success">{t("account.on")}</span>}
+            </Link>
+          )}
+          <a href={WEBSITE_URL} target="_blank" rel="noopener" role="menuitem" className={item} onClick={() => setOpen(false)}>
+            <ExternalLink aria-hidden />
+            {t("topbar.viewSite")}
+          </a>
+          <hr className="mx-1 my-1.5 border-line" />
+          <button type="button" role="menuitem" className={`${item} !text-danger [&>svg]:!text-danger`} onClick={logout}>
+            <LogOut className="rtl:rotate-180" aria-hidden />
+            {t("nav.logOut")}
+          </button>
         </div>
       )}
 

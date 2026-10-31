@@ -9,7 +9,8 @@ import { Tooltip } from "./tooltip";
  */
 export function StatusTabs({ label, options, value, onChange }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1.5">
+    // The prototype's segmented control: a tray with the chosen tab raised in white
+    <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-[14px] border border-line bg-surface-3 p-1">
       {options.map((option) => (
         <Tooltip key={option.value || "all"} content={option.tooltip}>
           <button
@@ -18,8 +19,8 @@ export function StatusTabs({ label, options, value, onChange }) {
             aria-selected={value === option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-8 rounded-full px-3.5 text-[13px] font-semibold transition-colors",
-              value === option.value ? "bg-brand text-white" : "text-muted hover:bg-paper",
+              "h-9 rounded-[10px] px-3.5 text-[0.88rem] font-semibold transition-[color,background-color,box-shadow] duration-200",
+              value === option.value ? "bg-surface text-brand shadow-[0_6px_14px_-8px_rgb(6_48_74/0.45)]" : "text-ink-2 hover:text-ink",
             )}
           >
             {option.label}

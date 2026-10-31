@@ -23,7 +23,7 @@ export function SortableTh({ column, sort, onSort, className, children }) {
         <button
           type="button"
           onClick={() => onSort(column)}
-          className={cn("-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-ink/5 hover:text-ink", active && "text-ink")}
+          className={cn("-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 [text-transform:inherit] hover:bg-ink/5 hover:text-ink", active && "text-ink")}
         >
           {children}
           <Icon className={cn("size-3.5", !active && "opacity-40")} aria-hidden />

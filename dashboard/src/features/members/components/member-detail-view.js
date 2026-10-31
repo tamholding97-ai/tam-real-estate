@@ -280,7 +280,7 @@ function SectionTable({ memberId, section, showTitle }) {
             </thead>
             <tbody>
               {data.items.map((row) => (
-                <tr key={row.id} className="hover:bg-paper/50">
+                <tr key={row.id} className="hover:bg-surface-2">
                   {columns.map(([key, cell]) => (
                     <Td key={key} className="text-[13px]">
                       {cell(row)}

@@ -5,40 +5,57 @@
   },
   "nav": {
     "label": "Main navigation",
-    "collapse": "Collapse sidebar",
-    "expand": "Expand sidebar",
     "logOut": "Log Out",
     "titles": {
       "overview": "Overview",
       "accountSecurity": "Two-step verification"
     },
-    "badge": "{count, plural, one {# new feedback} other {# new feedback}}",
     "groups": {
-      "platform": "Platform",
-      "website": "Website",
-      "content": "Content",
-      "admin": "Admin",
-      "superAdmin": "Super Admin",
-      "system": "System"
+      "system": "System",
+      "requests": "Requests",
+      "websiteContent": "Website content",
+      "library": "Library",
+      "settings": "Settings",
+      "account": "My account"
     },
     "items": {
       "overview": "Overview",
-      "members": "Website accounts",
+      "members": "Clients",
       "feedback": "Feedback",
       "notifications": "Notifications",
       "support": "Help & Support",
       "legal": "Legal pages",
-      "admins": "Admins",
+      "admins": "Users",
       "roles": "Roles",
       "permissions": "Permissions",
       "appVersions": "App versions",
       "maintenance": "Maintenance",
       "jobs": "Background jobs",
-      "settings": "Settings",
-      "auditLog": "Audit log",
+      "settings": "System settings",
+      "auditLog": "Activity log",
       "errorLogs": "Error logs",
-      "properties": "Properties",
-      "listings": "Properties on the website"
+      "properties": "Projects & units",
+      "listings": "Properties",
+      "inquiries": "Inquiries",
+      "chat": "Chat",
+      "aboutGroup": "About the Group",
+      "groupCompanies": "Group Companies",
+      "fieldsOfWork": "Fields of Work",
+      "articles": "Articles",
+      "partners": "Partners in Success",
+      "photosVideos": "Photos and Videos",
+      "companyProfiles": "Company Profiles",
+      "savedGallery": "Saved Gallery",
+      "dropdownLists": "Drop-down Lists",
+      "contactHours": "Contact & Hours",
+      "linkControl": "Link Control",
+      "generalSettings": "General Settings",
+      "myAccount": "My account"
+    },
+    "madeBy": "Made by",
+    "badges": {
+      "inquiries": "{count, plural, one {# new inquiry} other {# new inquiries}}",
+      "chat": "{count, plural, one {# chat waiting} other {# chats waiting}}"
     }
   },
   "common": {
@@ -76,16 +93,18 @@
     "confirm": "Confirm",
     "searchList": "Search…",
     "noMatches": "No matches",
-    "exportCsv": "Export CSV"
+    "exportCsv": "Export CSV",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "auth": {
-    "title": "Sign in",
-    "subtitle": "Use your admin email to sign in.",
+    "title": "TAM Real Estate dashboard",
+    "subtitle": "For TAM staff accounts. Clients sign in on the website.",
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",
-    "brandLine": "Website accounts, staff and settings in one place.",
-    "brandSub": "Available in English and Arabic.",
     "sessionExpired": "Your session ended. Sign in again to continue.",
     "forgotLink": "Forgot password?",
     "backToSignIn": "Back to sign in",
@@ -146,7 +165,14 @@
       "useApp": "Use the authenticator app",
       "back": "Back to sign in",
       "backupUsed": "Backup code used. {count, plural, =0 {None left: make new ones in Two-step verification.} one {# left.} other {# left.}}"
-    }
+    },
+    "eyebrow": "Staff sign in",
+    "brandName": "TAM Real Estate",
+    "madeBy": "Made by",
+    "visualTitle": "Everything on the website, managed in one place",
+    "visual1": "Answer viewing requests and enquiries",
+    "visual2": "Look after client accounts",
+    "visual3": "Keep every website section up to date in English and Arabic"
   },
   "validation": {
     "required": "This field is required.",
@@ -446,7 +472,7 @@
       "submit": "Save changes",
       "saved": "{name} updated"
     },
-    "title": "Website accounts",
+    "title": "Clients",
     "description": "Visitors who created an account on tam.com.qa to request viewings and send enquiries.",
     "allStatuses": "All statuses",
     "allSources": "All sources",
@@ -1607,5 +1633,23 @@
       "key": "Key",
       "phone": "Phone"
     }
+  },
+  "search": {
+    "label": "Search clients and properties",
+    "placeholder": "Search clients and properties…",
+    "groups": {
+      "clients": "Clients",
+      "properties": "Properties"
+    },
+    "searching": "Searching…",
+    "none": "Nothing matches “{q}”.",
+    "placeholderShort": "Search…"
+  },
+  "topbar": {
+    "viewSite": "View website",
+    "notifications": "Notifications",
+    "markRead": "Mark all as read",
+    "noNotifications": "You’re all caught up.",
+    "newAccount": "New client account: {name}"
   }
 }

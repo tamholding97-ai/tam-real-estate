@@ -57,7 +57,7 @@ export function useTooltip(content, { wide = false, onlyIfTruncated = false } = 
           transform: below ? "translateX(-50%)" : "translate(-50%, -100%)",
         }}
         className={cn(
-          "pointer-events-none z-[100] rounded-md bg-ink px-2 py-1 text-xs font-medium leading-snug text-white shadow-lg",
+          "pointer-events-none z-[100] rounded-md bg-ink px-2 py-1 text-xs font-medium leading-snug text-surface shadow-lg",
           wide ? "max-w-md whitespace-pre-line text-start" : "max-w-64 text-center",
         )}
       >

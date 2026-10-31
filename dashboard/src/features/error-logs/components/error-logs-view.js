@@ -275,7 +275,7 @@ export function ErrorLogsView() {
                   <tr
                     key={log.id}
                     onClick={() => setOpenId(log.id)}
-                    className="group hover:bg-paper/50 cursor-pointer"
+                    className="group hover:bg-surface-2 cursor-pointer"
                   >
                     <Td className="whitespace-nowrap">
                       <p className="text-[13px] font-medium">{format.relativeTime(new Date(log.occurredAt), now)}</p>

@@ -186,7 +186,7 @@ export function MembersView() {
                   <SortableTh column="source" {...sortProps}>{t("members.columns.source")}</SortableTh>
                   <SortableTh column="createdAt" {...sortProps}>{t("members.columns.joined")}</SortableTh>
                   {canManage && (
-                    <Th className={cn(STICKY_END, "w-px bg-[color-mix(in_srgb,var(--color-paper)_60%,var(--color-surface))]")}>
+                    <Th className={cn(STICKY_END, "w-px bg-surface-2")}>
                       <span className="sr-only">{t("common.actions")}</span>
                     </Th>
                   )}
@@ -197,7 +197,7 @@ export function MembersView() {
                   const SourceIcon = SOURCE_ICONS[member.source] ?? Smartphone;
                   const changed = member.statusChangedAt && member.status !== "active";
                   return (
-                    <tr key={member.id} onClick={(e) => !isControl(e) && router.push(`/members/${member.id}`)} className="group hover:bg-paper/50 cursor-pointer">
+                    <tr key={member.id} onClick={(e) => !isControl(e) && router.push(`/members/${member.id}`)} className="group hover:bg-surface-2 cursor-pointer">
                       <Td>
                         <div className="flex items-center gap-3">
                           <Avatar name={member.name} />
@@ -262,7 +262,7 @@ export function MembersView() {
                       </Td>
                       <Td className="text-muted text-[13px] whitespace-nowrap">{format.dateTime(new Date(member.createdAt), dateFormat)}</Td>
                       {canManage && (
-                        <Td className={cn(STICKY_END, "bg-surface group-hover:bg-[color-mix(in_srgb,var(--color-paper)_50%,var(--color-surface))]")}>
+                        <Td className={cn(STICKY_END, "bg-surface group-hover:bg-surface-2")}>
                           <MemberActions
                             member={member}
                             onEdit={() => setEditing(member)}

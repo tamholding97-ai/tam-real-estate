@@ -41,18 +41,18 @@ export function Dialog({ open, onClose, title, description, children, closeLabel
   // A dialog taller than the screen scrolls (the whole dialog, so lists opening inside it aren't cut off)
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="fixed inset-0 bg-ink/40" onClick={onClose} aria-hidden />
+      <div className="bg-scrim fixed inset-0" onClick={onClose} aria-hidden />
       <div className="pointer-events-none relative flex min-h-full items-center justify-center p-4">
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`pointer-events-auto relative w-full ${wide ? "max-w-2xl" : "max-w-md"} rounded-[var(--radius-panel)] border border-line bg-surface shadow-[0_24px_60px_-20px_rgb(19_35_43/0.45)]`}
+          className={`animate-rise pointer-events-auto relative w-full ${wide ? "max-w-2xl" : "max-w-md"} rounded-[24px] border border-line bg-surface shadow-[var(--shadow-float)]`}
         >
-          <div className="flex items-start justify-between gap-4 px-5 pt-5">
+          <div className="flex items-start justify-between gap-4 px-6 pt-6">
             <div>
-              <h2 id={titleId} className="text-base font-semibold">
+              <h2 id={titleId} className="font-display text-[1.35rem] leading-tight">
                 {title}
               </h2>
               {description && <p className="mt-1 text-sm text-muted">{description}</p>}
@@ -61,7 +61,7 @@ export function Dialog({ open, onClose, title, description, children, closeLabel
               <X className="size-4" />
             </Button>
           </div>
-          <div className="px-5 pb-5 pt-4">{children}</div>
+          <div className="px-6 pb-6 pt-4">{children}</div>
         </div>
       </div>
     </div>

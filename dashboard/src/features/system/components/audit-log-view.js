@@ -129,7 +129,7 @@ export function AuditLogView() {
                   const hasMore = Boolean(r.changes || r.ip);
                   return (
                     <Fragment key={r.id}>
-                      <tr className={cn(hasMore && "hover:bg-paper/50 cursor-pointer")} onClick={() => hasMore && setOpenId(open ? null : r.id)}>
+                      <tr className={cn(hasMore && "hover:bg-surface-2 cursor-pointer")} onClick={() => hasMore && setOpenId(open ? null : r.id)}>
                         <Td className="text-[13px] whitespace-nowrap">{format.dateTime(new Date(r.at), { dateStyle: "medium", timeStyle: "short" })}</Td>
                         <Td className="text-[13px]">
                           {r.by ? (

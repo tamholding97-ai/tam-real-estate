@@ -1,42 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/cn";
+import { usePathname } from "@/i18n/navigation";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
-const COLLAPSE_KEY = "up_sidebar_collapsed";
-
 export function AppShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const pathname = usePathname();
 
+  // Escape closes the menu drawer (narrow screens)
   useEffect(() => {
-    try {
-      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
-    } catch {}
-  }, []);
-
-  const toggleCollapse = () =>
-    setCollapsed((value) => {
-      try {
-        localStorage.setItem(COLLAPSE_KEY, value ? "0" : "1");
-      } catch {}
-      return !value;
-    });
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <div className="min-h-dvh">
-      <Sidebar
-        open={menuOpen}
-        collapsed={collapsed}
-        onToggleCollapse={toggleCollapse}
-        onNavigate={() => setMenuOpen(false)}
+      {/* Counts beside menu items (nav-items.js `badge`): inquiries and chats come with their pages */}
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} badges={{}} />
+      <div
+        className={`bg-scrim fixed inset-0 z-[45] transition-[opacity,visibility] duration-300 rail:hidden ${menuOpen ? "visible opacity-100" : "invisible opacity-0"}`}
+        onClick={() => setMenuOpen(false)}
+        aria-hidden
       />
-      {menuOpen && <div className="fixed inset-0 z-30 bg-ink/40 lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden />}
-      <div className={cn("transition-[padding] duration-200", collapsed ? "lg:ps-20" : "lg:ps-64")}>
+      <div className="flex min-h-dvh min-w-0 flex-col rail:ms-[264px]">
         <Topbar onMenu={() => setMenuOpen(true)} />
-        <main className="mx-auto w-full max-w-[1680px] px-4 py-5 sm:px-6">{children}</main>
+        {/* key: each page fades in, as in the prototype */}
+        <main key={pathname} className="animate-view mx-auto w-full max-w-[1440px] flex-1 px-8 pb-[72px] pt-2.5 max-[760px]:px-4 max-[760px]:pb-14">
+          {children}
+        </main>
       </div>
     </div>
   );

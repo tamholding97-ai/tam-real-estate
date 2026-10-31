@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Nunito_Sans, Tajawal } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Jost, Marcellus, Reem_Kufi } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Providers } from "@/components/providers";
@@ -7,19 +7,17 @@ import { THEME_SCRIPT } from "@/components/layout/theme-toggle";
 import { getDirection, routing } from "@/i18n/routing";
 import "@/styles/globals.css";
 
-const nunito = Nunito_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-nunito",
-  display: "swap",
-});
-
-const tajawal = Tajawal({
+// The prototype's fonts: Jost (text) and Marcellus (headings) in English, IBM Plex Sans Arabic (text)
+// and Reem Kufi (headings) in Arabic
+const jost = Jost({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jost", display: "swap" });
+const marcellus = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-marcellus", display: "swap" });
+const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "700", "800"],
-  variable: "--font-tajawal",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-arabic",
   display: "swap",
 });
+const reemKufi = Reem_Kufi({ subsets: ["arabic"], weight: ["500", "600", "700"], variable: "--font-reem-kufi", display: "swap" });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -43,7 +41,7 @@ export default async function LocaleLayout({ children, params }) {
   const dir = getDirection(locale);
 
   return (
-    <html lang={locale} dir={dir} className={`${nunito.variable} ${tajawal.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={dir} className={`${jost.variable} ${marcellus.variable} ${plexArabic.variable} ${reemKufi.variable}`} suppressHydrationWarning>
       <head>
         {/* The saved theme before the first paint (no flash of the wrong colours) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -128,7 +128,7 @@ export function RolesView() {
             </thead>
             <tbody>
               {roles.map((role) => (
-                <tr key={role.id} className="hover:bg-paper/50">
+                <tr key={role.id} className="hover:bg-surface-2">
                   <Td>
                     <p className="flex items-center gap-1.5 font-medium">
                       {role.name}
