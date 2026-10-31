@@ -418,7 +418,8 @@
       "settings": "Settings",
       "system": "System",
       "properties": "Properties",
-      "website": "Website"
+      "website": "Website",
+      "inquiries": "Inquiries"
     }
   },
   "settings": {
@@ -1700,5 +1701,151 @@
     "markRead": "Mark all as read",
     "noNotifications": "You’re all caught up.",
     "newAccount": "New client account: {name}"
+  },
+  "inquiries": {
+    "eyebrow": "Website · property pages",
+    "title": "Inquiries",
+    "description": "Viewing requests and enquiries that signed-in clients send from property pages. Contact-form messages go straight to WhatsApp or email, so they are not stored here.",
+    "all": "All",
+    "stages": {
+      "new": "New",
+      "contacted": "Contacted",
+      "scheduled": "Viewing booked",
+      "closed": "Closed"
+    },
+    "kind": {
+      "viewing": "Viewing request",
+      "enquiry": "Enquiry"
+    },
+    "kinds": {
+      "viewing": "Viewing requests",
+      "enquiry": "Enquiries"
+    },
+    "outcomes": {
+      "done": "Viewing done",
+      "deal": "Deal agreed",
+      "answered": "Question answered",
+      "notint": "Not interested",
+      "noresp": "No response",
+      "cancel": "Cancelled by client"
+    },
+    "slots": {
+      "morning": "Morning (9am–12pm)",
+      "afternoon": "Afternoon (12–4pm)",
+      "evening": "Evening (4–7pm)"
+    },
+    "slotsShort": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "filters": {
+      "search": "Search name, email, ref or message",
+      "kindAll": "All types",
+      "propAll": "All properties",
+      "asgAll": "Anyone",
+      "asgMe": "Assigned to me",
+      "asgNone": "Unassigned"
+    },
+    "columns": {
+      "client": "Client",
+      "property": "Property",
+      "type": "Type",
+      "when": "Viewing date",
+      "received": "Received",
+      "status": "Status",
+      "owner": "Assigned"
+    },
+    "noReply": "No reply yet",
+    "prefShort": "Prefers {date}",
+    "empty": "No inquiries match",
+    "emptyHint": "Try another filter or clear the search.",
+    "loadFailed": "Couldn't load the inquiries",
+    "clearFilters": "Clear filters",
+    "d": {
+      "client": "Client",
+      "property": "Property",
+      "request": "Request",
+      "reply": "Reply to <n>{name}</n>",
+      "replyNote": "The message is ready in {lang}, the language of the website they used.",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "phone": "Phone",
+      "copy": "Copy message",
+      "copied": "Message copied",
+      "markContacted": "Mark as contacted",
+      "schedule": "Book a viewing",
+      "reschedule": "Change viewing",
+      "closeReq": "Close request",
+      "reopen": "Reopen",
+      "assign": "Assigned to",
+      "unassigned": "Not assigned",
+      "you": "you",
+      "notes": "Team notes",
+      "notesHint": "Only staff see these notes.",
+      "addNote": "Add note",
+      "notePh": "Write a note for the team",
+      "history": "History",
+      "prefDate": "Preferred date",
+      "prefTime": "Preferred time",
+      "booked": "Booked viewing",
+      "with": "with {who}",
+      "noMsg": "No message added.",
+      "sentFrom": "Sent from the {lang} on {date}",
+      "openClient": "Open client",
+      "openListing": "Open listing",
+      "accountGone": "The client’s account was deleted.",
+      "listingGone": "This listing is no longer on the website.",
+      "outcome": "Outcome",
+      "webEn": "English website",
+      "webAr": "Arabic website",
+      "langEn": "English",
+      "langAr": "Arabic",
+      "rentFrom": "Rent from QAR {n} a month",
+      "buyFrom": "Buy from QAR {n}",
+      "onRequest": "Price on request",
+      "loadFailed": "Couldn't load this inquiry"
+    },
+    "sch": {
+      "title": "Book a viewing",
+      "date": "Date",
+      "slot": "Time",
+      "exact": "Exact time",
+      "who": "Shown by",
+      "note": "Note",
+      "save": "Book viewing",
+      "optional": "optional",
+      "closedDay": "The office is closed on {day}.",
+      "past": "Choose today or a later date."
+    },
+    "cl": {
+      "title": "Close this request",
+      "note": "Note"
+    },
+    "del": {
+      "action": "Delete inquiry",
+      "title": "Delete {ref}?",
+      "description": "It also disappears from the client’s “My requests” list on the website.",
+      "done": "{ref} deleted"
+    },
+    "h": {
+      "received": "Request received from {name}",
+      "assigned": "Assigned to {who}",
+      "unassigned": "Unassigned",
+      "contacted": "Marked as contacted",
+      "scheduled": "Viewing booked for {when}",
+      "closed": "Closed: {outcome}",
+      "reopened": "Reopened",
+      "note": "Note added"
+    },
+    "toast": {
+      "contacted": "Contacted · {ref}",
+      "noteAdded": "Note added",
+      "reopened": "Reopened · {ref}"
+    },
+    "kindShort": {
+      "viewing": "Viewing",
+      "enquiry": "Enquiry"
+    }
   }
 }

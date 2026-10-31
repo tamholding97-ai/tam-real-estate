@@ -247,6 +247,34 @@ const ROUTES: RouteDoc[] = [
     body: { password: "NewPass2026" },
   },
 
+  // ---------------------------------------------------------------- inquiries
+  {
+    method: "get",
+    path: "/api/v1/inquiries",
+    tag: "Inquiries",
+    access: "inquiries.view",
+    summary: "Viewing requests and enquiries, filtered, with counts per status",
+    csv: true,
+    query: [...PAGE, "search", "stage", "kind", "listing", "assignee"],
+  },
+  { method: "get", path: "/api/v1/inquiries/summary", tag: "Inquiries", access: "inquiries.view", summary: "How many are new (the menu's count)" },
+  { method: "get", path: "/api/v1/inquiries/options", tag: "Inquiries", access: "inquiries.view", summary: "Active admins to assign to, and the listings for the filter" },
+  { method: "get", path: "/api/v1/inquiries/{id}", tag: "Inquiries", access: "inquiries.view", summary: "A request with its client, property, notes and history" },
+  { method: "post", path: "/api/v1/inquiries/{id}/contacted", tag: "Inquiries", access: "inquiries.manage", summary: "Mark a new request as contacted" },
+  {
+    method: "post",
+    path: "/api/v1/inquiries/{id}/schedule",
+    tag: "Inquiries",
+    access: "inquiries.manage",
+    summary: "Book or move the viewing",
+    body: { date: "2026-11-05", slot: "evening", time: "17:30", withId: "…", note: "" },
+  },
+  { method: "post", path: "/api/v1/inquiries/{id}/close", tag: "Inquiries", access: "inquiries.manage", summary: "Close with an outcome", body: { outcome: "done", note: "" } },
+  { method: "post", path: "/api/v1/inquiries/{id}/reopen", tag: "Inquiries", access: "inquiries.manage", summary: "Reopen a closed request" },
+  { method: "put", path: "/api/v1/inquiries/{id}/assignee", tag: "Inquiries", access: "inquiries.manage", summary: "Assign (null: nobody)", body: { userId: "…" } },
+  { method: "post", path: "/api/v1/inquiries/{id}/notes", tag: "Inquiries", access: "inquiries.manage", summary: "Add a team note", body: { body: "Called, no answer" } },
+  { method: "delete", path: "/api/v1/inquiries/{id}", tag: "Inquiries", access: "inquiries.delete", summary: "Delete (also gone from the visitor's My requests)" },
+
   // ---------------------------------------------------------------- feedback
   // ---------------------------------------------------------------- notifications
   {

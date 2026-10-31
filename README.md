@@ -64,6 +64,9 @@ What comes next is in [BUILD-PLAN.md](BUILD-PLAN.md).
   backup codes; can be required for every admin)
 - Overview: requests awaiting a first reply, upcoming viewings, client accounts, downloads; requests per day,
   where requests stand, needs a reply, the viewing schedule, requests by property, latest sign-ups
+- Inquiries: status tabs with counts, search, filters (type, property, assigned), CSV; the drawer with the client,
+  property, a reply ready for WhatsApp or email in the client's language, assignment, notes, history, and
+  contacted → book a viewing → close (with an outcome) → reopen; delete; the "new" count in the menu
 - Website accounts: search, filters, groups, CSV export, edit, suspend / deactivate, requests count, Locked
   badge, Unlock, Set new password, an account page with requests, downloads, sign-ins and notifications
 - Properties (projects and units) and Website listings (what the website shows, in order, with an editor)
@@ -88,7 +91,7 @@ One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md
 - **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
   already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
 - **Phase 2** (the prototype's look: colours, fonts, shell, components, sign-in page, menu) is done.
-- **Phase 3:** the prototype's pages, in order of value. Done: Overview.
+- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries.
 
 Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
 brief (`documents/TAM-Real-Estate-Development-Brief.docx`, not in git).

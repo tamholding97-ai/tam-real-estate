@@ -365,11 +365,19 @@ html[lang="ar"] {
   .animate-rise {
     animation: rise 0.8s var(--ease-soft) both;
   }
+  /* backwards, not both: a transform left on <main> after the fade would hold every fixed dialog inside it */
   .animate-view {
-    animation: view-in 0.5s var(--ease-soft) both;
+    animation: view-in 0.5s var(--ease-soft) backwards;
   }
   .animate-slow-zoom {
     animation: slow-zoom 22s var(--ease-soft) both;
+  }
+  /* The side drawer slides in from the end edge (the left in Arabic) */
+  .animate-drawer {
+    animation: drawer-in 0.5s var(--ease-soft) both;
+  }
+  [dir="rtl"] .animate-drawer {
+    animation-name: drawer-in-rtl;
   }
 }
 
@@ -391,6 +399,16 @@ html[lang="ar"] {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(104%);
+  }
+}
+@keyframes drawer-in-rtl {
+  from {
+    transform: translateX(-104%);
   }
 }
 @keyframes slow-zoom {

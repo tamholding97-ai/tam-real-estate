@@ -47,7 +47,7 @@ export const NAV_GROUPS = [
     // What visitors send in
     group: "requests",
     items: [
-      { key: "inquiries", href: "/inquiries", icon: MessageSquare, permission: "members.view", badge: "inquiries", soon: true },
+      { key: "inquiries", href: "/inquiries", icon: MessageSquare, permission: "inquiries.view", badge: "inquiries" },
       { key: "chat", href: "/chat", icon: MessagesSquare, permission: "members.view", badge: "chat", soon: true },
       { key: "members", href: "/members", icon: Users, permission: "members.view", feature: "appUsers" },
     ],

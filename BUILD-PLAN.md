@@ -61,7 +61,9 @@ The prototype file for each page is in brackets. The data each page needs is sho
    prototype's stages (new → contacted → scheduled → closed with an outcome) and the booked viewing's fields;
    `db:seed:demo` adds sample accounts, requests and downloads. Chats join "Needs a reply" with Live chat (6); the
    office's closed day (Friday) comes from Contact & Working Hours (8).
-2. **Inquiries and the inquiry drawer** (`pages/inquiries.js`):
+2. **Inquiries and the inquiry drawer** (`pages/inquiries.js`), done. Notes and history in `005_inquiry_activity`
+   (a trigger starts each request's history), permissions `inquiries.view / manage / delete` (seed `006_inquiries`),
+   the side drawer in `components/ui/drawer.js`, reply templates in `features/inquiries/reply-templates.js`:
    - Status new → contacted → scheduled → closed (with an outcome).
    - Assignee, viewing schedule (date, time slot, time, with whom), notes, history and CSV export.
    - The "new" count in the menu.

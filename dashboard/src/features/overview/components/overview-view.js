@@ -127,7 +127,7 @@ function Tiles({ requests, clients, downloads, now }) {
   const late = requests.oldestNewAt && now - new Date(requests.oldestNewAt) > DAY;
   const tiles = [
     {
-      href: "/inquiries",
+      href: "/inquiries?stage=new",
       band: true,
       icon: MessageSquare,
       label: t("kpi.new"),
@@ -138,7 +138,7 @@ function Tiles({ requests, clients, downloads, now }) {
         t("kpi.newNone")
       ),
     },
-    { href: "/inquiries", icon: CalendarDays, label: t("kpi.views"), value: requests.upcoming, foot: requests.next ? t("kpi.viewsFoot", { when: when(requests.next) }) : t("kpi.viewsNone") },
+    { href: "/inquiries?stage=scheduled", icon: CalendarDays, label: t("kpi.views"), value: requests.upcoming, foot: requests.next ? t("kpi.viewsFoot", { when: when(requests.next) }) : t("kpi.viewsNone") },
     {
       href: "/members",
       icon: Users,
@@ -341,7 +341,7 @@ function StatusCard({ byStage }) {
       </div>
       <div className="mt-4 grid gap-0.5">
         {STAGES.map((s) => (
-          <Link key={s} href="/inquiries" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2.5 text-[0.95rem] text-ink transition-colors hover:bg-surface-3">
+          <Link key={s} href={`/inquiries?stage=${s}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2.5 text-[0.95rem] text-ink transition-colors hover:bg-surface-3">
             <i className={cn("size-2.5 rounded-[3px]", STAGE_COLOR[s])} />
             <span>
               {t(`status.${s}`)} <span className="text-[0.85rem] text-muted">{format.number(total ? byStage[s] / total : 0, { style: "percent" })}</span>
@@ -360,13 +360,13 @@ function NeedsReply({ items, now }) {
   const t = useTranslations("overview");
   const format = useFormatter();
   return (
-    <Card title={t("reply.title")} sub={t("reply.sub")} action={<MoreLink href="/inquiries">{t("reply.all")}</MoreLink>}>
+    <Card title={t("reply.title")} sub={t("reply.sub")} action={<MoreLink href="/inquiries?stage=new">{t("reply.all")}</MoreLink>}>
       {items.length ? (
         <div>
           {items.map((q) => (
             <Row
               key={q.id}
-              href={`/members/${q.client.id}`}
+              href={`/inquiries?open=${q.id}`}
               lead={<Avatar name={q.client.name} />}
               title={q.client.name}
               sub={`${t(`kind.${q.kind}`)} · ${q.property}`}
@@ -443,7 +443,7 @@ function ViewingSchedule({ items, now }) {
           {list.map((q) => (
             <Row
               key={q.id}
-              href={`/members/${q.client.id}`}
+              href={`/inquiries?open=${q.id}`}
               lead={
                 <span className="inline-flex min-h-6 shrink-0 items-center rounded-full bg-violet-soft px-2.5 text-[0.78rem] font-semibold whitespace-nowrap tabular-nums text-violet">
                   {q.time ? format.dateTime(new Date(`${q.date}T${q.time}:00`), { hour: "numeric", minute: "2-digit" }) : t(`slots.${q.slot}`)}

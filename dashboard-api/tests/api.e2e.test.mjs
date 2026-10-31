@@ -154,6 +154,65 @@ describe("members", () => {
   });
 });
 
+describe("inquiries", () => {
+  test("the list with counts per status, the menu count, the options and the CSV", async () => {
+    const page = data(await call("GET", "/api/v1/inquiries?pageSize=5", { token }));
+    assert.ok(Array.isArray(page.items));
+    for (const key of ["all", "new", "contacted", "scheduled", "closed"]) assert.equal(typeof page.counts[key], "number");
+    assert.equal(page.total, page.counts.all);
+    const fresh = data(await call("GET", "/api/v1/inquiries?stage=new&kind=viewing&assignee=none", { token }));
+    assert.ok(fresh.items.every((q) => q.stage === "new" && q.kind === "viewing" && !q.assignee));
+    assert.equal(typeof data(await call("GET", "/api/v1/inquiries/summary", { token })).new, "number");
+    const options = data(await call("GET", "/api/v1/inquiries/options", { token }));
+    assert.ok(options.team.length > 0 && Array.isArray(options.listings));
+    assert.match((await call("GET", "/api/v1/inquiries?format=csv", { token })).type, /text\/csv/);
+    expectError(await call("GET", "/api/v1/inquiries?stage=won", { token }), 400, "VALIDATION_ERROR");
+  });
+
+  test("an unknown inquiry", async () => {
+    expectError(await call("GET", "/api/v1/inquiries/00000000-0000-4000-8000-000000000000", { token }), 400, "INQUIRY_NOT_FOUND");
+  });
+
+  // Changes a request that is still new (send one from the website first, or run the website tests)
+  test("contacted, booked, closed and reopened, with notes, assignment and history", async (t) => {
+    const [q] = data(await call("GET", "/api/v1/inquiries?stage=new&pageSize=1", { token })).items;
+    if (!q) return t.skip("no new request to work on");
+    const me = data(await call("GET", "/api/v1/auth/me", { token }));
+    const url = `/api/v1/inquiries/${q.id}`;
+
+    let d = data(await call("POST", `${url}/contacted`, { token }));
+    assert.equal(d.stage, "contacted");
+    assert.equal(d.assignee.id, me.id);
+    assert.ok(d.firstReplyAt);
+    expectError(await call("POST", `${url}/contacted`, { token }), 400, "ACTION_NOT_ALLOWED");
+
+    expectError(await call("POST", `${url}/schedule`, { token, body: { date: "2020-01-01", slot: "morning", withId: me.id } }), 400, "DATE_IN_PAST");
+    const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    d = data(await call("POST", `${url}/schedule`, { token, body: { date, slot: "evening", time: "17:30", withId: me.id, note: "Bring the keys" } }));
+    assert.equal(d.stage, "scheduled");
+    assert.deepEqual([d.schedule.date, d.schedule.slot, d.schedule.time, d.schedule.with.id], [date, "evening", "17:30", me.id]);
+    assert.equal(d.notes.at(-1).body, "Bring the keys");
+
+    d = data(await call("PUT", `${url}/assignee`, { token, body: { userId: null } }));
+    assert.equal(d.assignee, null);
+    d = data(await call("POST", `${url}/notes`, { token, body: { body: "Called, no answer" } }));
+    assert.equal(d.notes.length, 2);
+    expectError(await call("POST", `${url}/notes`, { token, body: { body: "  " } }), 400, "VALIDATION_ERROR");
+
+    expectError(await call("POST", `${url}/close`, { token, body: { outcome: "won" } }), 400, "VALIDATION_ERROR");
+    d = data(await call("POST", `${url}/close`, { token, body: { outcome: "done" } }));
+    assert.deepEqual([d.stage, d.outcome], ["closed", "done"]);
+    expectError(await call("POST", `${url}/schedule`, { token, body: { date, slot: "morning", withId: me.id } }), 400, "ACTION_NOT_ALLOWED");
+    d = data(await call("POST", `${url}/reopen`, { token }));
+    assert.deepEqual([d.stage, d.outcome], ["scheduled", null]);
+
+    assert.deepEqual(
+      d.history.map((h) => h.type),
+      ["reopened", "closed", "note", "unassigned", "scheduled", "assigned", "contacted", "received"],
+    );
+  });
+});
+
 describe("properties", () => {
   test("projects with occupancy; a unit added, changed and deleted", async () => {
     const projects = data(await call("GET", "/api/v1/properties/projects", { token })).items;
