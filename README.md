@@ -46,12 +46,7 @@ the base these are "members"; the dashboard calls them **Website accounts**.
   `004_website_accounts`.
 - **Tests**: `mobile-api/tests/website.e2e.test.mjs`.
 
-### Next modules (brief §4)
-
-Properties and units · Clients, leases and payments · Employees and targets · Inquiries & leads and
-Viewing requests (stage, owner, notes on `property_requests`) · Website content editors (draft,
-publish, history) · Chat support · Visitor statistics (cookieless) · Client portal · Add as a client ·
-Per-person permission overrides.
+What comes next is in [BUILD-PLAN.md](BUILD-PLAN.md).
 
 ## What's included
 
@@ -69,8 +64,9 @@ Per-person permission overrides.
 - Sign-in, forgot / reset password, invites, change password, two-step verification (authenticator app,
   backup codes; can be required for every admin)
 - Overview: website accounts, activity, errors, sign-ups chart, recent changes
-- Website accounts: search, filters, groups, CSV export, edit, suspend / deactivate, an account page with
-  sign-ins, sessions, activity and accepted terms
+- Website accounts: search, filters, groups, CSV export, edit, suspend / deactivate, requests count, Locked
+  badge, Unlock, Set new password, an account page with requests, downloads, sign-ins and notifications
+- Properties (projects and units) and Website listings (what the website shows, in order, with an editor)
 - Legal pages (Terms / Privacy, versioned, "accept again")
 - Admins, Roles (Super Admin, Admin, Employee, Editor, Client), Permissions (matrix), Settings
 - Super admin: Maintenance mode, Background jobs
@@ -87,21 +83,15 @@ Per-person permission overrides.
 
 ## Next
 
-The base is done (Phase 0). Then, one phase at a time, each checked before the next
-([BUILD-PLAN.md](BUILD-PLAN.md)):
+One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md)):
 
-1. **Phase 1:** bring over what the old project (`C:UsersDelldevOLD	am-real-estate`) already has:
-   the website (16th draft), website accounts at `/api/v1/website/...`, their migrations and seeds, the
-   dashboard's Properties, Website listings and Website accounts pages, and the nginx route for
-   `tam.com.qa/api/v1/`.
-2. **Phase 2:** the prototype's look (colours, fonts, shell, components, sign-in page, menu).
-3. **Phase 3:** the prototype's pages, in order of value.
+- **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
+  already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
+- **Phase 2:** the prototype's look (colours, fonts, shell, components, sign-in page, menu).
+- **Phase 3:** the prototype's pages, in order of value.
 
-Website accounts: sign-up with name, email, phone, password (8+) and consent, no verification code;
-8 wrong passwords lock sign-in for 10 minutes; "Keep me signed in" lasts 30 days; the website calls the
-Mobile API at tam.com.qa/api/ with an httpOnly cookie. Clients sign in later to the dashboard's client
-portal (Client role). Background: the TAM development brief
-(`C:UsersDelldevOLD	am-real-estatedocumentsTAM-Real-Estate-Development-Brief.docx`).
+Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
+brief (`documents/TAM-Real-Estate-Development-Brief.docx`, not in git).
 
 ## Run it locally (PowerShell)
 
@@ -114,10 +104,13 @@ Copy-Item website\.env.example website\.env.local
 Copy-Item dashboard\.env.example dashboard\.env.local
 Copy-Item dashboard-api\.env.example dashboard-api\.env.local
 Copy-Item mobile-api\.env.example mobile-api\.env.local
-# set JWT_SECRET in both API files (two different values) and check DATABASE_URL
+# set JWT_SECRET in both API files (two different values) and check DATABASE_URL;
+# website: WEBSITE_API_URL=http://localhost:4110; the same REVALIDATE_SECRET in website and dashboard-api
+# copy the Company Profile files into documents/ (not in git)
 
 npm run db:migrate
 npm run db:seed        # prints the super admin's password once
+npm run db:seed:demo   # optional: sample units
 
 npm run dev:website    # http://localhost:3011
 npm run dev:api        # http://localhost:4010  (Swagger: /api/docs)
