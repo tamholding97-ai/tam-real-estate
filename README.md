@@ -1,56 +1,75 @@
 # TAM Real Estate
 
-TAM Real Estate website (tam.com.qa) and staff dashboard for inquiries, live chat, website accounts, properties and website content.
+The TAM Real Estate website (tam.com.qa) and the staff dashboard: inquiries, live chat, website accounts,
+properties and website content. The dashboard follows the updated prototype in
+[prototype/dashboard/](prototype/dashboard/); [BUILD-PLAN.md](BUILD-PLAN.md) is the order of work.
 
 Made from the project base with [project.yaml](project.yaml).
 
 ```
-website/         Next.js public website (pages, contact form, WhatsApp, map)    :3001
-dashboard/       Next.js admin website (English / Arabic, light / dark)          :3000
-dashboard-api/   API for the dashboard: admins, roles, settings, app users      :4000
-mobile-api/      API for the mobile app: sign-up, sign-in, profile, push        :4100
+website/         Next.js public website (pages, contact form, WhatsApp, map)          :3011
+dashboard/       Next.js staff dashboard (English / Arabic, light / dark)              :3010
+dashboard-api/   API for the dashboard: staff, roles, settings, website accounts      :4010
+mobile-api/      API for website accounts: sign-up, sign-in, profile (tam.com.qa/api/) :4110
 database/        PostgreSQL migrations, seeds and the migration runner
 deploy/          Hostinger VPS: setup, nginx, PM2, deploy script and guide
+prototype/       The dashboard prototype: the spec for every dashboard screen
 ```
 
-Both APIs share one PostgreSQL database; the website needs none. The dashboard talks only to the
-Dashboard API; the app only to the Mobile API.
+Both APIs share one PostgreSQL database. The dashboard talks only to the Dashboard API; the website's
+accounts use the Mobile API.
 
 ## What's included
 
 **Website**
-- Home, About, Services, FAQ, Contact, Privacy policy, Terms of use (each can be switched off), in English
-  and Arabic (right-to-left), built ahead of time so pages load fast
-- Contact form emailed to you (bots filtered, rate limited), WhatsApp button, Google map with directions,
-  social links, optional Google Analytics
-- SEO: titles, sharing previews, both languages linked, sitemap.xml, robots.txt, FAQ structured data
+- Home, About, Services, Contact, Privacy policy, Terms of use, in English and Arabic (right-to-left),
+  built ahead of time so pages load fast
+- Contact form emailed to info@tam.com.qa (bots filtered, rate limited), WhatsApp button, Google map of
+  Lusail with directions
+- SEO: titles, sharing previews, both languages linked, sitemap.xml, robots.txt
 
 **Dashboard**
 - Sign-in, forgot / reset password, invites, change password, two-step verification (authenticator app,
   backup codes; can be required for every admin)
-- Overview: members, activity, feedback, errors, sign-ups chart, recent changes
-- Members (app users): search, filters, groups, CSV export, edit, suspend / deactivate, a member page with
-  sign-ins, devices, sessions, activity, notifications, feedback and accepted terms
-- Feedback from the app, Notifications (push + inbox + email copy, to everyone / one member / a group),
-  Help & Support content, Legal pages (Terms / Privacy, versioned, "accept again")
-- Admins, Roles, Permissions (matrix), Settings
-- Super admin: App versions (force / suggest updates), Maintenance mode, Background jobs
-- System: Audit log (who changed what, before / after), Error logs (API and app errors, slow requests)
+- Overview: website accounts, activity, errors, sign-ups chart, recent changes
+- Website accounts: search, filters, groups, CSV export, edit, suspend / deactivate, an account page with
+  sign-ins, sessions, activity and accepted terms
+- Legal pages (Terms / Privacy, versioned, "accept again")
+- Admins, Roles (Super Admin, Admin, Employee, Editor, Client), Permissions (matrix), Settings
+- Super admin: Maintenance mode, Background jobs
+- System: Audit log (who changed what, before / after), Error logs (API errors, slow requests)
 - English and Arabic (right-to-left), light / dark mode, searchable dropdowns, CSV exports
 
-**Mobile API**
-- Sign-up and sign-in with email or mobile number + password, codes by email or SMS, Google, Apple
-- Refresh tokens (rotation, reuse detection), two-step verification, forgot password, delete account
-- Profile, devices and push tokens, notification inbox and switches, feedback, help, legal acceptance
-- App version check, maintenance mode, app error reports, usage and activity events
+**Mobile API (website accounts)**
+- Sign-up and sign-in with email + password, forgot password, delete account
+- Refresh tokens (rotation, reuse detection), profile, legal acceptance, maintenance mode
 - Answers in English or Arabic (`Accept-Language`)
 
 **Both APIs**: one response envelope, rate limits, an error log with slow requests, Swagger at
 `/api/docs` (outside production), the audit trail, security headers and end-to-end tests.
 
+## Next
+
+The base is done (Phase 0). Then, one phase at a time, each checked before the next
+([BUILD-PLAN.md](BUILD-PLAN.md)):
+
+1. **Phase 1:** bring over what the old project (`C:UsersDelldevOLD	am-real-estate`) already has:
+   the website (16th draft), website accounts at `/api/v1/website/...`, their migrations and seeds, the
+   dashboard's Properties, Website listings and Website accounts pages, and the nginx route for
+   `tam.com.qa/api/v1/`.
+2. **Phase 2:** the prototype's look (colours, fonts, shell, components, sign-in page, menu).
+3. **Phase 3:** the prototype's pages, in order of value.
+
+Website accounts: sign-up with name, email, phone, password (8+) and consent, no verification code;
+8 wrong passwords lock sign-in for 10 minutes; "Keep me signed in" lasts 30 days; the website calls the
+Mobile API at tam.com.qa/api/ with an httpOnly cookie. Clients sign in later to the dashboard's client
+portal (Client role). Background: the TAM development brief
+(`C:UsersDelldevOLD	am-real-estatedocumentsTAM-Real-Estate-Development-Brief.docx`).
+
 ## Run it locally (PowerShell)
 
-Needs Node.js 20.9+ and PostgreSQL 14+ (or Docker for `npm run db:up`).
+Needs Node.js 20.9+ and PostgreSQL 14+. On this computer the tables live in the `app` schema of the
+`tam_real_estate` database (`DATABASE_URL` ends in `?options=-c%20search_path%3Dapp`).
 
 ```powershell
 npm install
@@ -60,7 +79,6 @@ Copy-Item dashboard-api\.env.example dashboard-api\.env.local
 Copy-Item mobile-api\.env.example mobile-api\.env.local
 # set JWT_SECRET in both API files (two different values) and check DATABASE_URL
 
-npm run db:up          # PostgreSQL in Docker (skip if you have one)
 npm run db:migrate
 npm run db:seed        # prints the super admin's password once
 

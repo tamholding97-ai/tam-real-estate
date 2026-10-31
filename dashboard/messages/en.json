@@ -81,7 +81,7 @@
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",
-    "brandLine": "Your app users, admins and settings in one place.",
+    "brandLine": "Website accounts, staff and settings in one place.",
     "brandSub": "Available in English and Arabic.",
     "sessionExpired": "Your session ended. Sign in again to continue.",
     "forgotLink": "Forgot password?",
@@ -175,13 +175,13 @@
     "TOKEN_INVALID": "Your session isn't valid. Sign in again.",
     "TOKEN_EXPIRED": "Your session ended. Sign in again.",
     "TOO_MANY_ATTEMPTS": "Too many sign-in attempts. Wait a few minutes and try again.",
-    "MEMBER_EMAIL_EXISTS": "A member with this email is already registered.",
-    "MEMBER_PHONE_EXISTS": "A member with this mobile number is already registered.",
-    "MEMBER_NOT_FOUND": "This member doesn't exist.",
+    "MEMBER_EMAIL_EXISTS": "A website account with this email already exists.",
+    "MEMBER_PHONE_EXISTS": "A website account with this mobile number already exists.",
+    "MEMBER_NOT_FOUND": "This website account doesn't exist.",
     "ROUTE_NOT_FOUND": "This request isn’t supported.",
     "DATABASE_UNAVAILABLE": "The server can’t reach its database. Try again in a moment.",
-    "MEMBER_SUSPENDED": "This member is suspended. Reactivate them first.",
-    "MEMBER_DEACTIVATED": "This member has been deactivated. Reactivate them first.",
+    "MEMBER_SUSPENDED": "This account is suspended. Reactivate it first.",
+    "MEMBER_DEACTIVATED": "This account has been deactivated. Reactivate it first.",
     "MEMBER_CANNOT_RECEIVE": "Suspended and deactivated members don't receive notifications.",
     "NOTIFICATION_NOT_FOUND": "Message not found.",
     "CURRENT_PASSWORD_INCORRECT": "Current password is incorrect.",
@@ -189,8 +189,8 @@
     "RESET_LINK_INVALID": "This link has expired or was already used. Ask for a new one.",
     "EMAIL_OR_PHONE_REQUIRED": "Enter an email or a mobile number.",
     "INVITE_LINK_INVALID": "This invitation has expired or was already used. Ask for a new one.",
-    "MEMBER_DELETED": "This member deleted their account in the app. They can register again with the same email or number.",
-    "TWO_FACTOR_NOT_ENABLED": "Two-factor authentication is already off for this member.",
+    "MEMBER_DELETED": "The owner deleted this account. They can sign up again with the same email or number.",
+    "TWO_FACTOR_NOT_ENABLED": "Two-factor authentication is already off for this account.",
     "ERROR_LOG_NOT_FOUND": "This error log wasn't found.",
     "ROLE_IN_USE": "Admins have this role. Give them another role first.",
     "ROLE_PROTECTED": "The Super Admin role can't be changed.",
@@ -431,19 +431,19 @@
       "status": "Status"
     },
     "edit": {
-      "title": "Edit member",
-      "description": "Email and mobile number must not belong to another member.",
+      "title": "Edit account",
+      "description": "Email and mobile number must not belong to another account.",
       "submit": "Save changes",
       "saved": "{name} updated"
     },
     "title": "Website accounts",
-    "description": "Everyone who has an account in the app, and members added by admins.",
+    "description": "Everyone who signed up on the website, and accounts added by staff.",
     "allStatuses": "All statuses",
     "allSources": "All sources",
-    "loadFailed": "Members didn't load",
-    "empty": "No members yet",
-    "emptyHint": "Members appear here when they sign up in the app or an admin adds them.",
-    "emptyFiltered": "No members match these filters",
+    "loadFailed": "Website accounts didn't load",
+    "empty": "No website accounts yet",
+    "emptyHint": "Accounts appear here when visitors sign up on the website or staff add them.",
+    "emptyFiltered": "No accounts match these filters",
     "clearFilters": "Clear filters",
     "tempPasswordPending": "Still on temporary password",
     "status": {
@@ -457,12 +457,12 @@
       "admin": "Added by admin"
     },
     "columns": {
-      "member": "Member",
+      "member": "Account",
       "status": "Status",
       "source": "Joined via",
       "joined": "Joined",
       "lastActive": "Last active",
-      "timeOnApp": "Time on app"
+      "timeOnApp": "Time on site"
     },
     "filters": {
       "dateFrom": "Joined from",
@@ -519,17 +519,17 @@
       "timeOnAppHelp": "Total time the member has had the app open, as reported by the app."
     },
     "emailOrPhone": "Enter an email or a mobile number.",
-    "closedByMember": "deleted in the app · {date}",
+    "closedByMember": "deleted by its owner · {date}",
     "changeStatus": {
       "title": "Change status of {name}",
       "current": "Current status:",
       "newStatus": "New status",
       "hints": {
-        "active": "Can sign in and use the app.",
+        "active": "Can sign in on the website.",
         "suspended": "Temporarily blocked: can't sign in until made active again.",
         "deactivated": "Can't sign in. Nothing is deleted; email and mobile number stay reserved."
       },
-      "nothing": "No other status can be set for this member.",
+      "nothing": "No other status can be set for this account.",
       "submit": "Change status",
       "done": "{name} is now {status}"
     },
@@ -545,18 +545,18 @@
       "message": "Send a message to “{group}”",
       "inactive": {
         "label": "Inactive 30+ days",
-        "hint": "Active members who haven't used the app for 30 days or more: a good group for a “we miss you” message."
+        "hint": "Active accounts that haven't signed in for 30 days or more."
       },
       "new": {
         "label": "New this week",
-        "hint": "Members who joined in the last 7 days: welcome them."
+        "hint": "Accounts created in the last 7 days."
       }
     },
     "detail": {
-      "title": "Member",
-      "back": "Back to Members",
-      "notFound": "This member doesn't exist",
-      "loadFailed": "Couldn't load this member",
+      "title": "Website account",
+      "back": "Back to Website accounts",
+      "notFound": "This account doesn't exist",
+      "loadFailed": "Couldn't load this account",
       "details": "Details",
       "joined": "Joined",
       "source": "Joined through",
@@ -588,7 +588,7 @@
       "devices": "Devices",
       "sessions": "App sessions",
       "feedback": "Feedback",
-      "tabsLabel": "Member history",
+      "tabsLabel": "Account history",
       "tabs": {
         "devices": "Sign-ins & devices",
         "activity": "Activity",
@@ -803,7 +803,7 @@
     "anonymous": "Not signed in",
     "loadFailed": "Error logs didn't load",
     "empty": "No errors logged",
-    "emptyHint": "Errors from the APIs and the app appear here as they happen.",
+    "emptyHint": "Errors from the APIs and the website appear here as they happen.",
     "emptyFiltered": "No errors match these filters",
     "clearFilters": "Clear filters",
     "openLabel": "Open error {code}",
@@ -828,7 +828,7 @@
       "statusCode": "HTTP status",
       "apiVersion": "API version",
       "who": "Who",
-      "member": "Member",
+      "member": "Website account",
       "admin": "Admin",
       "ip": "IP address",
       "locale": "Language",
@@ -847,7 +847,7 @@
     "filters": {
       "any": "Any",
       "search": "Search (message, code, endpoint, detail)",
-      "who": "Member or admin (name, email, phone)",
+      "who": "Website account or staff (name, email, phone)",
       "dateFrom": "From",
       "dateTo": "To"
     },
@@ -1112,24 +1112,24 @@
   },
   "overview": {
     "greeting": "Hello, {name}",
-    "description": "What's happening in the app today.",
+    "description": "What's happening on the website today.",
     "loadFailed": "Couldn't load the overview",
     "tiles": {
       "members": "Website accounts",
       "membersSub": "{today} active today · {week} new this week",
       "activeMonth": "Active this month",
-      "activeMonthSub": "Used the app in the last 30 days",
+      "activeMonthSub": "Signed in during the last 30 days",
       "feedback": "New feedback",
       "feedbackSub": "Not marked reviewed yet",
       "errors": "Errors (24 h)",
-      "errorsSub": "{slow} slow requests · {crashes} app crashes",
+      "errorsSub": "{slow} slow requests · {crashes} website errors",
       "admins": "Admins",
       "adminsSub": "{invited} invited, not joined yet"
     },
     "signups": {
-      "title": "New members, last 30 days",
+      "title": "New website accounts, last 30 days",
       "total": "{count, plural, =0 {none} one {# in total} other {# in total}}",
-      "label": "New members"
+      "label": "New accounts"
     },
     "recent": {
       "title": "Recent changes",
@@ -1183,14 +1183,14 @@
   },
   "maintenance": {
     "title": "Maintenance",
-    "description": "Pause the app while you work on it: the app shows your message instead of its screens. The dashboard keeps working.",
+    "description": "Pause the website accounts while you work on them: sign-in shows your message instead. The dashboard keeps working.",
     "loadFailed": "Couldn't load maintenance mode",
     "status": "Maintenance mode",
     "active": "On: the app is paused",
     "inactive": "Off",
     "changed": "Last changed by {name} · {when}",
-    "messageEn": "Message in the app (English)",
-    "messageAr": "Message in the app (Arabic)",
+    "messageEn": "Message on the website (English)",
+    "messageAr": "Message on the website (Arabic)",
     "messageHint": "Optional. Leave empty for the default message.",
     "until": "Back by",
     "untilHint": "Optional. The app shows it; maintenance turns off by itself at this time.",
@@ -1257,7 +1257,7 @@
   },
   "legal": {
     "title": "Legal pages",
-    "description": "The Terms of use and the Privacy policy shown in the app. Saving publishes a new version; every version is kept.",
+    "description": "The Terms of use and the Privacy policy shown on the website. Saving publishes a new version; every version is kept.",
     "loadFailed": "Couldn't load the legal pages",
     "kinds": {
       "terms": "Terms of use",
@@ -1265,20 +1265,20 @@
     },
     "version": "Version {version}",
     "publishedBy": "Published by {name} on {when}",
-    "accepted": "{count, plural, =0 {no one accepted yet} one {# member accepted} other {# members accepted}}",
+    "accepted": "{count, plural, =0 {no one accepted yet} one {# account accepted} other {# accounts accepted}}",
     "titleEn": "Title (English)",
     "titleAr": "Title (Arabic)",
     "bodyEn": "Text (English)",
     "bodyAr": "Text (Arabic)",
     "bodyHint": "Plain text. A blank line starts a new paragraph.",
-    "requiresAcceptance": "Members accept again",
-    "requiresAcceptanceHint": "Members who accepted an older version are asked to accept this one the next time they open the app. Turn off for small fixes like typos.",
+    "requiresAcceptance": "Accounts accept again",
+    "requiresAcceptanceHint": "Accounts that accepted an older version are asked to accept this one the next time they sign in. Turn off for small fixes like typos.",
     "publish": "Publish version {version}",
     "published": "Version {version} published",
     "confirm": {
       "title": "Publish version {version}?",
-      "acceptAgain": "The app shows it right away, and members are asked to accept it again.",
-      "noAccept": "The app shows it right away. Members aren't asked to accept it again."
+      "acceptAgain": "The website shows it right away, and accounts are asked to accept it again.",
+      "noAccept": "The website shows it right away. Accounts aren't asked to accept it again."
     },
     "versions": "All versions",
     "columns": {

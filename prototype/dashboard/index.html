@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TAM Real Estate Admin</title>
+<meta name="description" content="Admin dashboard for the TAM Real Estate website: inquiries, live chat, client accounts, properties and website content. Super Admin and Admin accounts only.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600;700&family=Marcellus&family=Reem+Kufi:wght@500;600;700&display=swap">
+<!-- Styles: keep this order (later files override earlier ones) -->
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<!-- English dashboard (ar.html is the same dashboard in Arabic).
+     Keep the two pages identical apart from lang/dir, the title, the description and LOCK.
+     Scripts share one global scope and must stay in this order; js/start.js stays last. -->
+<script>var LOCK = "en";</script>
+<script src="js/icons.js"></script>
+<script src="js/images.js"></script>
+<script src="js/site-data.js"></script>
+<script src="js/words-dashboard.js"></script>
+<script src="js/words-website.js"></script>
+<script src="js/core.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/lists.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/sign-in.js"></script>
+<script src="js/pages/overview.js"></script>
+<script src="js/pages/inquiries.js"></script>
+<script src="js/pages/chat.js"></script>
+<script src="js/pages/clients.js"></script>
+<script src="js/pages/properties.js"></script>
+<script src="js/pages/saved-gallery.js"></script>
+<script src="js/website-forms.js"></script>
+<script src="js/pages/website-sections.js"></script>
+<script src="js/pages/company-profiles.js"></script>
+<script src="js/pages/blog.js"></script>
+<script src="js/pages/admin-team.js"></script>
+<script src="js/pages/activity-log.js"></script>
+<script src="js/pages/my-account.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+# TAM Real Estate v2: build plan
+
+The dashboard is built from the updated prototype in `prototype/dashboard/`. Open its `index.html` (English) or
+`ar.html` (Arabic) to see it, and read `prototype/dashboard/CLAUDE.md` for where each page is. The prototype is the
+spec for layout, fields, statuses, wording and look. Its code is not reused as-is: every screen is rebuilt in
+`dashboard/` with the base's components, backed by the API and PostgreSQL.
+
+**How to work through it.** Do one phase, or one page in phase 3, at a time. For each module, follow the base's
+"Adding a feature" steps in README.md: migration → API module (permission, `audit(...)`, OpenAPI) → permission key
+in `database/seeds/001_roles_permissions.sql` → dashboard service, hooks, components, page, menu item, texts in
+`messages/en.json` and `ar.json` → API tests. Then run `npm run check` and the tests, try the page in English and
+Arabic, light and dark, on a phone width, and commit to `dev`. Read only the prototype files for the page you're
+building.
+
+## Phase 0: the base (done by /new-project)
+Sign-in, two-step verification, invites, admins, roles, permissions, settings, audit log, error logs, background
+jobs, website accounts ("members"), the website, and the Hostinger deploy files.
+
+## Phase 1: bring over what tam-real-estate already has
+`C:\Users\Dell\dev\tam-real-estate` was made from the same base. Everything the TAM work added since then is in
+its history after its first commit (`cf3a869`, "made from Project Base"). Pull it first, then list the changes:
+
+```powershell
+git -C C:\Users\Dell\dev\tam-real-estate pull
+git -C C:\Users\Dell\dev\tam-real-estate diff --stat cf3a869 dev
+```
+
+Bring each part over, keeping this project's package names, ports and `.env.local` secrets:
+- **Website:** the 16th draft in English and Arabic (`website/src`, `messages`, `public`): Home, Our Project,
+  Properties, a page per property, Blog, Company Profile, Account.
+- **Website accounts:** the mobile API's `src/modules/website/` and its routes, plus the auth and profile changes
+  that go with them, and `tests/website.e2e.test.mjs`.
+- **Database:** migrations `002_website_accounts` and `003_properties`, seeds `004_website_accounts`,
+  `005_properties` and `demo/001_units`. The generator already made the roles seed from `dashboard.roles`.
+- **Dashboard and dashboard API:** Properties, Website listings and Website accounts (requests count, Locked badge,
+  Unlock, Set new password).
+- **Deploy:** the nginx route that sends `tam.com.qa/api/v1/` to the mobile API.
+
+## Phase 2: the new look
+Restyle the dashboard before adding pages, so every new page is built in the new look from the start.
+- **Colours:** move the tokens from `prototype/dashboard/css/theme.css` into `dashboard/src/styles/globals.css`, for
+  both light and dark: the ice background, white panels, the navy side menu, navy `#094A6A`, teal `#12B4C9`, lines and
+  shadows.
+- **Fonts:** Jost and Marcellus for English, IBM Plex Sans Arabic and Reem Kufi for Arabic, loaded with `next/font`.
+- **Shell:** the navy side menu with the TAM mark and the prototype's groups (Website · Content · Library · Admin),
+  with badges for new inquiries and waiting chats; the top bar with search, notifications, theme and account
+  (`js/shell.js`, `css/base.css`).
+- **Components:** buttons (including the gradient sweep), fields, side-by-side English/Arabic fields, pills,
+  avatars, cards, KPI tiles, tables that turn into cards on phones, the drawer, dialogs and toasts
+  (`css/components.css`, `css/responsive.css`).
+- **Sign-in page:** the prototype's layout (`js/sign-in.js`), without the demo accounts.
+- **Menu:** `nav-items.js` in the prototype's order, with each item's permission. Pages not built yet use
+  `components/layout/coming-soon.js`.
+
+## Phase 3: the pages, in order of value
+The prototype file for each page is in brackets. The data each page needs is shown by the sample records in
+`js/sample-data.js` (`seedDB`).
+
+1. **Overview** (`pages/overview.js`): KPI tiles, the activity chart and today's list, from inquiries, chats,
+   website accounts and downloads.
+2. **Inquiries and the inquiry drawer** (`pages/inquiries.js`):
+   - Status new → contacted → scheduled → closed (with an outcome).
+   - Assignee, viewing schedule (date, time slot, time, with whom), notes, history and CSV export.
+   - The "new" count in the menu.
+   - Data: build on `property_requests` (the website already creates them). Add stage, assignee, schedule,
+     outcome, notes and history.
+3. **Clients** (`pages/clients.js`): Phase 1's Website accounts in the prototype's layout and drawer: status,
+   requests, downloads, unlock, set password and export.
+4. **Properties and the listing editor** (`pages/properties.js`):
+   - Match the prototype's fields: types, location, beds, units, amenities, features, prices, visibility, order and
+     duplicate.
+   - Add the website card preview.
+5. **Company Profiles** (`pages/company-profiles.js`):
+   - Documents: title, short name, description, type, size, pages, file, cover, on/off and replace.
+   - Who downloaded them, with export.
+   - Data: `website_documents` and `document_requests` already exist.
+6. **Live chat** (`pages/chat.js`):
+   - Website visitors and the team: waiting, active and closed chats, assign, quick replies, and turning a chat
+     into an inquiry.
+   - Chat settings: on/off, working hours only, welcome and offline messages.
+   - Needs a chat box on the website and live updates (Server-Sent Events or WebSocket on the VPS, plus its nginx
+     settings).
+7. **Blog** (`pages/blog.js`): articles, the editor, cover, featured, draft or published, preview, and categories
+   from the drop-down lists.
+8. **Website sections** (`website-forms.js`, `pages/website-sections.js`):
+   - One shared engine for settings-style forms and list pages, as in the prototype.
+   - Pages: General Settings (name, tagline, logos, hero, stats, SEO, default language, notification email,
+     maintenance message), About the Group, Contact & Working Hours, Link Control (menu, footer, social, links
+     page), Group Companies, Fields of Work, Partners in Success, and Photos and Videos.
+   - Data: published content per section, with a draft and history, plus tables for the lists.
+9. **Saved Gallery** (`pages/saved-gallery.js`):
+   - Photos and videos, where each one is used, size and dimensions.
+   - Upload (the base resizes pictures to WebP), replace, and delete only when unused.
+10. **Drop-down lists** (`lists.js`):
+    - Property types, locations, amenities, viewing times, interests, blog categories, sectors, partner types,
+      albums and outcomes.
+    - Each item has a code, English, Arabic and on/off, with how often it's used.
+11. **Admin team** (`pages/admin-team.js`):
+    - The base's Admins, Roles and Permissions in the prototype's layout.
+    - The prototype's permission areas (`PERMS` in `js/core.js`): inquiries, chat, clients, properties, content,
+      media, export, delete, lists, settings, team and activity log.
+12. **Activity log** (`pages/activity-log.js`): the base's audit log, with filters by area and person, and search.
+13. **My account** (`pages/my-account.js`): profile, password, two-step verification and theme.
+
+## Phase 4: the website shows what the dashboard edits
+Listings, blog, website sections, gallery, contact details, links and documents come from the API, not from the
+website's own files. Pages refresh when something is published.
+
+## Phase 5: go live
+Follow `deploy/hostinger/README.md`:
+1. A Hostinger VPS: KVM 2, Ubuntu 24.04, with weekly backups on.
+2. Run `setup-server.sh`.
+3. Point the domains, turn on HTTPS, and run `deploy.sh`.
+4. Fill in the SMTP email settings.
+5. Copy the database backups off the server regularly.

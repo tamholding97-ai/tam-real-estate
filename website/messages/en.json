@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "TAM Real Estate",
-    "description": "TAM Real Estate website (tam.com.qa) and staff dashboard for inquiries, live chat, website accounts, properties and website content."
+    "description": "TAM Real Estate in Lusail, Qatar: homes and investment properties to buy and rent, with viewings arranged for you."
   },
   "brand": {
     "name": "TAM Real Estate",
-    "tagline": "Your tagline goes here"
+    "tagline": "Property in Qatar, made simple"
   },
   "nav": {
     "home": "Home",
@@ -21,32 +21,32 @@
     "skip": "Skip to content"
   },
   "home": {
-    "eyebrow": "Welcome",
-    "title": "A clear headline that says what you do",
-    "subtitle": "One or two sentences on who it's for and why they should choose you. Keep it short and specific.",
+    "eyebrow": "Real estate in Lusail, Qatar",
+    "title": "Find the right property in Qatar",
+    "subtitle": "Homes and investment properties to buy or rent, with a team that arranges viewings and answers your questions.",
     "primary": "Contact us",
-    "secondary": "Our services",
+    "secondary": "What we do",
     "highlightsTitle": "Why choose us",
     "highlights": [
       {
-        "title": "Experienced team",
-        "text": "Years of work behind every project, and people who care about the details."
+        "title": "Local knowledge",
+        "text": "We know Lusail and the areas around it, and what each one is like to live in."
       },
       {
-        "title": "Fast and reliable",
-        "text": "Clear timelines, quick answers, and work delivered when we say it will be."
+        "title": "Viewings arranged",
+        "text": "Pick a property and we set up a viewing at a time that suits you."
       },
       {
-        "title": "Fair prices",
-        "text": "Simple pricing with no surprises, agreed before we start."
+        "title": "Clear answers",
+        "text": "Prices, terms and next steps explained plainly before you decide."
       }
     ],
-    "ctaTitle": "Ready to talk?",
+    "ctaTitle": "Looking for a property?",
     "ctaText": "Tell us what you need and we'll get back to you within one working day."
   },
   "about": {
     "title": "About us",
-    "intro": "Who we are, what we do, and what we believe in.",
+    "intro": "A real estate company in Lusail, Qatar.",
     "story": "Tell your story here: how the business started, what it does today, and what makes it different. Two or three short paragraphs are enough.\n\nAdd a second paragraph about your team, your values or your customers.",
     "valuesTitle": "What we value",
     "values": [
@@ -66,23 +66,23 @@
   },
   "services": {
     "title": "Our services",
-    "intro": "What we offer. Each one can link to the Contact page.",
+    "intro": "How we help buyers, tenants and investors.",
     "items": [
       {
-        "title": "First service",
-        "text": "A short description of the service and who it's for."
+        "title": "Buying",
+        "text": "Apartments, villas and offices for sale, chosen to match your budget and plans."
       },
       {
-        "title": "Second service",
-        "text": "A short description of the service and who it's for."
+        "title": "Renting",
+        "text": "Homes and commercial spaces to rent, with viewings arranged for you."
       },
       {
-        "title": "Third service",
-        "text": "A short description of the service and who it's for."
+        "title": "Investment",
+        "text": "Properties chosen for return, with the numbers explained."
       },
       {
-        "title": "Fourth service",
-        "text": "A short description of the service and who it's for."
+        "title": "Property management",
+        "text": "Tenants, maintenance and rent collection handled for owners."
       }
     ],
     "ask": "Ask about this"
