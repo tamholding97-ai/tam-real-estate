@@ -56,14 +56,17 @@ Restyle the dashboard before adding pages, so every new page is built in the new
 The prototype file for each page is in brackets. The data each page needs is shown by the sample records in
 `js/sample-data.js` (`seedDB`).
 
-1. **Overview** (`pages/overview.js`): KPI tiles, the activity chart and today's list, from inquiries, chats,
-   website accounts and downloads.
+1. **Overview** (`pages/overview.js`), done: KPI tiles, requests per day, where requests stand, needs a reply,
+   the viewing schedule, requests by property and the latest sign-ups. Migration `004_inquiries` gave requests the
+   prototype's stages (new → contacted → scheduled → closed with an outcome) and the booked viewing's fields;
+   `db:seed:demo` adds sample accounts, requests and downloads. Chats join "Needs a reply" with Live chat (6); the
+   office's closed day (Friday) comes from Contact & Working Hours (8).
 2. **Inquiries and the inquiry drawer** (`pages/inquiries.js`):
    - Status new → contacted → scheduled → closed (with an outcome).
    - Assignee, viewing schedule (date, time slot, time, with whom), notes, history and CSV export.
    - The "new" count in the menu.
-   - Data: build on `property_requests` (the website already creates them). Add stage, assignee, schedule,
-     outcome, notes and history.
+   - Data: build on `property_requests` (the website already creates them). Stages, schedule and outcome are in
+     (`004_inquiries`); add notes and history.
 3. **Clients** (`pages/clients.js`): Phase 1's Website accounts in the prototype's layout and drawer: status,
    requests, downloads, unlock, set password and export.
 4. **Properties and the listing editor** (`pages/properties.js`):

@@ -739,10 +739,8 @@
       "stages": {
         "new": "New",
         "contacted": "Contacted",
-        "qualified": "Qualified",
-        "won": "Won",
-        "closed": "Closed",
-        "spam": "Spam"
+        "scheduled": "Viewing booked",
+        "closed": "Closed"
       }
     },
     "locked": "Locked",
@@ -1200,31 +1198,82 @@
     "dark": "Dark"
   },
   "overview": {
-    "greeting": "Hello, {name}",
-    "description": "What's happening on the website today.",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "description": "Here is what came in from tam.com.qa.",
     "loadFailed": "Couldn't load the overview",
-    "tiles": {
-      "members": "Website accounts",
-      "membersSub": "{today} active today · {week} new this week",
-      "activeMonth": "Active this month",
-      "activeMonthSub": "Signed in during the last 30 days",
-      "feedback": "New feedback",
-      "feedbackSub": "Not marked reviewed yet",
-      "errors": "Errors (24 h)",
-      "errorsSub": "{slow} slow requests · {crashes} website errors",
-      "admins": "Admins",
-      "adminsSub": "{invited} invited, not joined yet"
+    "kpi": {
+      "new": "Awaiting first reply",
+      "newFoot": "Oldest arrived {ago}",
+      "newNone": "Nothing waiting for a reply.",
+      "views": "Upcoming viewings",
+      "viewsFoot": "Next: {when}",
+      "viewsNone": "None booked in the next 14 days",
+      "clients": "Client accounts",
+      "clientsFoot": "<b>+{n}</b> this month",
+      "downloads": "Document downloads",
+      "downloadsFoot": "Last 30 days"
+    },
+    "chart": {
+      "title": "Requests from property pages",
+      "sub": "Last 30 days, by day",
+      "total": "{count, plural, =0 {none} other {# in total}}",
+      "today": "Today",
+      "table": "Requests per day",
+      "day": "Day"
+    },
+    "kinds": {
+      "viewing": "Viewing requests",
+      "enquiry": "Enquiries"
+    },
+    "kind": {
+      "viewing": "Viewing request",
+      "enquiry": "Enquiry"
+    },
+    "status": {
+      "title": "Where requests stand",
+      "sub": "Every request received so far",
+      "requests": "{count, plural, =0 {no requests} one {# request} other {# requests}}",
+      "new": "New",
+      "contacted": "Contacted",
+      "scheduled": "Viewing booked",
+      "closed": "Closed"
+    },
+    "reply": {
+      "title": "Needs a reply",
+      "sub": "New requests, oldest first",
+      "none": "Every request has had a first reply.",
+      "all": "Inquiries"
+    },
+    "schedule": {
+      "title": "Viewing schedule",
+      "sub": "Next 14 days · office closed on {days}",
+      "none": "No viewings booked for this day.",
+      "closed": "{day} · office closed",
+      "viewings": "{count, plural, one {# viewing} other {# viewings}}"
+    },
+    "slots": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "props": {
+      "title": "Requests by property",
+      "sub": "Last 90 days",
+      "removed": "Removed listings",
+      "onSite": "{count, plural, =0 {No properties} one {# property} other {# properties}} on the website",
+      "all": "Properties"
     },
     "signups": {
-      "title": "New website accounts, last 30 days",
-      "total": "{count, plural, =0 {none} one {# in total} other {# in total}}",
-      "label": "New accounts"
-    },
-    "recent": {
-      "title": "Recent changes",
+      "title": "Latest sign-ups",
+      "sub": "New accounts on the website",
       "all": "See all",
-      "system": "System"
-    }
+      "none": "No accounts yet."
+    },
+    "noAccess": "Requests and accounts from the website show here for admins who can see website accounts."
   },
   "appScreens": {
     "home": "Home",

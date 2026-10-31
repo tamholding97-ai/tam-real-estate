@@ -32,6 +32,12 @@
 
   --color-violet: #5646b0;
   --color-violet-soft: #ece9fa;
+  /* The prototype's accent (links, "more" arrows, the contacted status) and the two chart series */
+  --color-accent: #094a6a;
+  --color-accent-soft: #e1edf3;
+  --color-chart-a: #094a6a;
+  --color-chart-b: #12b4c9;
+  --color-grid: rgb(9 74 106 / 0.08);
 
   /* The side menu */
   --color-rail: #08324c;
@@ -103,6 +109,11 @@
   --color-gold-ink: #6ad6e5;
   --color-violet: #b0a4f7;
   --color-violet-soft: rgb(176 164 247 / 0.15);
+  --color-accent: #86d8e6;
+  --color-accent-soft: rgb(134 216 230 / 0.12);
+  --color-chart-a: #86d8e6;
+  --color-chart-b: #3e8fd6;
+  --color-grid: rgb(186 222 240 / 0.09);
   --color-rail: #021220;
   --color-rail-2: #061d31;
   --color-rail-ink-2: rgb(234 246 250 / 0.62);
@@ -147,6 +158,11 @@
     --color-gold-ink: #6ad6e5;
     --color-violet: #b0a4f7;
     --color-violet-soft: rgb(176 164 247 / 0.15);
+    --color-accent: #86d8e6;
+    --color-accent-soft: rgb(134 216 230 / 0.12);
+    --color-chart-a: #86d8e6;
+    --color-chart-b: #3e8fd6;
+    --color-grid: rgb(186 222 240 / 0.09);
     --color-rail: #021220;
     --color-rail-2: #061d31;
     --color-rail-ink-2: rgb(234 246 250 / 0.62);

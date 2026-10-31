@@ -116,10 +116,8 @@ const refOf = (row: Pick<PropertyRequestRow, "kind" | "ref_no">) => `${row.kind 
 /** What the visitor sees in My requests: received / in progress / closed (never the internal stage). */
 const STATUS_OF: Record<string, "received" | "in_progress" | "closed"> = {
   new: "received",
-  spam: "received",
   contacted: "in_progress",
-  qualified: "in_progress",
-  won: "closed",
+  scheduled: "in_progress",
   closed: "closed",
 };
 

@@ -143,7 +143,7 @@ const ROUTES: RouteDoc[] = [
     path: "/api/v1/dashboard/overview",
     tag: "Overview",
     access: "signedIn",
-    summary: "The Overview page: counts, sign-ups for 30 days, recent changes",
+    summary: "The Overview page: requests waiting and booked, accounts, downloads, requests per day, the viewing schedule",
   },
   {
     method: "get",

@@ -38,6 +38,9 @@ const TAB_COUNT = {
   activity: (c) => c.notifications,
 };
 
+/** The prototype's status colours */
+const STAGE_TONE = { new: "teal", contacted: "brand", scheduled: "violet", closed: "neutral" };
+
 /** Members -> one member: details, what they accepted, numbers, and their history in tabs. */
 export function MemberDetailView({ id }) {
   const t = useTranslations();
@@ -204,7 +207,7 @@ function SectionTable({ memberId, section, showTitle }) {
       ["property", (r) => r.property],
       ["viewing", (r) => (r.preferredDate ? `${format.dateTime(new Date(`${r.preferredDate}T12:00:00`), { dateStyle: "medium" })} · ${label("timeSlots", r.timeSlot)}` : "—")],
       ["message", (r) => <span className="block max-w-md whitespace-pre-line">{r.message ?? "—"}</span>],
-      ["stage", (r) => <Badge tone={r.stage === "new" ? "warning" : r.stage === "won" ? "success" : "neutral"}>{label("stages", r.stage)}</Badge>],
+      ["stage", (r) => <Badge tone={STAGE_TONE[r.stage]}>{label("stages", r.stage)}</Badge>],
     ],
     downloads: [
       ["when", (r) => <span className="whitespace-nowrap">{when(r.at)}</span>],

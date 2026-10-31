@@ -18,9 +18,8 @@ prototype/       The dashboard prototype: the spec for every dashboard screen
 ```
 
 Both APIs share one PostgreSQL database. The dashboard talks only to the Dashboard API; the website's
-accounts use the Mobile API.
-Both APIs share one PostgreSQL database. The spec for every screen is the TAM development brief and
-the dashboard prototype.
+accounts use the Mobile API. The spec for every screen is the TAM development brief and the dashboard
+prototype.
 
 ## TAM: website accounts (added to the base)
 
@@ -63,7 +62,8 @@ What comes next is in [BUILD-PLAN.md](BUILD-PLAN.md).
 **Dashboard**
 - Sign-in, forgot / reset password, invites, change password, two-step verification (authenticator app,
   backup codes; can be required for every admin)
-- Overview: website accounts, activity, errors, sign-ups chart, recent changes
+- Overview: requests awaiting a first reply, upcoming viewings, client accounts, downloads; requests per day,
+  where requests stand, needs a reply, the viewing schedule, requests by property, latest sign-ups
 - Website accounts: search, filters, groups, CSV export, edit, suspend / deactivate, requests count, Locked
   badge, Unlock, Set new password, an account page with requests, downloads, sign-ins and notifications
 - Properties (projects and units) and Website listings (what the website shows, in order, with an editor)
@@ -88,7 +88,7 @@ One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md
 - **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
   already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
 - **Phase 2** (the prototype's look: colours, fonts, shell, components, sign-in page, menu) is done.
-- **Phase 3:** the prototype's pages, in order of value.
+- **Phase 3:** the prototype's pages, in order of value. Done: Overview.
 
 Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
 brief (`documents/TAM-Real-Estate-Development-Brief.docx`, not in git).
@@ -110,7 +110,7 @@ Copy-Item mobile-api\.env.example mobile-api\.env.local
 
 npm run db:migrate
 npm run db:seed        # prints the super admin's password once
-npm run db:seed:demo   # optional: sample units
+npm run db:seed:demo   # optional: sample units, accounts, requests and downloads
 
 npm run dev:website    # http://localhost:3011
 npm run dev:api        # http://localhost:4010  (Swagger: /api/docs)
