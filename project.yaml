@@ -1,0 +1,163 @@
+# TAM Real Estate v2: the TAM Real Estate website and a new staff dashboard built from the updated
+# dashboard prototype (./prototype/), with the website-accounts API. Made from project-base:
+#
+#   /new-project specs/tam-real-estate-v2/tam-real-estate-v2.yaml
+#
+# See SPEC.md in project-base for every field. BUILD-PLAN.md (next to this file) is the order of work
+# after the base.
+
+# ---------------------------------------------------------------- the project
+
+name: tam-real-estate
+
+displayName:
+  en: TAM Real Estate
+  ar: تم العقارية
+
+description: TAM Real Estate website (tam.com.qa) and staff dashboard for inquiries, live chat, website accounts, properties and website content.
+
+company: TAM Real Estate W.L.L.
+
+# ---------------------------------------------------------------- which apps
+
+apps:
+  website: true
+  dashboard: true
+  dashboardApi: true
+  # Website accounts: visitors who sign up on tam.com.qa ("members" in the base, Clients in the prototype)
+  mobileApi: true
+
+# ---------------------------------------------------------------- languages and look
+
+languages: [en, ar]
+defaultLanguage: en
+
+brand:
+  primaryColor: "#094A6A"    # the prototype's deep navy (prototype/css/theme.css --accent)
+  accentColor: "#12B4C9"     # the prototype's teal (--teal), the teal of the logo's dots
+  logo: ./tam-icon.png
+
+# ---------------------------------------------------------------- website
+
+website:
+  pages:
+    about: true
+    services: true
+    faq: false
+    contact: true
+    privacy: true
+    terms: true
+  features:
+    contactForm: true
+    whatsapp: true
+    map: true
+    socialLinks: true
+  contact:
+    email: info@tam.com.qa
+    phone: "+974 3133 3472"
+    whatsapp: "+974 3133 3472"
+    address: { en: "Lusail, Qatar", ar: "لوسيل، قطر" }
+    hours: { en: "Saturday to Thursday", ar: "من السبت إلى الخميس" }
+    mapQuery: "Lusail, Qatar"
+  social:
+    instagram: ""
+    x: ""
+    facebook: ""
+    linkedin: ""
+    tiktok: ""
+    youtube: ""
+  googleAnalyticsId: ""
+
+# ---------------------------------------------------------------- website accounts (mobileApi)
+
+appUsers:
+  label: { en: Website accounts, ar: حسابات الموقع }
+  signIn:
+    emailPassword: true
+    phoneOtp: false
+    google: false
+    apple: false
+  twoFactor: false
+  pushNotifications: false
+  feedback: false
+  appVersions: false
+
+# ---------------------------------------------------------------- dashboard
+
+dashboard:
+  superAdmin:
+    name: General Manager
+    email: admin@tam.com.qa
+  roles: [employee, editor, client]
+  adminTwoFactor: true
+  darkMode: true
+
+# ---------------------------------------------------------------- services
+
+email:
+  provider: smtp
+  from: "TAM Real Estate <noreply@tam.com.qa>"
+
+sms:
+  provider: none
+  defaultCountryCode: "+974"
+
+payments: none
+
+# ---------------------------------------------------------------- hosting
+
+domains:
+  website: tam.com.qa
+  dashboard: admin.tam.com.qa
+  dashboardApi: api.tam.com.qa
+  mobileApi: ""              # served at tam.com.qa/api/ instead (same site, cookie sign-in)
+
+deploy: hostinger-vps
+
+# Different app ports from tam-real-estate (3000 / 3001 / 4000 / 4100), so both can run at once on this
+# computer. One PostgreSQL server holds both projects' databases (this one: tam_real_estate_v2).
+ports:
+  website: 3011
+  dashboard: 3010
+  dashboardApi: 4010
+  mobileApi: 4110
+  postgres: 5432
+
+timezone: Asia/Qatar
+currency: QAR
+
+# ---------------------------------------------------------------- git
+
+git:
+  remote: ""                 # a local repository for now; push later to a new GitHub repository
+  branch: main
+  devBranch: dev
+
+# ---------------------------------------------------------------- anything else
+
+notes: |
+  A fresh build of the TAM Real Estate system whose staff dashboard follows the updated dashboard prototype.
+
+  The spec for every dashboard screen (pages, fields, statuses, look, and the wording in English and Arabic)
+  is the prototype in ./prototype/ next to this file. Open prototype/index.html (English) or ar.html (Arabic)
+  to see it. prototype/CLAUDE.md says where each page is. Copy that folder into the new project as
+  prototype/dashboard/, and copy ./BUILD-PLAN.md to the project's root. The plan is the order of work after
+  the base. Build only the base now (sign-in working, as usual) and stop there; the plan's phases are done
+  one at a time afterwards, each checked before the next.
+
+  Don't rebuild what tam-real-estate (C:\Users\Dell\dev\tam-real-estate, made from this same base) already
+  has. Phase 1 of the plan brings it over: the website (the 16th draft, English and Arabic), website accounts
+  in the mobile API (/api/v1/website/...), their database migrations and seeds, the dashboard's Properties,
+  Website listings and Website accounts pages, and the nginx route that sends tam.com.qa/api/v1/ to the
+  mobile API.
+
+  Website accounts are visitors who sign up on tam.com.qa to request viewings and send enquiries.
+  Sign-up: name, email, phone, password (8+), consent; no verification code. 8 wrong passwords lock sign-in
+  for 10 minutes. "Keep me signed in" lasts 30 days. The website calls the mobile API at tam.com.qa/api/
+  with an httpOnly cookie.
+  Staff roles: Super admin, Admin, Employee, Editor; clients sign in later to the dashboard's client portal
+  (Client role).
+  The prototype keeps sample data in the browser and shows demo accounts on its sign-in page; none of that
+  carries over. Real data lives in PostgreSQL.
+  Background reading: the TAM development brief,
+  C:\Users\Dell\dev\tam-real-estate\documents\TAM-Real-Estate-Development-Brief.docx
