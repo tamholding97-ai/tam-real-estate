@@ -58,7 +58,7 @@ export function GlobalSearch() {
           key: "clients",
           rows: (clients.data?.items ?? []).map((m) => ({
             id: `m-${m.id}`,
-            href: `/members/${m.id}`,
+            href: `/members?open=${m.id}`,
             icon: <Avatar name={m.name} className="size-7 text-[12px]" />,
             title: m.name,
             sub: m.email,

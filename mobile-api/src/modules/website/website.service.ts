@@ -51,7 +51,8 @@ export async function getWebsiteMe(memberId: string) {
 }
 
 /** Create account: active straight away (no code), consent recorded, signed in. */
-export async function websiteRegister(input: WebsiteRegisterBody, req: SignInRequest) {
+/** `locale`: the website's language they signed up in (the team replies in it) */
+export async function websiteRegister(input: WebsiteRegisterBody, req: SignInRequest, locale: Locale) {
   limit(`web-register:${req.ip}`, 20, 10);
   const taken = await findMemberConflict(input.email, input.phone);
   if (taken.email) throw new AppError("EMAIL_ALREADY_EXISTS", "An account with this email already exists");
@@ -59,7 +60,7 @@ export async function websiteRegister(input: WebsiteRegisterBody, req: SignInReq
   const passwordHash = await hashPassword(input.password);
 
   const session = await withTransaction(async (tx) => {
-    const memberId = await insertWebsiteMember({ name: input.name, email: input.email, phone: input.phone, passwordHash }, tx).catch((error) => {
+    const memberId = await insertWebsiteMember({ name: input.name, email: input.email, phone: input.phone, passwordHash, locale }, tx).catch((error) => {
       if (isUniqueViolation(error)) {
         const index = (error as { constraint?: string }).constraint;
         throw index === "members_phone_unique"

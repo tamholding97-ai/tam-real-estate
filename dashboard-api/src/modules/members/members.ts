@@ -21,7 +21,9 @@ import { MEMBER_SEGMENTS, SEGMENT_SQL, segmentCounts } from "./member-segments";
 // ---------------------------------------------------------------- validation
 
 const text = optionalQuery(z.string().trim().max(100));
-export const MEMBER_SORTS = ["name", "status", "source", "lastActive", "timeOnApp", "createdAt"] as const;
+export const MEMBER_SORTS = ["name", "status", "source", "lastActive", "lastLogin", "timeOnApp", "requests", "createdAt"] as const;
+// TAM Clients' views of website accounts: all (not deleted), active, locked (8 wrong passwords), disabled
+export const ACCOUNT_VIEWS = ["all", "active", "locked", "disabled"] as const;
 
 const listQuery = z.object({
   page: queryWithDefault(z.coerce.number().int().min(1), 1),
@@ -29,6 +31,8 @@ const listQuery = z.object({
   // Name, email or phone in one box
   search: text,
   status: optionalQuery(z.enum(MEMBER_STATUSES)),
+  // Instead of status: the Clients page's views
+  account: optionalQuery(z.enum(ACCOUNT_VIEWS)),
   source: optionalQuery(z.enum(MEMBER_SOURCES)),
   // A group to act on (member-segments)
   segment: optionalQuery(z.enum(MEMBER_SEGMENTS)),
@@ -78,6 +82,7 @@ interface MemberRow {
   locked_until: Date | null;
   failed_logins: number;
   requests: number;
+  locale: "en" | "ar";
   created_at: Date;
 }
 
@@ -87,7 +92,7 @@ const SELECT = `
          m.last_login_at, m.last_active_at, m.app_time_seconds::text, m.status_changed_at, m.status_changed_by,
          u.name AS status_changed_by_name, m.closed_by_member_at, m.close_reason,
          m.contact_consent_at, COALESCE(m.locked_until > now(), false) AS locked, m.locked_until, m.failed_logins,
-         (SELECT count(*)::int FROM property_requests pr WHERE pr.member_id = m.id) AS requests, m.created_at
+         (SELECT count(*)::int FROM property_requests pr WHERE pr.member_id = m.id) AS requests, m.locale, m.created_at
   FROM members m LEFT JOIN users u ON u.id = m.status_changed_by`;
 
 const present = (r: MemberRow) => ({
@@ -122,6 +127,8 @@ const present = (r: MemberRow) => ({
   failedLogins: r.failed_logins,
   /** Viewing requests and enquiries sent from the website */
   requests: r.requests,
+  /** The website's language they signed up in */
+  locale: r.locale,
   createdAt: r.created_at.toISOString(),
 });
 
@@ -130,14 +137,27 @@ const SORT_SQL: Record<(typeof MEMBER_SORTS)[number], string> = {
   status: "m.status",
   source: "m.source",
   lastActive: "m.last_active_at",
+  lastLogin: "m.last_login_at",
+  requests: "requests",
   timeOnApp: "m.app_time_seconds",
   createdAt: "m.created_at",
 };
 
-function listWhere(q: z.infer<typeof listQuery>) {
+/** The Clients page's views (`managers`: may see deactivated accounts) */
+const ACCOUNT_SQL = (view: (typeof ACCOUNT_VIEWS)[number], managers: boolean) =>
+  ({
+    all: managers ? "m.status <> 'deleted'" : "m.status NOT IN ('deactivated', 'deleted')",
+    active: "m.status = 'active' AND NOT COALESCE(m.locked_until > now(), false)",
+    locked: "m.status = 'active' AND m.locked_until > now()",
+    disabled: managers ? "m.status IN ('suspended', 'deactivated')" : "m.status = 'suspended'",
+  })[view];
+
+function listWhere(q: z.infer<typeof listQuery>, managers = false) {
   const f = { where: [] as string[], values: [] as unknown[] };
   anyTextFilter(f, { name: "m.name", email: "m.email", phone: "m.phone" }, q.search);
-  if (q.status) {
+  if (q.account) {
+    f.where.push(`(${ACCOUNT_SQL(q.account, managers)})`);
+  } else if (q.status) {
     f.values.push(q.status);
     f.where.push(`m.status = $${f.values.length}`);
   } else {
@@ -173,7 +193,7 @@ export const list = route(
   async ({ req, user }) => {
     const q = parseQuery(req, listQuery);
     if ((q.status === "deactivated" || q.status === "deleted") && !hasPermission(user, "members.manage")) throw Errors.permissionDenied();
-    const { sql, values } = listWhere(q);
+    const { sql, values } = listWhere(q, hasPermission(user, "members.manage"));
     const order = `${SORT_SQL[q.sortBy]} ${q.sortDir === "asc" ? "ASC" : "DESC"} NULLS LAST, m.id`;
     if (q.format === "csv") {
       const rows = await queryRows<MemberRow>(`${SELECT} ${sql} ORDER BY ${order} LIMIT ${CSV_MAX_ROWS}`, values);
@@ -280,4 +300,45 @@ export const disableTwoFactor = route<{ id: string }>(
     return ok(await getMember(params.id));
   },
   { permission: "members.manage" },
+);
+
+// GET /api/v1/members/website-summary
+//   -> { total, newThisMonth, activeLast30Days, lockedOrDisabled, counts: { all, active, locked, disabled } }
+// The Clients page's stat line and tab counts (every account that isn't deleted)
+export const websiteSummary = route(
+  async ({ user }) => {
+    const managers = hasPermission(user, "members.manage");
+    const row = await queryOne<Record<string, number>>(
+      `SELECT ${ACCOUNT_VIEWS.map((v) => `count(*) FILTER (WHERE ${ACCOUNT_SQL(v, managers)})::int AS ${v}`).join(", ")},
+              count(*) FILTER (WHERE m.created_at >= date_trunc('month', now()))::int AS new_month,
+              count(*) FILTER (WHERE m.last_login_at > now() - interval '30 days')::int AS active_30
+       FROM members m WHERE m.status <> 'deleted'`,
+    );
+    const r = row!;
+    return ok({
+      total: r.all,
+      newThisMonth: r.new_month,
+      activeLast30Days: r.active_30,
+      lockedOrDisabled: r.locked + r.disabled,
+      counts: { all: r.all, active: r.active, locked: r.locked, disabled: r.disabled },
+    });
+  },
+  { permission: "members.view" },
+);
+
+// DELETE /api/v1/members/:id -> { deleted: true }
+// Closes the account for good: signed out everywhere, its email and mobile free to sign up again. Its
+// requests stay in Inquiries with the name.
+export const remove = route<{ id: string }>(
+  async ({ req, params, user }) => {
+    await withTransaction(async (tx) => {
+      const member = isUuid(params.id) ? await queryOne<{ name: string; status: string }>(`SELECT name, status FROM members WHERE id = $1 FOR UPDATE`, [params.id], tx) : null;
+      if (!member || member.status === "deleted") throw notFound();
+      await tx.query(`UPDATE members SET status = 'deleted', status_changed_at = now(), status_changed_by = $2, failed_logins = 0, locked_until = NULL WHERE id = $1`, [params.id, user.id]);
+      await tx.query(`UPDATE member_sessions SET revoked_at = now(), revoked_reason = 'account_closed' WHERE member_id = $1 AND revoked_at IS NULL`, [params.id]);
+      await audit(req, user.id, { action: "member.delete", entityType: "member", entityId: params.id, summary: member.name, changes: { status: [member.status, "deleted"] } }, tx);
+    });
+    return ok({ deleted: true });
+  },
+  { permission: "members.delete" },
 );

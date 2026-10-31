@@ -69,8 +69,11 @@ The prototype file for each page is in brackets. The data each page needs is sho
    - The "new" count in the menu.
    - Data: build on `property_requests` (the website already creates them). Stages, schedule and outcome are in
      (`004_inquiries`); add notes and history.
-3. **Clients** (`pages/clients.js`): Phase 1's Website accounts in the prototype's layout and drawer: status,
-   requests, downloads, unlock, set password and export.
+3. **Clients** (`pages/clients.js`), done: Phase 1's Website accounts in the prototype's layout and drawer: the
+   stat line, views (all, active, locked, disabled), search, sort, CSV; the drawer with contact, account, requests,
+   edit, new password, unlock, disable / enable and delete (`members.delete`; the requests stay). Migration
+   `006_client_language` stores the website language each account signed up in. The base's full client page
+   (sign-ins, downloads, devices) stays at `/members/<id>`, linked from the drawer.
 4. **Properties and the listing editor** (`pages/properties.js`):
    - Match the prototype's fields: types, location, beds, units, amenities, features, prices, visibility, order and
      duplicate.

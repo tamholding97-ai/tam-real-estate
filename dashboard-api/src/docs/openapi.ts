@@ -247,6 +247,15 @@ const ROUTES: RouteDoc[] = [
     body: { password: "NewPass2026" },
   },
 
+  {
+    method: "get",
+    path: "/api/v1/members/website-summary",
+    tag: "Members",
+    access: "members.view",
+    summary: "Clients: the stat line and the counts per view (all, active, locked, disabled)",
+  },
+  { method: "delete", path: "/api/v1/members/{id}", tag: "Members", access: "members.delete", summary: "Delete a website account (its requests stay)" },
+
   // ---------------------------------------------------------------- inquiries
   {
     method: "get",

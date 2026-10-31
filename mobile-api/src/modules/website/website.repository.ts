@@ -5,14 +5,14 @@ import { db, queryOne, queryRows, type Queryable } from "@/lib/db";
 
 /** A member who signed up on tam.com.qa: active right away, consent recorded. */
 export async function insertWebsiteMember(
-  input: { name: string; email: string; phone: string; passwordHash: string },
+  input: { name: string; email: string; phone: string; passwordHash: string; locale: Locale },
   q: Queryable = db,
 ) {
   const row = await queryOne<{ id: string }>(
-    `INSERT INTO members (name, email, phone, status, source, password_hash, password_changed_at, contact_consent_at)
-     VALUES ($1, lower($2), $3, 'active', 'website', $4, now(), now())
+    `INSERT INTO members (name, email, phone, status, source, password_hash, password_changed_at, contact_consent_at, locale)
+     VALUES ($1, lower($2), $3, 'active', 'website', $4, now(), now(), $5)
      RETURNING id`,
-    [input.name, input.email, input.phone, input.passwordHash],
+    [input.name, input.email, input.phone, input.passwordHash, input.locale],
     q,
   );
   return row!.id;

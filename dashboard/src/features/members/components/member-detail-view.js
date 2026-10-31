@@ -20,7 +20,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useMemberProfile, useMemberSection } from "../hooks/use-members";
 import { MemberDialog } from "./member-dialog";
 import { MemberStatusDialog } from "./member-status-dialog";
-import { MemberActions, STATUS_TONES } from "./members-view";
+import { MemberActions, STATUS_TONES } from "./member-actions";
 import { TwoFactorOffDialog } from "./two-factor-off-dialog";
 import { SetPasswordDialog, UnlockDialog } from "./website-account-dialogs";
 

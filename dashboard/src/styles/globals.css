@@ -374,7 +374,7 @@ html[lang="ar"] {
   }
   /* The side drawer slides in from the end edge (the left in Arabic) */
   .animate-drawer {
-    animation: drawer-in 0.5s var(--ease-soft) both;
+    animation: drawer-in 0.5s var(--ease-soft) backwards;
   }
   [dir="rtl"] .animate-drawer {
     animation-name: drawer-in-rtl;

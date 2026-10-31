@@ -10,3 +10,15 @@ INSERT INTO website_documents (key, title_en, title_ar, file_name, sort_order) V
   ('property-catalogue-2026',  'Property Catalogue 2026',  'دليل العقارات 2026',    'property-catalogue-2026.txt',        20)
 ON CONFLICT (key) DO UPDATE
   SET title_en = EXCLUDED.title_en, title_ar = EXCLUDED.title_ar, sort_order = EXCLUDED.sort_order;
+
+-- Delete a website account (its requests stay, with the name). Default for Super Admin and Admin, only
+-- the first time it is added (the Permissions page wins after that).
+WITH added AS (
+  INSERT INTO permissions (key, group_key, name_en, name_ar, sort_order) VALUES
+    ('members.delete', 'members', 'Delete website accounts', 'حذف حسابات الموقع', 85)
+  ON CONFLICT (key) DO NOTHING
+  RETURNING key
+)
+INSERT INTO role_permissions (role_id, permission_key)
+SELECT r.id, a.key FROM added a JOIN roles r ON r.key IN ('super_admin', 'admin')
+ON CONFLICT DO NOTHING;

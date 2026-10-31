@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertCircle, Download, Search, UserRound } from "lucide-react";
@@ -17,6 +16,7 @@ import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table, Td, Th } from "@/components/ui/table";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useUrlParams } from "@/hooks/use-url-params";
 import { cn } from "@/lib/cn";
 import { inquiriesService } from "@/services/inquiries.service";
 import { useInquiries, useInquiryOptions } from "../hooks/use-inquiries";
@@ -27,15 +27,9 @@ const NO_FILTERS = { kind: "", listing: "", assignee: "" };
 
 /** The address bar keeps the open request (?open=) and the tab (?stage=), so both can be linked to */
 function useUrlState() {
-  const params = useSearchParams();
-  const set = useCallback((changes) => {
-    const next = new URLSearchParams(window.location.search);
-    for (const [key, value] of Object.entries(changes)) value ? next.set(key, value) : next.delete(key);
-    const query = next.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-  }, []);
-  const stage = params.get("stage");
-  return { stage: STAGES.includes(stage) ? stage : "", openId: params.get("open"), set };
+  const { get, set } = useUrlParams();
+  const stage = get("stage");
+  return { stage: STAGES.includes(stage) ? stage : "", openId: get("open"), set };
 }
 
 /**

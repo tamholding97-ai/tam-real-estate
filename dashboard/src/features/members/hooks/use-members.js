@@ -33,6 +33,11 @@ export function useMemberSection(id, section, page, pageSize) {
   });
 }
 
+/** The Clients page's stat line and view counts */
+export function useClientSummary() {
+  return useQuery({ queryKey: ["members", "website-summary"], queryFn: membersService.websiteSummary });
+}
+
 function useMemberChange(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -40,6 +45,7 @@ function useMemberChange(mutationFn) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members"] });
       queryClient.invalidateQueries({ queryKey: ["overview"] });
+      queryClient.invalidateQueries({ queryKey: ["inquiries"] });
     },
   });
 }
@@ -48,4 +54,5 @@ export const useUpdateMember = () => useMemberChange(({ id, ...payload }) => mem
 export const useDisableMemberTwoFactor = () => useMemberChange((id) => membersService.disableTwoFactor(id));
 export const useUnlockMember = () => useMemberChange((id) => membersService.unlock(id));
 export const useSetMemberPassword = () => useMemberChange(({ id, ...payload }) => membersService.setPassword(id, payload));
+export const useDeleteMember = () => useMemberChange((id) => membersService.remove(id));
 export const useChangeMemberStatus = () => useMemberChange(({ id, ...payload }) => membersService.changeStatus(id, payload));

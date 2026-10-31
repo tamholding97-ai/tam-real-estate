@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { RequirePermission } from "@/features/auth/components/require-permission";
-import { MembersView } from "@/features/members/components/members-view";
+import { ClientsView } from "@/features/members/components/clients-view";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -13,7 +13,7 @@ export default async function Page({ params }) {
   setRequestLocale(locale);
   return (
     <RequirePermission permission="members.view">
-      <MembersView />
+      <ClientsView />
     </RequirePermission>
   );
 }

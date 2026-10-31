@@ -28,7 +28,7 @@ const signInRequest = (ctx: { ip: string; userAgent: string | null; client: impo
 export const websiteRegisterRoute = publicRoute(async (ctx) => {
   assertWebsiteOrigin(ctx.req);
   const body = await parseBody(ctx.req, websiteRegisterBody, { password: "WEAK_PASSWORD", consent: "CONSENT_REQUIRED" });
-  const { session, member } = await websiteRegister(body, signInRequest(ctx));
+  const { session, member } = await websiteRegister(body, signInRequest(ctx), ctx.locale);
   return setSessionCookie(created({ member }), session.token, session.maxAgeSeconds);
 });
 

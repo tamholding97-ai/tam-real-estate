@@ -183,7 +183,7 @@ function ClientSection({ q }) {
         )}
         {!c.deleted && (
           <div>
-            <Link href={`/members/${c.id}`} className={moreLink}>
+            <Link href={`/members?open=${c.id}`} className={moreLink}>
               {t("openClient")}
               <ArrowRight className="size-[15px] transition-transform group-hover:translate-x-[3px] rtl:-scale-x-100 rtl:group-hover:-translate-x-[3px]" aria-hidden />
             </Link>

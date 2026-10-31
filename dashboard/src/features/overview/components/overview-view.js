@@ -518,7 +518,7 @@ function LatestSignups({ items, now }) {
           {items.map((c) => (
             <Row
               key={c.id}
-              href={`/members/${c.id}`}
+              href={`/members?open=${c.id}`}
               lead={<Avatar name={c.name} />}
               title={c.name}
               sub={c.email}

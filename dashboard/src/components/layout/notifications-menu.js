@@ -109,7 +109,7 @@ export function NotificationsMenu() {
                 role="menuitem"
                 onClick={() => {
                   setOpen(false);
-                  router.push(`/members/${m.id}`);
+                  router.push(`/members?open=${m.id}`);
                 }}
                 className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-[11px] rounded-xl p-2.5 text-start text-ink hover:bg-surface-3"
               >

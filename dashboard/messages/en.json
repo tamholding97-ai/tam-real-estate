@@ -1847,5 +1847,80 @@
       "viewing": "Viewing",
       "enquiry": "Enquiry"
     }
+  },
+  "clients": {
+    "eyebrow": "Website · accounts",
+    "title": "Clients",
+    "description": "People who created an account on tam.com.qa. An account lets them request viewings, send enquiries and follow their requests.",
+    "stats": {
+      "total": "Accounts",
+      "month": "New this month",
+      "active": "Signed in, last 30 days",
+      "locked": "Locked or disabled"
+    },
+    "views": {
+      "all": "All",
+      "active": "Active",
+      "locked": "Locked",
+      "disabled": "Disabled"
+    },
+    "sort": {
+      "label": "Sort",
+      "createdAt": "Newest",
+      "name": "Name A–Z",
+      "requests": "Most requests",
+      "lastLogin": "Last sign-in"
+    },
+    "columns": {
+      "client": "Client",
+      "phone": "Phone",
+      "joined": "Joined",
+      "seen": "Last sign-in",
+      "requests": "Requests",
+      "status": "Status"
+    },
+    "search": "Search name, email or phone",
+    "empty": "No clients match",
+    "emptyHint": "Try another view or clear the search.",
+    "loadFailed": "Couldn't load the clients",
+    "requestsCount": "{count, plural, =0 {No requests} one {# request} other {# requests}}",
+    "webEn": "English website",
+    "webAr": "Arabic website",
+    "d": {
+      "contact": "Contact",
+      "account": "Account",
+      "joined": "Joined",
+      "seen": "Last sign-in",
+      "never": "Never signed in",
+      "lang": "Website language",
+      "langEn": "English",
+      "langAr": "Arabic",
+      "consent": "Agreed to be contacted",
+      "yes": "Yes",
+      "no": "No",
+      "requests": "Requests",
+      "noReq": "No requests yet.",
+      "whatsapp": "WhatsApp",
+      "email": "Email address",
+      "phone": "Phone number",
+      "edit": "Edit details",
+      "password": "Set a new password",
+      "unlock": "Unlock sign-in",
+      "lockedMsg": "Sign-in is locked after 8 wrong passwords. It unlocks by itself {when}.",
+      "disable": "Disable account",
+      "enable": "Enable account",
+      "disabledMsg": "This account can’t sign in on the website until it is enabled again.",
+      "deletedMsg": "This account was deleted. Its requests stay in Inquiries.",
+      "fullProfile": "Sign-ins, downloads and more",
+      "delete": "Delete account",
+      "deleteTitle": "Delete {name}’s account?",
+      "deleteBody": "They are signed out and can sign up again with the same email. Their requests stay in Inquiries with their name.",
+      "deleted": "Account deleted",
+      "disableTitle": "Disable {name}’s account?",
+      "disableBody": "They are signed out and can’t sign in on the website until the account is enabled again.",
+      "disabled": "{name} can’t sign in now",
+      "enabled": "{name} can sign in again",
+      "loadFailed": "Couldn't load this client"
+    }
   }
 }

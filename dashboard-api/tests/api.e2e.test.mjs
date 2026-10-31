@@ -149,6 +149,17 @@ describe("members", () => {
     assert.match(csv.type, /text\/csv/);
   });
 
+  test("the Clients views, sorts and summary", async () => {
+    const summary = data(await call("GET", "/api/v1/members/website-summary", { token }));
+    for (const key of ["all", "active", "locked", "disabled"]) assert.equal(typeof summary.counts[key], "number");
+    assert.equal(summary.total, summary.counts.all);
+    const locked = data(await call("GET", "/api/v1/members?account=locked&sortBy=requests&sortDir=desc", { token }));
+    assert.ok(locked.items.every((m) => m.locked && m.status === "active"));
+    const active = data(await call("GET", "/api/v1/members?account=active&sortBy=lastLogin&pageSize=5", { token }));
+    assert.ok(active.items.every((m) => !m.locked && m.status === "active" && (m.locale === "en" || m.locale === "ar")));
+    expectError(await call("DELETE", "/api/v1/members/00000000-0000-4000-8000-000000000000", { token }), 400, "MEMBER_NOT_FOUND");
+  });
+
   test("an unknown member", async () => {
     expectError(await call("GET", "/api/v1/members/00000000-0000-4000-8000-000000000000", { token }), 400, "MEMBER_NOT_FOUND");
   });
