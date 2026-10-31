@@ -16,13 +16,13 @@ building.
 Sign-in, two-step verification, invites, admins, roles, permissions, settings, audit log, error logs, background
 jobs, website accounts ("members"), the website, and the Hostinger deploy files.
 
-## Phase 1: bring over what tam-real-estate already has
-`C:\Users\Dell\dev\tam-real-estate` was made from the same base. Everything the TAM work added since then is in
+## Phase 1: bring over what tam-real-estate already has (done)
+`C:\Users\Dell\dev\OLD\tam-real-estate` was made from the same base. Everything the TAM work added since then is in
 its history after its first commit (`cf3a869`, "made from Project Base"). Pull it first, then list the changes:
 
 ```powershell
-git -C C:\Users\Dell\dev\tam-real-estate pull
-git -C C:\Users\Dell\dev\tam-real-estate diff --stat cf3a869 dev
+git -C C:\Users\Dell\dev\OLD\tam-real-estate pull
+git -C C:\Users\Dell\dev\OLD\tam-real-estate diff --stat cf3a869 dev
 ```
 
 Bring each part over, keeping this project's package names, ports and `.env.local` secrets:
