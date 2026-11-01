@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { audit } from "@/lib/audit";
-import { queryOne, queryRows, withTransaction } from "@/lib/db";
+import { db, queryOne, queryRows, withTransaction } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { created, ok } from "@/lib/response";
 import { refreshWebsite } from "@/lib/website";
 import { requirePermission } from "@/middleware/auth.middleware";
+import { keepVideo } from "@/modules/media/library";
 import { parseBody, parseWith, route } from "@/middleware/route";
 import { isUuid } from "@/utils/validation";
 import { ITEM_SCHEMAS, ITEM_SECTIONS, SECTION_KEYS, SECTION_SCHEMAS, sectionPermission, type ItemSection, type SectionKey } from "./schemas";
@@ -120,6 +121,7 @@ export const createItem = route<{ section: string }>(async ({ req, params, user 
      RETURNING id, data, is_visible, sort_order, updated_at`,
     [section, JSON.stringify(body.data), body.isVisible, user.id],
   );
+  if (section === "gallery") await keepVideo(body.data, user.id, db);
   await audit(req, user.id, { action: "site.item.create", entityType: "site_item", entityId: row!.id, summary: section });
   await refreshWebsite(["site"]);
   return created(presentItem(row!));
@@ -134,6 +136,7 @@ export const updateItem = route<{ section: string; id: string }>(async ({ req, p
     `UPDATE site_items SET data = $3, is_visible = $4, updated_by = $5 WHERE section = $1 AND id = $2 RETURNING id, data, is_visible, sort_order, updated_at`,
     [section, params.id, JSON.stringify(body.data ?? before.data), body.isVisible ?? before.is_visible, user.id],
   );
+  if (section === "gallery" && body.data) await keepVideo(body.data, user.id, db);
   await audit(req, user.id, {
     action: "site.item.update",
     entityType: "site_item",

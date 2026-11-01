@@ -197,8 +197,12 @@ function PictureField({ f, id, label, hint, error, value, onChange, ctx }) {
     if (!file) return;
     setBusy(true);
     try {
-      const pic = await attachmentsService.upload({ ownerType: ctx.ownerType, ownerId: ctx.ownerId, purpose: "picture", file });
-      onChange(pic.urls.large ?? pic.urls.medium ?? pic.urls.small);
+      // ctx.upload: a form's own way to keep a picture (the Saved Gallery's); otherwise the section's attachment
+      if (ctx.upload) onChange(await ctx.upload(file));
+      else {
+        const pic = await attachmentsService.upload({ ownerType: ctx.ownerType, ownerId: ctx.ownerId, purpose: "picture", file });
+        onChange(pic.urls.large ?? pic.urls.medium ?? pic.urls.small);
+      }
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -218,7 +222,7 @@ function PictureField({ f, id, label, hint, error, value, onChange, ctx }) {
           )}
         </span>
         <span className="flex flex-wrap gap-2">
-          <Button id={id} size="sm" variant="secondary" loading={busy} onClick={() => input.current?.click()} disabled={!ctx?.ownerId}>
+          <Button id={id} size="sm" variant="secondary" loading={busy} onClick={() => input.current?.click()} disabled={!ctx?.ownerId && !ctx?.upload}>
             <ImagePlus aria-hidden />
             {t(value ? "picture.change" : "picture.upload")}
           </Button>

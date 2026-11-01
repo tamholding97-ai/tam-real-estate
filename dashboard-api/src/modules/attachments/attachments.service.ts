@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { withTransaction } from "@/lib/db";
+import { withTransaction, type Queryable } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { MAX_UPLOAD_BYTES, processImage, type ProcessedImage } from "@/lib/images";
 import { mediaUrl, putObject, storageDriver } from "@/lib/storage";
 import { requirePermission } from "@/middleware/auth.middleware";
 import type { AuthUser } from "@/modules/auth/auth.types";
 import { isUuid } from "@/utils/validation";
-import { OWNERS } from "./owners";
+import { addToLibrary } from "@/modules/media/library";
+import { OWNERS, type PurposeRule } from "./owners";
 import {
   countActive,
   findActive,
@@ -81,16 +82,13 @@ export async function uploadAttachment(form: FormData, user: AuthUser) {
   if (!isUuid(ownerId) || !(await ownerExists(ownerType, ownerId))) {
     throw new AppError("ATTACHMENT_OWNER_NOT_FOUND", "What this picture is for doesn't exist anymore");
   }
-  if (!(file instanceof File) || file.size === 0) throw new AppError("FILE_REQUIRED", rule.pdf ? "Choose the file" : "Choose a picture");
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new AppError("FILE_TOO_LARGE", rule.pdf ? "The file is too big. The limit is 10 MB." : "The picture is too big. The limit is 10 MB.");
-  }
+  const checked = checkFile(file, rule);
   const max = rule.max ?? DEFAULT_MAX;
   if (!rule.single && (await countActive(ownerType, ownerId, purpose)) >= max) {
     throw new AppError("GALLERY_FULL", `Up to ${max} files. Remove one first.`);
   }
 
-  const body = Buffer.from(await file.arrayBuffer());
+  const body = Buffer.from(await checked.arrayBuffer());
   // A PDF (where allowed) is checked by its content and kept as it is; everything else is a picture
   const pdf = Boolean(rule.pdf) && body.subarray(0, 5).toString("latin1") === "%PDF-";
   const image = pdf
@@ -104,9 +102,44 @@ export async function uploadAttachment(form: FormData, user: AuthUser) {
   const stored = await storeFile(owner.folder, ownerType, image ?? body);
   const row = await withTransaction(async (tx) => {
     if (rule.single) await removeCurrentSingle(ownerType, ownerId, purpose, user.id, tx);
-    return insertAttachment({ ...stored, ownerId, purpose, originalName: file.name.slice(0, 255), sizeBytes: file.size }, user.id, tx);
+    const row = await insertAttachment({ ...stored, ownerId, purpose, originalName: checked.name.slice(0, 255), sizeBytes: checked.size }, user.id, tx);
+    // Pictures uploaded for the website can be used again from the Saved Gallery
+    if (owner.library && image) await addToLibrary(row!, user.id, tx);
+    return row;
   });
   return presentAttachment(row!);
+}
+
+/** The uploaded file, if there is one and it isn't too big */
+function checkFile(file: FormDataEntryValue | null, rule: PurposeRule) {
+  if (!(file instanceof File) || file.size === 0) throw new AppError("FILE_REQUIRED", rule.pdf ? "Choose the file" : "Choose a picture");
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new AppError("FILE_TOO_LARGE", rule.pdf ? "The file is too big. The limit is 10 MB." : "The picture is too big. The limit is 10 MB.");
+  }
+  return file;
+}
+
+/**
+ * A picture for an owner whose row is made in the same transaction (a Saved Gallery photo): checked,
+ * resized and stored; `insert(tx, row)` then saves the owner. Permission checks are the caller's.
+ */
+export async function uploadPictureFor<T>(
+  file: FormDataEntryValue | null,
+  ownerType: OwnerType,
+  ownerId: string,
+  purpose: Purpose,
+  userId: string,
+  insert: (tx: Queryable, row: AttachmentRow) => Promise<T>,
+) {
+  const owner = OWNERS[ownerType];
+  const checked = checkFile(file, owner.purposes[purpose]);
+  const image = await processImage(Buffer.from(await checked.arrayBuffer()));
+  const stored = await storeFile(owner.folder, ownerType, image);
+  return withTransaction(async (tx) => {
+    await removeCurrentSingle(ownerType, ownerId, purpose, userId, tx);
+    const row = await insertAttachment({ ...stored, ownerId, purpose, originalName: checked.name.slice(0, 255), sizeBytes: checked.size }, userId, tx);
+    return insert(tx, row!);
+  });
 }
 
 /** Puts a processed picture (its WebP widths) or a PDF in storage; the attachment row is still to insert. */

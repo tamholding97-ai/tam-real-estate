@@ -415,6 +415,15 @@ const ROUTES: RouteDoc[] = [
   { method: "put", path: "/api/v1/website/items/{section}/order", tag: "Website", access: "website.content", summary: "The items' order", body: { ids: ["…"] } },
   { method: "delete", path: "/api/v1/website/items/{section}/{id}", tag: "Website", access: "website.content", summary: "Delete an item" },
 
+  // ---------------------------------------------------------------- saved gallery
+  { method: "get", path: "/api/v1/website/media", tag: "Website", access: "website.content", summary: "The Saved Gallery: photos and videos with where each is used, then the documents as files" },
+  { method: "post", path: "/api/v1/website/media", tag: "Website", access: "website.content", summary: "Upload a photo (multipart: file)" },
+  { method: "post", path: "/api/v1/website/media/video", tag: "Website", access: "website.content", summary: "Add a YouTube or Vimeo link", body: { url: "https://www.youtube.com/watch?v=…", altEn: "…", altAr: "…", poster: "" } },
+  { method: "get", path: "/api/v1/website/media/{id}", tag: "Website", access: "website.content", summary: "A photo or video, with where it's used" },
+  { method: "patch", path: "/api/v1/website/media/{id}", tag: "Website", access: "website.content", summary: "Edit a photo's description, or a video's title, link and cover", body: { altEn: "…", altAr: "…" } },
+  { method: "post", path: "/api/v1/website/media/{id}/file", tag: "Website", access: "website.content", summary: "Replace a photo's picture everywhere it's shown (multipart: file)" },
+  { method: "delete", path: "/api/v1/website/media/{id}", tag: "Website", access: "website.content", summary: "Delete an uploaded photo or a video nothing uses" },
+
   // ---------------------------------------------------------------- blog
   { method: "get", path: "/api/v1/website/articles", tag: "Website", access: "website.content", summary: "Blog articles, the featured one first" },
   {

@@ -300,6 +300,82 @@ describe("website sections", () => {
   });
 });
 
+describe("saved gallery", () => {
+  // A 1×1 PNG (enlarged to 200 px when stored)
+  const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  async function send(path, fields) {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) {
+      if (v instanceof Blob) form.set(k, v, "test photo.png");
+      else form.set(k, v);
+    }
+    const res = await fetch(`${API_URL}${path}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    return { status: res.status, body: await res.json() };
+  }
+  const item = (media) => ({ data: { media, title: { en: "Test", ar: "تجربة" }, album: "events" }, isVisible: false });
+
+  test("a photo uploaded, used, replaced everywhere and deleted once unused; a video link; the website's own photos", async () => {
+    const all = data(await call("GET", "/api/v1/website/media", { token }));
+    const site = all.find((m) => m.origin === "site");
+    assert.ok(site, "run the seeds: the website's photos are in the Saved Gallery");
+    expectError(await call("DELETE", `/api/v1/website/media/${site.id}`, { token }), 400, "MEDIA_SITE_PHOTO");
+    assert.ok(all.some((m) => m.type === "file"), "the Company Profiles documents are listed as files");
+
+    expectError(await send("/api/v1/website/media", { file: new Blob(["not a picture"]) }), 400, "FILE_NOT_IMAGE");
+    const photo = data(await send("/api/v1/website/media", { file: new Blob([PNG]) }), 201);
+    assert.deepEqual([photo.type, photo.origin, photo.used, photo.altEn], ["photo", "upload", 0, "test photo"]);
+    assert.equal(photo.width, 200);
+
+    // Used by a gallery item (by its small copy) and as a video's cover
+    const shown = data(await call("POST", "/api/v1/website/items/gallery", { token, body: item({ type: "photo", src: photo.src, thumb: photo.thumb }) }), 201);
+    const link = `https://www.youtube.com/watch?v=${unique()}`;
+    expectError(await call("POST", "/api/v1/website/media/video", { token, body: { url: "https://example.com/v", altEn: "V", altAr: "ف" } }), 400, "VALIDATION_ERROR");
+    const video = data(await call("POST", "/api/v1/website/media/video", { token, body: { url: link, altEn: "Test video", altAr: "فيديو", poster: photo.src } }), 201);
+    expectError(await call("POST", "/api/v1/website/media/video", { token, body: { url: link, altEn: "Again", altAr: "مرة" } }), 400, "MEDIA_VIDEO_EXISTS");
+    const used = data(await call("GET", `/api/v1/website/media/${photo.id}`, { token }));
+    assert.deepEqual(used.uses.map((u) => u.area).sort(), ["item", "video"]);
+    expectError(await call("DELETE", `/api/v1/website/media/${photo.id}`, { token }), 400, "MEDIA_IN_USE");
+
+    // Replaced: the gallery item and the video's cover show the new picture
+    const replaced = data(await send(`/api/v1/website/media/${photo.id}/file`, { file: new Blob([PNG]) }));
+    assert.notEqual(replaced.src, photo.src);
+    assert.equal(replaced.used, 2);
+    const items = data(await call("GET", "/api/v1/website/items/gallery", { token }));
+    assert.deepEqual(items.find((x) => x.id === shown.id).data.media, { type: "photo", src: replaced.src, thumb: replaced.thumb });
+    assert.equal(data(await call("GET", `/api/v1/website/media/${video.id}`, { token })).src, replaced.src);
+
+    // A video's new link goes to the gallery items showing it
+    const clip = data(await call("POST", "/api/v1/website/items/gallery", { token, body: item({ type: "video", src: replaced.src, url: link }) }), 201);
+    const moved = `${link}x`;
+    assert.equal(data(await call("PATCH", `/api/v1/website/media/${video.id}`, { token, body: { url: moved, poster: "" } })).url, moved);
+    assert.equal(data(await call("GET", "/api/v1/website/items/gallery", { token })).find((x) => x.id === clip.id).data.media.url, moved);
+    expectError(await call("PATCH", `/api/v1/website/media/${photo.id}`, { token, body: { url: moved } }), 400, "VALIDATION_ERROR");
+
+    // Unused again: both can be deleted
+    for (const x of [shown, clip]) data(await call("DELETE", `/api/v1/website/items/gallery/${x.id}`, { token }));
+    data(await call("DELETE", `/api/v1/website/media/${video.id}`, { token }));
+    data(await call("DELETE", `/api/v1/website/media/${photo.id}`, { token }));
+    expectError(await call("GET", `/api/v1/website/media/${photo.id}`, { token }), 400, "MEDIA_NOT_FOUND");
+  });
+
+  test("a picture uploaded for a website section, and a video link on Photos and Videos, are added to the gallery", async () => {
+    const section = data(await call("GET", "/api/v1/website/sections/gallery-head", { token }));
+    const pic = data(await send("/api/v1/attachments", { ownerType: "site", ownerId: section.id, purpose: "picture", file: new Blob([PNG]) }), 201);
+    const added = data(await call("GET", "/api/v1/website/media", { token })).find((m) => m.src === pic.url);
+    assert.ok(added, "in the Saved Gallery");
+    assert.equal(added.origin, "upload");
+
+    // So is a video link added on Photos and Videos, titled like the item
+    const link = `https://vimeo.com/${unique()}`;
+    const clip = data(await call("POST", "/api/v1/website/items/gallery", { token, body: item({ type: "video", src: pic.url, url: link }) }), 201);
+    const video = data(await call("GET", "/api/v1/website/media", { token })).find((m) => m.url === link);
+    assert.deepEqual([video?.type, video?.altEn, video?.src], ["video", "Test", pic.url]);
+    data(await call("DELETE", `/api/v1/website/items/gallery/${clip.id}`, { token }));
+    data(await call("DELETE", `/api/v1/website/media/${video.id}`, { token }));
+    data(await call("DELETE", `/api/v1/website/media/${added.id}`, { token }));
+  });
+});
+
 describe("blog", () => {
   test("an article added, featured, hidden and deleted; one article stays featured", async () => {
     const before = data(await call("GET", "/api/v1/website/articles", { token }));
