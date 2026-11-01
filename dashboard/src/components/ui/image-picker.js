@@ -12,11 +12,12 @@ const MAX_BYTES = 10 * 1024 * 1024;
 /**
  * Choose a picture in a form. Nothing is uploaded here: the form saves first, then uploads the file
  * (savePicture). `current` is the saved picture ({ id, urls }) or null. `value`: {} (keep),
- * { file } (new picture) or { remove: true }. `fallback` ({ urls }) is shown faded, with
+ * { file } (new picture), { pick: { src, preview } } (a picture that's already stored, chosen with
+ * `actions`, e.g. from the Saved Gallery) or { remove: true }. `fallback` ({ urls }) is shown faded, with
  * `fallbackLabel`, when there's no picture (what's used instead, e.g. the partner's logo).
  * `boxClassName` adds to the picture box (e.g. a card's rounded corners).
  */
-export function ImagePicker({ label, hint, current, value, onChange, aspect = "aspect-[16/9]", width = "w-56", className, boxClassName, fallback, fallbackLabel }) {
+export function ImagePicker({ label, hint, current, value, onChange, aspect = "aspect-[16/9]", width = "w-56", className, boxClassName, fallback, fallbackLabel, actions }) {
   const t = useTranslations("pictures");
   const inputId = useId();
   const inputRef = useRef(null);
@@ -30,7 +31,7 @@ export function ImagePicker({ label, hint, current, value, onChange, aspect = "a
     return () => URL.revokeObjectURL(url);
   }, [value?.file]);
 
-  const shown = preview ?? (value?.remove ? null : current?.urls?.medium ?? current?.urls?.small ?? null);
+  const shown = preview ?? value?.pick?.preview ?? (value?.remove ? null : current?.urls?.medium ?? current?.urls?.small ?? null);
   const instead = shown ? null : (fallback?.urls?.medium ?? fallback?.urls?.small ?? null);
   const choose = (file) => {
     setError(null);
@@ -87,8 +88,9 @@ export function ImagePicker({ label, hint, current, value, onChange, aspect = "a
           )}
         </button>
         {/* The picture box itself chooses / changes the picture */}
-        <div className="flex flex-col gap-2">
-          {value?.file || value?.remove ? (
+        <div className="flex flex-col items-start gap-2">
+          {actions}
+          {value?.file || value?.pick || value?.remove ? (
             <Button type="button" variant="ghost" size="sm" onClick={() => onChange({})}>
               <Undo2 className="size-4" aria-hidden />
               {t("undo")}

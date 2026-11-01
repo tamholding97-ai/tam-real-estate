@@ -9,6 +9,7 @@ import { controlClass } from "@/components/ui/control-class";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { ImagePicker } from "@/components/ui/image-picker";
+import { LibraryButton } from "@/features/media/components/media-picker";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
@@ -60,6 +61,8 @@ export function DocumentDialog({ doc, onClose }) {
       if (cover.file) {
         const pic = await attachmentsService.upload({ ownerType: "document", ownerId: saved.id, purpose: "cover", file: cover.file });
         await update.mutateAsync({ id: saved.id, cover: pic.urls.medium ?? pic.urls.large ?? pic.urls.small });
+      } else if (cover.pick) {
+        await update.mutateAsync({ id: saved.id, cover: cover.pick.src });
       } else if (cover.remove) await update.mutateAsync({ id: saved.id, cover: "" });
       toast.success(t(doc ? "saved" : "added"));
       onClose();
@@ -109,6 +112,7 @@ export function DocumentDialog({ doc, onClose }) {
           current={doc?.coverPreview ? { urls: { medium: doc.coverPreview } } : null}
           value={cover}
           onChange={setCover}
+          actions={<LibraryButton onPick={([m]) => m && setCover({ pick: { src: m.src, preview: m.previewThumb } })} />}
           aspect="aspect-[3/4]"
           width="w-32"
         />

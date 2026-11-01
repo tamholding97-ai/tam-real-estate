@@ -21,7 +21,7 @@ import { FieldList, setAt, validate } from "./fields";
 /**
  * A list-style website section (Group Companies, Fields of Work, Partners in Success, Photos and Videos):
  * its heading text, then the items as cards (show / hide, edit, order, delete) and an add / edit dialog.
- * `def`: { section, head, title, sub, note, add, empty, fields, headFields, blank, nameOf, card, grid, tools, filter }
+ * `def`: { section, head, title, sub, note, add, empty, fields, headFields, blank, nameOf, card, grid, tools, filter, actions }
  */
 export function ListSection({ def }) {
   const t = useTranslations("siteContent");
@@ -41,10 +41,15 @@ export function ListSection({ def }) {
         title={t(def.title)}
         description={t(def.sub)}
         actions={
-          <Button onClick={() => setEditing({ data: def.blank(), isVisible: true })} disabled={!head.data}>
-            <Plus aria-hidden />
-            {t(def.add)}
-          </Button>
+          // A section can bring its own add buttons (Photos and Videos: from the Saved Gallery)
+          def.actions ? (
+            def.actions({ items: items.data ?? [], filters, setEditing, disabled: !head.data })
+          ) : (
+            <Button onClick={() => setEditing({ data: def.blank(), isVisible: true })} disabled={!head.data}>
+              <Plus aria-hidden />
+              {t(def.add)}
+            </Button>
+          )
         }
       />
       <div className="flex flex-col gap-5">
@@ -174,8 +179,10 @@ function ItemDialog({ def, item, ctx, onClose }) {
         <FieldList
           fields={fields}
           data={draft}
-          // A new gallery picture replaces its small copy too
-          onChange={(path, v) => setDraft((d) => (path === "media.src" ? setAt(setAt(d, path, v), "media.thumb", "") : setAt(d, path, v)))}
+          // A new gallery picture brings its small copy (one from the Saved Gallery has one)
+          onChange={(path, v, extra) =>
+            setDraft((d) => (path === "media.src" ? setAt(setAt(d, path, v), "media.thumb", extra?.thumb && extra.thumb !== v ? extra.thumb : "") : setAt(d, path, v)))
+          }
           errs={errs}
           ctx={ctx}
           idPrefix={`it-${def.section}`}

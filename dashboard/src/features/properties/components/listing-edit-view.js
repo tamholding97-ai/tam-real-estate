@@ -31,6 +31,7 @@ import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { LibraryButton } from "@/features/media/components/media-picker";
 import { attachmentsService } from "@/services/attachments.service";
 import { useDeleteListing, useListing, useUpdateListing } from "../hooks/use-properties";
 import { SiteCard, missingForWebsite } from "./site-card";
@@ -492,6 +493,20 @@ export function ListingEditView({ id }) {
                 }}
               />
             </div>
+            {v.photos.length < MAX_PHOTOS && (
+              <div>
+                <LibraryButton
+                  multiple
+                  taken={v.photos.map((p) => p.src)}
+                  onPick={(picked) =>
+                    setV((s) => ({
+                      ...s,
+                      photos: [...s.photos, ...picked.map((m) => ({ src: m.src, thumb: m.thumb, preview: m.previewThumb }))].slice(0, MAX_PHOTOS),
+                    }))
+                  }
+                />
+              </div>
+            )}
           </Section>
 
           <Section title={t("sectionsNew.publish")}>

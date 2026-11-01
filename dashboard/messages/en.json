@@ -2524,6 +2524,23 @@
       "replaceOk": "Choose the new photo",
       "replaced": "Photo replaced",
       "noName": "Untitled"
+    },
+    "pick": {
+      "choose": "Choose from Saved Gallery",
+      "title": "Choose photos",
+      "titleOne": "Choose a photo",
+      "titleVideo": "Choose a video",
+      "hint": "Photos from the Saved Gallery. A photo you upload here is added to it too.",
+      "site": "Website photos",
+      "upload": "Uploaded here",
+      "videos": "Videos",
+      "noVideos": "No videos yet. Add a video link in the Saved Gallery.",
+      "uploadNew": "Upload a photo",
+      "use": "Use this photo",
+      "useVideo": "Use this video",
+      "addN": "{n, plural, =0 {Add photos} one {Add 1 photo} other {Add # photos}}",
+      "none": "Nothing matches your search.",
+      "already": "Already added"
     }
   }
 }

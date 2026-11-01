@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { controlClass } from "@/components/ui/control-class";
 import { Field } from "@/components/ui/field";
 import { ImagePicker } from "@/components/ui/image-picker";
+import { LibraryButton } from "@/features/media/components/media-picker";
 import { Input, Select } from "@/components/ui/input";
 import { Panel } from "@/components/ui/panel";
 import { Spinner } from "@/components/ui/spinner";
@@ -91,7 +92,7 @@ export function ArticleEditView({ id }) {
     );
 
   const set = (key) => (e) => setV((s) => ({ ...s, [key]: e.target.value }));
-  const dirty = Boolean(cover.file || cover.remove) || JSON.stringify(v) !== JSON.stringify(data ? formOf(data) : BLANK);
+  const dirty = Boolean(cover.file || cover.pick || cover.remove) || JSON.stringify(v) !== JSON.stringify(data ? formOf(data) : BLANK);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -105,6 +106,8 @@ export function ArticleEditView({ id }) {
       if (cover.file) {
         const pic = await attachmentsService.upload({ ownerType: "article", ownerId: saved.id, purpose: "cover", file: cover.file });
         saved = await update.mutateAsync({ id: saved.id, cover: pic.urls.large ?? pic.urls.medium ?? pic.urls.small });
+      } else if (cover.pick) {
+        saved = await update.mutateAsync({ id: saved.id, cover: cover.pick.src });
       } else if (cover.remove) saved = await update.mutateAsync({ id: saved.id, cover: "" });
       setCover({});
       toast.success(t(id ? "saved" : "added"));
@@ -222,6 +225,7 @@ export function ArticleEditView({ id }) {
               current={data?.coverPreview ? { urls: { medium: data.coverPreview } } : null}
               value={cover}
               onChange={setCover}
+              actions={<LibraryButton onPick={([m]) => m && setCover({ pick: { src: m.src, preview: m.previewThumb } })} />}
               aspect="aspect-[16/10]"
               width="w-full"
             />

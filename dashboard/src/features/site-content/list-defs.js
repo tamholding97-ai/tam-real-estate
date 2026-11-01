@@ -1,7 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { ExternalLink, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
+import { LibraryButton } from "@/features/media/components/media-picker";
+import { useErrorMessage } from "@/hooks/use-error-message";
+import { siteContentService } from "@/services/site-content.service";
+import { useItemChange } from "./hooks/use-site-content";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { initials } from "@/lib/initials";
 import { pictureUrl } from "./components/fields";
@@ -173,8 +180,10 @@ export const GALLERY = {
   ],
   nameOf: (x) => L(x.title),
   blank: () => ({ media: { type: "photo", src: "", url: "" }, title: { en: "", ar: "" }, album: ALBUMS[0] }),
+  actions: (props) => <GalleryActions {...props} />,
   fields: [
     { k: "media.type", type: "select", label: "media.type", opts: (t) => [["photo", t("media.photo")], ["video", t("media.video")]] },
+    { type: "custom", render: (p) => <VideoFromLibrary {...p} /> },
     { k: "album", type: "select", label: "pv.f.album", opts: opts("album", ALBUMS) },
     { k: "media.src", type: "picture", label: "media.picture", req: true },
     {
@@ -231,3 +240,64 @@ export const GALLERY = {
     </>
   ),
 };
+
+/** Photos and Videos' add buttons: photos chosen from the Saved Gallery (several at once), or a video */
+function GalleryActions({ items, filters, setEditing, disabled }) {
+  const t = useTranslations("siteContent");
+  const errorMessage = useErrorMessage();
+  const create = useItemChange("gallery", (data) => siteContentService.createItem("gallery", { data, isVisible: true }));
+  const album = filters.album || ALBUMS[0];
+  const addPhotos = async (picked) => {
+    let n = 0;
+    for (const m of picked) {
+      // Captioned with the photo's description (the other language's when one is empty)
+      const en = m.altEn || m.altAr || m.fileName;
+      const ar = m.altAr || m.altEn || m.fileName;
+      try {
+        await create.mutateAsync({ media: { type: "photo", src: m.src, ...(m.thumb !== m.src && { thumb: m.thumb }) }, title: { en: en.slice(0, 90), ar: ar.slice(0, 90) }, album });
+        n++;
+      } catch (e) {
+        toast.error(errorMessage(e));
+        break;
+      }
+    }
+    if (n) toast.success(t("pv.added", { n }));
+  };
+  return (
+    <>
+      <Button variant="secondary" disabled={disabled} onClick={() => setEditing({ data: { media: { type: "video", src: "", url: "" }, title: { en: "", ar: "" }, album }, isVisible: true })}>
+        <Play aria-hidden />
+        {t("pv.addVideo")}
+      </Button>
+      <LibraryButton
+        multiple
+        size="md"
+        variant="primary"
+        disabled={disabled || create.isPending}
+        label={t("pv.addPhotos")}
+        taken={items.map((x) => x.data.media?.src)}
+        onPick={addPhotos}
+      />
+    </>
+  );
+}
+
+/** In a video item: take a video link (with its cover and title) from the Saved Gallery, or paste one below */
+function VideoFromLibrary({ data, onChange }) {
+  const t = useTranslations("siteContent");
+  if (data.media?.type !== "video") return null;
+  return (
+    <div className="border-line bg-surface-2 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border px-4 py-3">
+      <p className="text-ink-2 text-[0.88rem]">{t("pv.videoIntro")}</p>
+      <LibraryButton
+        kind="video"
+        onPick={([m]) => {
+          if (!m) return;
+          onChange("media.url", m.url);
+          if (m.src) onChange("media.src", m.src, { thumb: m.thumb });
+          if (!data.title?.en && !data.title?.ar) onChange("title", { en: m.altEn, ar: m.altAr });
+        }}
+      />
+    </div>
+  );
+}

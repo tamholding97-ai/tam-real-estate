@@ -104,9 +104,15 @@ The prototype file for each page is in brackets. The data each page needs is sho
      maintenance message), About the Group, Contact & Working Hours, Link Control (menu, footer, social, links
      page), Group Companies, Fields of Work, Partners in Success, and Photos and Videos.
    - Data: published content per section, with a draft and history, plus tables for the lists.
-9. **Saved Gallery** (`pages/saved-gallery.js`):
-   - Photos and videos, where each one is used, size and dimensions.
-   - Upload (the base resizes pictures to WebP), replace, and delete only when unused.
+9. **Saved Gallery** (`pages/saved-gallery.js`), done: migration `010_media`, seed `009_media` (the website's own
+   photos); every picture uploaded for the website and every video link on Photos and Videos is added to it. Where
+   each one is used is worked out from the addresses the places keep (`dashboard-api/src/modules/media/usage.ts`):
+   - Photos, video links and the Company Profiles documents (as files), with where each one is used, size and
+     dimensions; filters, search and sort; a drawer to edit a photo's description or a video's title, link and cover.
+   - Upload (resized to WebP), replace (every place showing the photo gets the new one), and delete only when
+     unused (never the website's own photos).
+   - "Choose from Saved Gallery" in every picture field, the article and document covers, the listing photos, and
+     Photos and Videos ("Add photos", and a video from the gallery).
 10. **Drop-down lists** (`lists.js`):
     - Property types, locations, amenities, viewing times, interests, blog categories, sectors, partner types,
       albums and outcomes.

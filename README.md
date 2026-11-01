@@ -81,6 +81,8 @@ What comes next is in [BUILD-PLAN.md](BUILD-PLAN.md).
 - Website sections: General Settings, About the Group, Contact & Working Hours (with the text written from the
   table), Link Control; Group Companies, Fields of Work, Partners in Success, Photos and Videos (cards with show /
   hide, order, edit, delete and the heading text); every save checked by the API and kept in the history
+- Saved Gallery: every photo, video link and document the website uses, with where each one is used; upload,
+  replace everywhere, delete once unused; "Choose from Saved Gallery" wherever a picture is picked
 - Legal pages (Terms / Privacy, versioned, "accept again")
 - Admins, Roles (Super Admin, Admin, Employee, Editor, Client), Permissions (matrix), Settings
 - Super admin: Maintenance mode, Background jobs
@@ -102,7 +104,7 @@ One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md
 - **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
   already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
 - **Phase 2** (the prototype's look: colours, fonts, shell, components, sign-in page, menu) is done.
-- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries, Clients, Properties, Company Profiles, Blog, Website sections (Live chat is built last).
+- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries, Clients, Properties, Company Profiles, Blog, Website sections, Saved Gallery (Live chat is built last).
 
 Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
 brief (`documents/TAM-Real-Estate-Development-Brief.docx`, not in git).

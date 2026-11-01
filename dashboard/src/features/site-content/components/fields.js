@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
 import { attachmentsService } from "@/services/attachments.service";
+import { LibraryButton } from "@/features/media/components/media-picker";
 import { WEBSITE_URL } from "@/lib/brand";
 
 // The website sections' form engine (the prototype's website-forms.js): a field definition says what to
@@ -93,7 +94,8 @@ function OneField({ f, path, value, data, onChange, errs, ctx, id }) {
   const error = errs?.[path];
   const label = f.label && t(f.label);
   const hint = f.hint && t(f.hint);
-  const set = (v) => onChange(path, v);
+  // extra: what else a chosen picture brings (its small copy, from the Saved Gallery)
+  const set = (v, extra) => onChange(path, v, extra);
 
   switch (f.type) {
     case "bi":
@@ -187,7 +189,7 @@ function BiField({ f, id, label, hint, error, value, onChange }) {
   );
 }
 
-/** A picture: the current one, upload a new one (resized to WebP by the API), or remove it */
+/** A picture: the current one, choose one from the Saved Gallery, upload a new one (resized to WebP by the API), or remove it */
 function PictureField({ f, id, label, hint, error, value, onChange, ctx }) {
   const t = useTranslations("siteContent");
   const errorMessage = useErrorMessage();
@@ -222,6 +224,7 @@ function PictureField({ f, id, label, hint, error, value, onChange, ctx }) {
           )}
         </span>
         <span className="flex flex-wrap gap-2">
+          <LibraryButton onPick={([m]) => m && onChange(m.src, { thumb: m.thumb })} />
           <Button id={id} size="sm" variant="secondary" loading={busy} onClick={() => input.current?.click()} disabled={!ctx?.ownerId && !ctx?.upload}>
             <ImagePlus aria-hidden />
             {t(value ? "picture.change" : "picture.upload")}
