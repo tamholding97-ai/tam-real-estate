@@ -2,7 +2,7 @@ import { audit, diff } from "@/lib/audit";
 import { created, ok } from "@/lib/response";
 import { refreshWebsite } from "@/lib/website";
 import { parseBody, parseQuery, route } from "@/middleware/route";
-import { addListing, editListing, getListing, getListings, removeListing, reorderListings } from "./listings.service";
+import { addListing, duplicateListing, editListing, getListing, getListings, removeListing, reorderListings } from "./listings.service";
 import { addUnit, editProject, editUnit, getProjects, listUnits, removeUnit } from "./properties.service";
 import {
   createListingBody,
@@ -93,6 +93,13 @@ export const updateListingRoute = route<{ id: string }>(async ({ req, params, us
   await audit(req, user.id, { action: "listing.update", entityType: "listing", entityId: params.id, summary: after.nameEn, changes: Object.keys(changes).length ? changes : null });
   await refreshWebsite(["listings"]);
   return ok(after);
+}, content);
+
+// POST /api/v1/website/listings/:id/duplicate -> a hidden copy to edit ("Copy of …")
+export const duplicateListingRoute = route<{ id: string }>(async ({ req, params, user, locale }) => {
+  const listing = await duplicateListing(params.id, user.id, locale);
+  await audit(req, user.id, { action: "listing.duplicate", entityType: "listing", entityId: listing.id, summary: listing.nameEn });
+  return created(listing);
 }, content);
 
 // DELETE /api/v1/website/listings/:id -> gone from the website; its requests stay

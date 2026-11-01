@@ -1682,6 +1682,60 @@
       "pin": "Location",
       "key": "Key",
       "phone": "Phone"
+    },
+    "eyebrow": "Website content · property pages",
+    "filterBy": "Show",
+    "filters": {
+      "all": "All",
+      "rent": "For rent",
+      "sale": "For sale",
+      "hidden": "Hidden"
+    },
+    "viewAs": "View as",
+    "views": {
+      "cards": "Cards",
+      "order": "Order"
+    },
+    "published": "Published",
+    "requests90": "{count, plural, =0 {No requests} one {# request} other {# requests}} · last 90 days",
+    "show": "Show on the website",
+    "hide": "Hide from the website",
+    "shown": "{name} is on the website",
+    "hiddenDone": "{name} is hidden",
+    "duplicate": "Duplicate",
+    "duplicateLabel": "Duplicate {name}",
+    "duplicated": "Copy made. It's hidden until you show it.",
+    "deleteLabel": "Delete {name}",
+    "editLabel": "Edit {name}",
+    "orderHint": "The order of “Recommended” on the website. Move a property up or down.",
+    "emptyFiltered": "No properties here",
+    "preview": "Website preview",
+    "checks": "Before it goes live",
+    "checklist": {
+      "name": "Name in English and Arabic",
+      "area": "Area in English and Arabic",
+      "type": "At least one property type",
+      "purpose": "For rent, for sale or both",
+      "description": "Overview in English and Arabic",
+      "features": "Every highlight in both languages",
+      "photo": "At least one photo"
+    },
+    "incomplete": "Finish the checklist before showing it on the website.",
+    "unsaved": "Unsaved changes",
+    "clean": "All changes saved",
+    "saveProperty": "Save property",
+    "cancel": "Back to the properties",
+    "backList": "All properties",
+    "sectionsNew": {
+      "basics": "Name and place",
+      "basicsText": "What the card and the property page show first",
+      "price": "Price and listing",
+      "details": "Details on the card",
+      "description": "Overview",
+      "descriptionText": "The text at the top of the property page",
+      "amenities": "Amenities",
+      "amenitiesText": "Used by the Amenities filter on the website",
+      "publish": "Publishing"
     }
   },
   "search": {

@@ -392,9 +392,10 @@ const ROUTES: RouteDoc[] = [
     path: "/api/v1/website/listings/{id}",
     tag: "Website",
     access: "website.content",
-    summary: "Edit a property's card and page (live on the website when saved)",
+    summary: "Edit a property's card and page (live on the website when saved; shown ones must be complete: LISTING_INCOMPLETE)",
     body: { rentFrom: 9000, isVisible: true },
   },
+  { method: "post", path: "/api/v1/website/listings/{id}/duplicate", tag: "Website", access: "website.content", summary: "A hidden copy to start a similar property from" },
   { method: "delete", path: "/api/v1/website/listings/{id}", tag: "Website", access: "website.content", summary: "Delete a property (its requests stay)" },
   { method: "put", path: "/api/v1/website/listings/order", tag: "Website", access: "website.content", summary: "Recommended order", body: { ids: ["…"] } },
 

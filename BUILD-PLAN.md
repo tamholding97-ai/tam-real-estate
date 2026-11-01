@@ -74,7 +74,9 @@ The prototype file for each page is in brackets. The data each page needs is sho
    edit, new password, unlock, disable / enable and delete (`members.delete`; the requests stay). Migration
    `006_client_language` stores the website language each account signed up in. The base's full client page
    (sign-ins, downloads, devices) stays at `/members/<id>`, linked from the drawer.
-4. **Properties and the listing editor** (`pages/properties.js`):
+4. **Properties and the listing editor** (`pages/properties.js`), done: the website's cards with filters (all, rent,
+   sale, hidden), show / hide, duplicate, delete and the order view; the editor in the prototype's sections with the
+   card preview in English and Arabic and the checklist (the API refuses to show an incomplete listing):
    - Match the prototype's fields: types, location, beds, units, amenities, features, prices, visibility, order and
      duplicate.
    - Add the website card preview.

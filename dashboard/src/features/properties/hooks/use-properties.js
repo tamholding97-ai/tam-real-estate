@@ -63,3 +63,4 @@ export const useCreateListing = () => useListingsMutation(listingsService.create
 export const useUpdateListing = () => useListingsMutation(listingsService.update);
 export const useDeleteListing = () => useListingsMutation(listingsService.remove);
 export const useOrderListings = () => useListingsMutation(listingsService.order);
+export const useDuplicateListing = () => useListingsMutation(listingsService.duplicate);

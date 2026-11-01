@@ -42,6 +42,7 @@ interface ListingRow {
   photos: { src: string; thumb?: string }[];
   viewings: number;
   enquiries: number;
+  requests_90: number;
   updated_at: Date;
 }
 
@@ -84,15 +85,34 @@ const presentListing = (r: ListingRow, locale: Locale) => ({
   features: r.features,
   /** As saved, plus `preview` / `previewThumb`: addresses the dashboard can open */
   photos: r.photos.map((p) => ({ ...p, preview: websiteAsset(p.src), previewThumb: websiteAsset(p.thumb ?? p.src) })),
-  requests: { viewings: r.viewings, enquiries: r.enquiries },
+  requests: { viewings: r.viewings, enquiries: r.enquiries, last90Days: r.requests_90 },
   updatedAt: r.updated_at.toISOString(),
 });
 
 const SELECT = `
   SELECT l.*,
          (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.kind = 'viewing') AS viewings,
-         (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.kind = 'enquiry') AS enquiries
+         (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.kind = 'enquiry') AS enquiries,
+         (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.created_at > now() - interval '90 days') AS requests_90
   FROM listings l`;
+
+/**
+ * What a listing needs before it can show on the website (the editor's checklist): both names and areas,
+ * a type, rent or buy, both descriptions, a photo, and highlights written in both languages. Hidden
+ * listings can be saved unfinished.
+ */
+export function missingForWebsite(l: Pick<ListingRow, "name_en" | "name_ar" | "area_en" | "area_ar" | "types" | "purposes" | "description_en" | "description_ar" | "photos" | "features">) {
+  const blank = (v: string) => !v.trim();
+  const missing: string[] = [];
+  if (blank(l.name_en) || blank(l.name_ar)) missing.push("name");
+  if (blank(l.area_en) || blank(l.area_ar)) missing.push("area");
+  if (!l.types.length) missing.push("type");
+  if (!l.purposes.length) missing.push("purpose");
+  if (blank(l.description_en) || blank(l.description_ar)) missing.push("description");
+  if (l.features.some((f) => blank(f.en) !== blank(f.ar))) missing.push("features");
+  if (!l.photos.length) missing.push("photo");
+  return missing;
+}
 
 export async function getListings(locale: Locale) {
   const [rows, projects] = await Promise.all([
@@ -178,6 +198,15 @@ export async function editListing(id: string, changes: UpdateListingBody, userId
   if (changes.projectId && !(await queryOne(`SELECT 1 FROM projects WHERE id = $1`, [changes.projectId]))) {
     throw new AppError("PROJECT_NOT_FOUND", "Project not found");
   }
+  // Shown on the website (now or after this change): it must be complete
+  const merged = { ...before };
+  for (const [field, value] of Object.entries(changes) as [keyof UpdateListingBody, unknown][]) {
+    if (value !== undefined) (merged as unknown as Record<string, unknown>)[COLUMNS[field]] = value;
+  }
+  if (merged.is_visible) {
+    const missing = missingForWebsite(merged);
+    if (missing.length) throw new AppError("LISTING_INCOMPLETE", `Finish it before showing it on the website: ${missing.join(", ")}`);
+  }
   const sets: string[] = [];
   const values: unknown[] = [id];
   for (const [field, value] of Object.entries(changes) as [keyof UpdateListingBody, unknown][]) {
@@ -200,6 +229,32 @@ export async function editListing(id: string, changes: UpdateListingBody, userId
     }
   });
   return { before: presentListing(before, locale), after: presentListing(await findListing(id), locale) };
+}
+
+/**
+ * A copy to start a similar property from: every field and photo, hidden, last in the order, named
+ * "Copy of …" with a free web address (slug-copy, slug-copy-2 …).
+ */
+export async function duplicateListing(id: string, userId: string, locale: Locale) {
+  const source = await findListing(id);
+  const base = `${source.slug.slice(0, 54)}-copy`;
+  const taken = new Set((await queryRows<{ slug: string }>(`SELECT slug FROM listings WHERE slug LIKE $1`, [`${base}%`])).map((r) => r.slug));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  const row = await queryOne<{ id: string }>(
+    `INSERT INTO listings (slug, is_visible, is_exclusive, project_id, sort_order, name_en, name_ar, sub_en, sub_ar, area_en, area_ar,
+                           description_en, description_ar, location, types, purposes, amenities, rent_from, buy_from, price_note_en,
+                           price_note_ar, beds_min, beds_max, units_count, unit_label_en, unit_label_ar, size_en, size_ar, features, photos,
+                           created_by, updated_by)
+     SELECT $2, false, is_exclusive, project_id, (SELECT COALESCE(max(sort_order), 0) + 10 FROM listings),
+            left('Copy of ' || name_en, 120), left('نسخة من ' || name_ar, 120), sub_en, sub_ar, area_en, area_ar,
+            description_en, description_ar, location, types, purposes, amenities, rent_from, buy_from, price_note_en,
+            price_note_ar, beds_min, beds_max, units_count, unit_label_en, unit_label_ar, size_en, size_ar, features, photos, $3, $3
+     FROM listings WHERE id = $1
+     RETURNING id`,
+    [id, slug, userId],
+  );
+  return presentListing(await findListing(row!.id), locale);
 }
 
 /** Deleted for good; its requests stay (they keep the name and address they were sent with). */

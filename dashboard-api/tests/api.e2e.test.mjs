@@ -252,6 +252,15 @@ describe("properties", () => {
     const edited = data(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { rentFrom: 9000, purposes: ["rent"], photos: [{ src: "/img/int1.webp" }] } }));
     assert.equal(edited.rentFrom, 9000);
     assert.match(edited.photos[0].preview, /^https?:\/\/.+\/img\/int1\.webp$/);
+    // Can't show until it's complete; a copy starts hidden with a free address
+    expectError(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { isVisible: true } }), 400, "LISTING_INCOMPLETE");
+    const copy = data(await call("POST", `/api/v1/website/listings/${l.id}/duplicate`, { token }), 201);
+    assert.equal(copy.slug, `${slug}-copy`);
+    assert.equal(copy.isVisible, false);
+    assert.equal(copy.rentFrom, 9000);
+    assert.equal(copy.nameEn, "Copy of Test Tower");
+    assert.equal(typeof copy.requests.last90Days, "number");
+    data(await call("DELETE", `/api/v1/website/listings/${copy.id}`, { token }));
     data(await call("DELETE", `/api/v1/website/listings/${l.id}`, { token }));
     expectError(await call("GET", `/api/v1/website/listings/${l.id}`, { token }), 400, "LISTING_NOT_FOUND");
   });

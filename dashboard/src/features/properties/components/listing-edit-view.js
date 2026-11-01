@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
+  Check,
+  CheckCircle2,
   Copy,
   ExternalLink,
   ImagePlus,
   Plus,
   Trash2,
+  XCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -19,15 +23,17 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Field } from "@/components/ui/field";
 import { Input, Select, controlClass } from "@/components/ui/input";
-import { Panel, PanelHeader } from "@/components/ui/panel";
+import { Panel } from "@/components/ui/panel";
 import { Spinner } from "@/components/ui/spinner";
 import { StateMessage } from "@/components/ui/state-message";
+import { StatusTabs } from "@/components/ui/status-tabs";
 import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { attachmentsService } from "@/services/attachments.service";
 import { useDeleteListing, useListing, useUpdateListing } from "../hooks/use-properties";
+import { SiteCard, missingForWebsite } from "./site-card";
 
 // The website's search lists and the highlight icons (as on the website)
 const LOCATIONS = ["doha", "lusail", "wakra", "ummsalal", "shamal", "khor", "daayen"];
@@ -103,6 +109,9 @@ export function ListingEditView({ id }) {
   const [formError, setFormError] = useState(null);
   const [uploading, setUploading] = useState(0);
   const fileInput = useRef(null);
+  const locale = useLocale();
+  // The preview's language (the website shows both)
+  const [previewLang, setPreviewLang] = useState(locale === "ar" ? "ar" : "en");
 
   useEffect(() => {
     if (data) setV(formOf(data));
@@ -197,7 +206,9 @@ export function ListingEditView({ id }) {
       return setFormError(t("numbers"));
     if (numbers.bedsMin != null && numbers.bedsMax != null && numbers.bedsMax < numbers.bedsMin)
       return setFormError(t("bedsOrder"));
-    if (v.features.some((f) => !f.en.trim() || !f.ar.trim())) return setFormError(t("featureText"));
+    if (v.features.some((f) => !f.en.trim() !== !f.ar.trim())) return setFormError(t("featureText"));
+    // Shown on the website: the checklist must be complete (the API checks it too)
+    if (v.isVisible && Object.values(missingForWebsite(v)).some(Boolean)) return setFormError(t("incomplete"));
     const payload = {
       id: data.id,
       isVisible: v.isVisible,
@@ -209,7 +220,8 @@ export function ListingEditView({ id }) {
       amenities: v.amenities,
       ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, v[k].trim()])),
       ...numbers,
-      features: v.features.map((f) => ({ icon: f.icon, en: f.en.trim(), ar: f.ar.trim() })),
+      // Highlights left empty in both languages are dropped
+      features: v.features.filter((f) => f.en.trim() || f.ar.trim()).map((f) => ({ icon: f.icon, en: f.en.trim(), ar: f.ar.trim() })),
       photos: v.photos.map((p) => ({ src: p.src, thumb: p.thumb })),
     };
     save.mutate(payload, {
@@ -297,381 +309,309 @@ export function ListingEditView({ id }) {
     </fieldset>
   );
 
+  const missing = missingForWebsite(v);
+
   return (
     <>
-      <Breadcrumbs items={crumbs} label={tc("breadcrumb")} />
-      <form onSubmit={submit} noValidate>
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-ink text-xl font-semibold">{data.name}</h1>
-              {data.isVisible ? (
-                <Badge tone="success" dot>
-                  {t("visible")}
-                </Badge>
-              ) : (
-                <Badge dot>{t("hidden")}</Badge>
-              )}
-            </div>
-            <p className="text-muted mt-1 text-sm">{t("editText")}</p>
-          </div>
-          <div className="flex gap-2">
-            {dirty && (
-              <Button variant="secondary" onClick={() => setV(formOf(data))}>
-                {tc("discard")}
-              </Button>
-            )}
-            <Button type="submit" loading={save.isPending} disabled={!dirty || uploading > 0}>
-              {tc("saveChanges")}
-            </Button>
-          </div>
+      <header className="mb-6 pt-3">
+        <Link href="/website/listings" className="group inline-flex items-center gap-[7px] py-1 text-[0.84rem] font-semibold text-accent">
+          <ArrowLeft className="size-[15px] transition-transform group-hover:-translate-x-[3px] rtl:-scale-x-100 rtl:group-hover:translate-x-[3px]" aria-hidden />
+          {t("backList")}
+        </Link>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-[clamp(1.8rem,1.3rem+1.4vw,2.5rem)] leading-[1.1] text-ink">{(locale === "ar" ? v.nameAr : v.nameEn) || data.name}</h1>
+          <Badge tone={data.isVisible ? "success" : "neutral"} dot>
+            {t(data.isVisible ? "published" : "hidden")}
+          </Badge>
         </div>
-        {formError && (
-          <p
-            role="alert"
-            className="border-danger/30 bg-danger-soft text-danger mb-5 rounded-xl border px-4 py-3 text-sm"
+        <p className="mt-2 text-ink-2">
+          {t("editText")}{" "}
+          <code dir="ltr" className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[0.82rem]">
+            /property/{data.slug}
+          </code>
+        </p>
+      </header>
+
+      <form onSubmit={submit} noValidate className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Section title={t("sectionsNew.basics")} text={t("sectionsNew.basicsText")}>
+            {pair("name", t("fields.name"))}
+            {pair("sub", t("fields.sub"), { hint: t("fields.subHint") })}
+            {pair("area", t("fields.area"))}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t("fields.location")} htmlFor="ls-location">
+                <Select id="ls-location" value={v.location} onChange={set("location")}>
+                  {LOCATIONS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`locations.${k}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t("fields.project")} htmlFor="ls-project" hint={t("fields.projectHint")}>
+                <Select id="ls-project" value={v.projectId} onChange={set("projectId")}>
+                  <option value="">{t("fields.noProject")}</option>
+                  {data.projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            {checks("types", TYPES.map((k) => [k, t(`types.${k}`)]), t("fields.types"))}
+          </Section>
+
+          <Section title={t("sectionsNew.price")} text={t("sections.priceText")}>
+            {checks("purposes", ["rent", "buy"].map((p) => [p, t(`purposes.${p}`)]), t("fields.purposes"))}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {v.purposes.includes("rent") && numberField("rentFrom", t("fields.rentFrom"), t("fields.rentFromHint"), 100)}
+              {v.purposes.includes("buy") && numberField("buyFrom", t("fields.buyFrom"), t("fields.buyFromHint"), 1000)}
+            </div>
+            {pair("priceNote", t("fields.priceNote"), { hint: t("fields.priceNoteHint") })}
+            <ToggleRow label={t("fields.exclusive")} hint={t("fields.exclusiveHint")} checked={v.isExclusive} onChange={(isExclusive) => setV((s) => ({ ...s, isExclusive }))} />
+          </Section>
+
+          <Section title={t("sectionsNew.details")}>
+            <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
+              {numberField("bedsMin", t("fields.bedsMin"))}
+              {numberField("bedsMax", t("fields.bedsMax"))}
+              {numberField("unitsCount", t("fields.units"))}
+            </div>
+            {pair("unitLabel", t("fields.unitLabel"), { max: 60, hint: t("fields.unitLabelHint") })}
+            {pair("size", t("fields.size"), { max: 60, hint: t("fields.sizeHint") })}
+          </Section>
+
+          <Section title={t("sectionsNew.description")} text={t("sectionsNew.descriptionText")}>
+            {pair("description", t("fields.description"), { multi: true, max: 4000 })}
+          </Section>
+
+          <Section
+            title={t("sections.features")}
+            text={t("sections.featuresText")}
+            action={
+              v.features.length < 20 && (
+                <Button variant="secondary" size="sm" onClick={() => setV((s) => ({ ...s, features: [...s.features, { icon: "key", en: "", ar: "" }] }))}>
+                  <Plus aria-hidden />
+                  {t("addFeature")}
+                </Button>
+              )
+            }
           >
-            {formError}
-          </p>
-        )}
-
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-5">
-            <Panel>
-              <PanelHeader title={t("sections.details")} />
-              <div className="flex flex-col gap-4 p-5">
-                {pair("name", t("fields.name"))}
-                {pair("sub", t("fields.sub"), { hint: t("fields.subHint") })}
-                {pair("area", t("fields.area"))}
-                {pair("description", t("fields.description"), { multi: true, max: 4000 })}
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHeader
-                title={t("sections.features")}
-                description={t("sections.featuresText")}
-              />
-              <div className="flex flex-col gap-3 p-5">
-                {v.features.map((f, i) => (
-                  <div key={i} className="border-line flex flex-col gap-3 rounded-xl border p-3">
-                    <div className="flex items-center gap-2">
-                      <Select
-                        className="w-44"
-                        value={f.icon}
-                        onChange={(e) => setFeature(i, "icon", e.target.value)}
-                        aria-label={t("fields.icon")}
-                      >
-                        {ICONS.map((k) => (
-                          <option key={k} value={k}>
-                            {t(`icons.${k}`)}
-                          </option>
-                        ))}
-                      </Select>
-                      <span className="ms-auto flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => moveIn("features", i, -1)}
-                          disabled={i === 0}
-                          aria-label={t("moveUp")}
-                        >
-                          <ArrowUp className="size-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => moveIn("features", i, 1)}
-                          disabled={i === v.features.length - 1}
-                          aria-label={t("moveDown")}
-                        >
-                          <ArrowDown className="size-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-danger hover:bg-danger-soft"
-                          onClick={() => removeAt("features", i)}
-                          aria-label={t("removeFeature")}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </span>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <Input
-                        dir="ltr"
-                        maxLength={300}
-                        value={f.en}
-                        onChange={(e) => setFeature(i, "en", e.target.value)}
-                        aria-label={`${t("fields.feature")} · ${t("lang.En")}`}
-                      />
-                      <Input
-                        dir="rtl"
-                        lang="ar"
-                        maxLength={300}
-                        value={f.ar}
-                        onChange={(e) => setFeature(i, "ar", e.target.value)}
-                        aria-label={`${t("fields.feature")} · ${t("lang.Ar")}`}
-                      />
-                    </div>
-                  </div>
-                ))}
-                {v.features.length < 20 && (
-                  <div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() =>
-                        setV((s) => ({
-                          ...s,
-                          features: [...s.features, { icon: "key", en: "", ar: "" }],
-                        }))
-                      }
-                    >
-                      <Plus className="size-4" aria-hidden />
-                      {t("addFeature")}
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHeader title={t("sections.photos")} description={t("sections.photosText")} />
-              <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3">
-                {v.photos.map((p, i) => (
-                  <div
-                    key={`${p.src}-${i}`}
-                    className="border-line group relative overflow-hidden rounded-xl border"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- the website's or an uploaded photo */}
-                    <img src={p.preview} alt="" className="aspect-[4/3] w-full object-cover" />
-                    {i === 0 && (
-                      <Badge tone="brand" className="absolute start-2 top-2 bg-white/90">
-                        {t("photos.card")}
-                      </Badge>
-                    )}
-                    <span className="bg-surface/95 absolute inset-x-0 bottom-0 flex justify-end gap-1 p-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => moveIn("photos", i, -1)}
-                        disabled={i === 0}
-                        aria-label={t("photos.earlier", { n: i + 1 })}
-                      >
-                        <ArrowUp className="size-4 -rotate-90 rtl:rotate-90" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => moveIn("photos", i, 1)}
-                        disabled={i === v.photos.length - 1}
-                        aria-label={t("photos.later", { n: i + 1 })}
-                      >
-                        <ArrowDown className="size-4 -rotate-90 rtl:rotate-90" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-danger hover:bg-danger-soft"
-                        onClick={() => removeAt("photos", i)}
-                        aria-label={t("photos.remove", { n: i + 1 })}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </span>
-                  </div>
-                ))}
-                {v.photos.length < MAX_PHOTOS && (
-                  <button
-                    type="button"
-                    onClick={() => fileInput.current?.click()}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      upload(e.dataTransfer.files);
-                    }}
-                    className="border-line text-muted hover:border-brand hover:text-brand grid aspect-[4/3] place-items-center rounded-xl border border-dashed text-sm"
-                  >
-                    {uploading > 0 ? (
-                      <Spinner label={t("photos.uploading", { n: uploading })} />
-                    ) : (
-                      <span className="flex flex-col items-center gap-1">
-                        <ImagePlus className="size-5" aria-hidden />
-                        {t("photos.add")}
-                      </span>
-                    )}
-                  </button>
-                )}
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
-                  multiple
-                  hidden
-                  onChange={(e) => {
-                    upload(e.target.files);
-                    e.target.value = "";
-                  }}
-                />
-              </div>
-            </Panel>
-          </div>
-
-          <div className="flex flex-col gap-5">
-            <Panel>
-              <PanelHeader title={t("sections.settings")} />
-              <div className="flex flex-col gap-4 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-ink text-sm font-medium">{t("fields.visible")}</p>
-                    <p className="text-muted text-[13px]">{t("fields.visibleHint")}</p>
-                  </div>
-                  <Switch
-                    checked={v.isVisible}
-                    onChange={(isVisible) => setV((s) => ({ ...s, isVisible }))}
-                    label={t("fields.visible")}
-                  />
-                </div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-ink text-sm font-medium">{t("fields.exclusive")}</p>
-                    <p className="text-muted text-[13px]">{t("fields.exclusiveHint")}</p>
-                  </div>
-                  <Switch
-                    checked={v.isExclusive}
-                    onChange={(isExclusive) => setV((s) => ({ ...s, isExclusive }))}
-                    label={t("fields.exclusive")}
-                  />
-                </div>
-                <Field
-                  label={t("fields.project")}
-                  htmlFor="ls-project"
-                  hint={t("fields.projectHint")}
-                >
-                  <Select id="ls-project" value={v.projectId} onChange={set("projectId")}>
-                    <option value="">{t("fields.noProject")}</option>
-                    {data.projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHeader title={t("sections.price")} description={t("sections.priceText")} />
-              <div className="flex flex-col gap-4 p-5">
-                {checks(
-                  "purposes",
-                  ["rent", "buy"].map((p) => [p, t(`purposes.${p}`)]),
-                  t("fields.purposes"),
-                )}
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                  {numberField("rentFrom", t("fields.rentFrom"), t("fields.rentFromHint"), 100)}
-                  {numberField("buyFrom", t("fields.buyFrom"), t("fields.buyFromHint"), 1000)}
-                </div>
-                {pair("priceNote", t("fields.priceNote"), { hint: t("fields.priceNoteHint") })}
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHeader title={t("sections.facts")} />
-              <div className="flex flex-col gap-4 p-5">
-                {checks(
-                  "types",
-                  TYPES.map((k) => [k, t(`types.${k}`)]),
-                  t("fields.types"),
-                )}
-                <Field label={t("fields.location")} htmlFor="ls-location">
-                  <Select id="ls-location" value={v.location} onChange={set("location")}>
-                    {LOCATIONS.map((k) => (
+            {v.features.map((f, i) => (
+              <div key={i} className={cn("flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-3", !f.en.trim() !== !f.ar.trim() && "border-danger/50")}>
+                <div className="flex items-center gap-2">
+                  <span className="font-display w-5 text-center text-muted" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <Select className="h-10 w-44" value={f.icon} onChange={(e) => setFeature(i, "icon", e.target.value)} aria-label={`${t("fields.feature")} ${i + 1} · ${t("fields.icon")}`}>
+                    {ICONS.map((k) => (
                       <option key={k} value={k}>
-                        {t(`locations.${k}`)}
+                        {t(`icons.${k}`)}
                       </option>
                     ))}
                   </Select>
-                </Field>
-                <div className="grid grid-cols-3 gap-3">
-                  {numberField("unitsCount", t("fields.units"))}
-                  {numberField("bedsMin", t("fields.bedsMin"))}
-                  {numberField("bedsMax", t("fields.bedsMax"))}
+                  <span className="ms-auto flex gap-1">
+                    <Button variant="ghost" size="icon" onClick={() => moveIn("features", i, -1)} disabled={i === 0} aria-label={t("moveUp")}>
+                      <ArrowUp />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => moveIn("features", i, 1)} disabled={i === v.features.length - 1} aria-label={t("moveDown")}>
+                      <ArrowDown />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="text-danger hover:bg-danger-soft" onClick={() => removeAt("features", i)} aria-label={t("removeFeature")}>
+                      <Trash2 />
+                    </Button>
+                  </span>
                 </div>
-                {pair("unitLabel", t("fields.unitLabel"), {
-                  max: 60,
-                  hint: t("fields.unitLabelHint"),
-                })}
-                {pair("size", t("fields.size"), { max: 60, hint: t("fields.sizeHint") })}
-                {checks(
-                  "amenities",
-                  AMENITIES.map((k) => [k, t(`amenities.${k}`)]),
-                  t("fields.amenities"),
-                )}
-              </div>
-            </Panel>
-
-            <Panel>
-              <PanelHeader title={t("sections.requests")} />
-              <div className="flex flex-col gap-3 p-5">
-                <dl className="grid grid-cols-2 gap-3">
-                  <div>
-                    <dt className="text-muted text-[12px]">{t("viewingsLabel")}</dt>
-                    <dd className="text-ink text-lg font-semibold tabular-nums">
-                      {data.requests.viewings}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted text-[12px]">{t("enquiriesLabel")}</dt>
-                    <dd className="text-ink text-lg font-semibold tabular-nums">
-                      {data.requests.enquiries}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="bg-paper flex items-center gap-2 rounded-lg px-3 py-2">
-                  <code dir="ltr" className="min-w-0 flex-1 truncate text-[13px]">
-                    {data.url}
-                  </code>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      navigator.clipboard.writeText(data.url).then(() => toast.success(t("copied")))
-                    }
-                    aria-label={t("copyLink")}
-                  >
-                    <Copy className="size-4" />
-                  </Button>
-                  <a
-                    href={data.url}
-                    target="_blank"
-                    rel="noopener"
-                    className="text-muted hover:text-brand grid size-9 place-items-center rounded-lg"
-                    aria-label={t("openPage")}
-                  >
-                    <ExternalLink className="size-4" aria-hidden />
-                  </a>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input dir="ltr" maxLength={300} value={f.en} onChange={(e) => setFeature(i, "en", e.target.value)} aria-label={`${t("fields.feature")} ${i + 1} · ${t("lang.En")}`} />
+                  <Input dir="rtl" lang="ar" maxLength={300} value={f.ar} onChange={(e) => setFeature(i, "ar", e.target.value)} aria-label={`${t("fields.feature")} ${i + 1} · ${t("lang.Ar")}`} />
                 </div>
               </div>
-            </Panel>
+            ))}
+          </Section>
 
+          <Section title={t("sectionsNew.amenities")} text={t("sectionsNew.amenitiesText")}>
+            {checks("amenities", AMENITIES.map((k) => [k, t(`amenities.${k}`)]), t("fields.amenities"))}
+          </Section>
+
+          <Section title={t("sections.photos")} text={t("sections.photosText")}>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {v.photos.map((p, i) => (
+                <div key={`${p.src}-${i}`} className="group relative overflow-hidden rounded-xl border border-line">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the website's or an uploaded photo */}
+                  <img src={p.preview} alt="" className="aspect-[4/3] w-full object-cover" />
+                  {i === 0 && (
+                    <Badge tone="brand" className="absolute start-2 top-2 bg-white/90">
+                      {t("photos.card")}
+                    </Badge>
+                  )}
+                  <span className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-surface/95 p-1">
+                    <Button variant="ghost" size="icon" onClick={() => moveIn("photos", i, -1)} disabled={i === 0} aria-label={t("photos.earlier", { n: i + 1 })}>
+                      <ArrowUp className="-rotate-90 rtl:rotate-90" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => moveIn("photos", i, 1)} disabled={i === v.photos.length - 1} aria-label={t("photos.later", { n: i + 1 })}>
+                      <ArrowDown className="-rotate-90 rtl:rotate-90" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="text-danger hover:bg-danger-soft" onClick={() => removeAt("photos", i)} aria-label={t("photos.remove", { n: i + 1 })}>
+                      <Trash2 />
+                    </Button>
+                  </span>
+                </div>
+              ))}
+              {v.photos.length < MAX_PHOTOS && (
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    upload(e.dataTransfer.files);
+                  }}
+                  className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-line-2 text-sm text-muted hover:border-brand hover:text-brand"
+                >
+                  {uploading > 0 ? (
+                    <Spinner label={t("photos.uploading", { n: uploading })} />
+                  ) : (
+                    <span className="flex flex-col items-center gap-1">
+                      <ImagePlus className="size-5" aria-hidden />
+                      {t("photos.add")}
+                    </span>
+                  )}
+                </button>
+              )}
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
+                multiple
+                hidden
+                onChange={(e) => {
+                  upload(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </div>
+          </Section>
+
+          <Section title={t("sectionsNew.publish")}>
+            <ToggleRow label={t("fields.visible")} hint={t("fields.visibleHint")} checked={v.isVisible} onChange={(isVisible) => setV((s) => ({ ...s, isVisible }))} />
+            <div className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2">
+              <code dir="ltr" className="min-w-0 flex-1 truncate text-[13px]">
+                {data.url}
+              </code>
+              <Button variant="ghost" size="icon" onClick={() => navigator.clipboard.writeText(data.url).then(() => toast.success(t("copied")))} aria-label={t("copyLink")}>
+                <Copy />
+              </Button>
+              <a href={data.url} target="_blank" rel="noopener" className="grid size-9 place-items-center rounded-lg text-muted hover:text-brand" aria-label={t("openPage")}>
+                <ExternalLink className="size-4" aria-hidden />
+              </a>
+            </div>
+            <dl className="grid grid-cols-2 gap-3">
+              <div>
+                <dt className="text-[12px] text-muted">{t("viewingsLabel")}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-ink">{data.requests.viewings}</dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-muted">{t("enquiriesLabel")}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-ink">{data.requests.enquiries}</dd>
+              </div>
+            </dl>
             <div>
-              <Button
-                variant="ghost"
-                className="text-danger hover:bg-danger-soft"
-                onClick={del}
-                loading={remove.isPending}
-              >
-                <Trash2 className="size-4" aria-hidden />
+              <Button variant="ghost" size="sm" className="text-danger hover:bg-danger-soft" onClick={del} loading={remove.isPending}>
+                <Trash2 aria-hidden />
                 {t("delete")}
               </Button>
             </div>
+          </Section>
+
+          {/* Stays at the bottom of the screen while editing */}
+          <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-[var(--shadow-float)] backdrop-blur">
+            <p className={cn("text-[0.9rem]", dirty ? "font-semibold text-warning" : "text-muted")}>{dirty ? t("unsaved") : t("clean")}</p>
+            {formError && (
+              <p role="alert" className="w-full text-[0.88rem] text-danger sm:order-last">
+                {formError}
+              </p>
+            )}
+            <div className="flex gap-2">
+              {dirty && (
+                <Button variant="secondary" size="sm" onClick={() => setV(formOf(data))}>
+                  {tc("discard")}
+                </Button>
+              )}
+              <Button type="submit" size="sm" loading={save.isPending} disabled={!dirty || uploading > 0}>
+                <Check aria-hidden />
+                {t("saveProperty")}
+              </Button>
+            </div>
           </div>
         </div>
+
+        <aside className="flex flex-col gap-5 xl:sticky xl:top-5">
+          <Panel className="overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+              <span className="caps !text-[0.72rem] font-bold text-muted [html[lang=ar]_&]:!text-[0.84rem]">{t("preview")}</span>
+              <StatusTabs
+                label={t("preview")}
+                value={previewLang}
+                onChange={setPreviewLang}
+                options={[
+                  { value: "en", label: t("lang.En") },
+                  { value: "ar", label: t("lang.Ar") },
+                ]}
+              />
+            </div>
+            {/* The website's ice background behind its card */}
+            <div className="bg-[#e7f0f5] p-5">
+              <SiteCard l={v} lang={previewLang} />
+            </div>
+          </Panel>
+          <Panel className="p-5">
+            <h2 className="caps mb-3 !text-[0.74rem] font-bold text-muted [html[lang=ar]_&]:!text-[0.88rem]">{t("checks")}</h2>
+            <ul className="grid gap-2">
+              {Object.keys(missing).map((k) => (
+                <li key={k} className="flex items-center gap-2.5 text-[0.92rem]">
+                  {missing[k] ? <XCircle className="size-[18px] shrink-0 text-danger" aria-hidden /> : <CheckCircle2 className="size-[18px] shrink-0 text-success" aria-hidden />}
+                  <span className={missing[k] ? "text-ink" : "text-muted"}>
+                    {t(`checklist.${k}`)}
+                    <span className="sr-only">: {missing[k] ? "✗" : "✓"}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </aside>
       </form>
       {confirmDialog}
     </>
+  );
+}
+
+/** One part of the editor: a titled card */
+function Section({ title, text, action, children }) {
+  return (
+    <Panel>
+      <div className="flex flex-wrap items-start justify-between gap-3 px-[22px] pt-5 max-sm:px-4">
+        <div>
+          <h2 className="font-display text-[1.2rem] leading-tight text-ink [html[lang=ar]_&]:font-semibold">{title}</h2>
+          {text && <p className="mt-1 text-[0.88rem] text-muted">{text}</p>}
+        </div>
+        {action}
+      </div>
+      <div className="flex flex-col gap-4 px-[22px] pb-[22px] pt-4 max-sm:px-4">{children}</div>
+    </Panel>
+  );
+}
+
+/** A switch with its label and explanation */
+function ToggleRow({ label, hint, checked, onChange }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="text-sm font-medium text-ink">{label}</p>
+        <p className="text-[13px] text-muted">{hint}</p>
+      </div>
+      <Switch checked={checked} onChange={onChange} label={label} />
+    </div>
   );
 }

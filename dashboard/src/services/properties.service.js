@@ -26,5 +26,7 @@ export const listingsService = {
   update: ({ id, ...payload }) =>
     apiFetch(`/api/v1/website/listings/${id}`, { method: "PATCH", body: payload }),
   remove: (id) => apiFetch(`/api/v1/website/listings/${id}`, { method: "DELETE" }),
+  // A hidden copy ("Copy of …") to start a similar property from
+  duplicate: (id) => apiFetch(`/api/v1/website/listings/${id}/duplicate`, { method: "POST" }),
   order: (ids) => apiFetch("/api/v1/website/listings/order", { method: "PUT", body: { ids } }),
 };
