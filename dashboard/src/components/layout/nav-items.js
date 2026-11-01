@@ -64,7 +64,7 @@ export const NAV_GROUPS = [
       { key: "articles", href: "/articles", icon: Newspaper, permission: "website.content", soon: true },
       { key: "partners", href: "/partners", icon: Handshake, permission: "website.content", soon: true },
       { key: "photosVideos", href: "/photos-videos", icon: Images, permission: "website.content", soon: true },
-      { key: "companyProfiles", href: "/company-profiles", icon: FileText, permission: "website.content", soon: true },
+      { key: "companyProfiles", href: "/company-profiles", icon: FileText, permission: "website.content" },
     ],
   },
   {

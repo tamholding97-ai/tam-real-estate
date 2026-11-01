@@ -82,6 +82,9 @@ const schema = z.object({
   // The website (tam.com.qa): its own photos (/img/...) shown in the dashboard, and where listing changes
   // are announced so it shows them at once (REVALIDATE_SECRET, the same value as the website's). Without
   // the secret the website picks changes up within a minute.
+  // The private folder of the Company Profile files (the Mobile API sends them to visitors from the same
+  // folder). Default: documents/ at the repo root.
+  DOCUMENTS_DIR: z.preprocess(blankToUndefined, z.string().trim().optional()),
   WEBSITE_URL: z.preprocess(blankToUndefined, z.string().trim().url().default("http://localhost:3011")),
   REVALIDATE_SECRET: z.preprocess(blankToUndefined, z.string().min(16).optional()),
 });

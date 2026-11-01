@@ -80,7 +80,9 @@ The prototype file for each page is in brackets. The data each page needs is sho
    - Match the prototype's fields: types, location, beds, units, amenities, features, prices, visibility, order and
      duplicate.
    - Add the website card preview.
-5. **Company Profiles** (`pages/company-profiles.js`):
+5. **Company Profiles** (`pages/company-profiles.js`), done (migration `007_company_profiles`; the dashboard API writes
+   the files into DOCUMENTS_DIR, which the Mobile API sends them from). The section text above the documents comes
+   with the website sections in 8:
    - Documents: title, short name, description, type, size, pages, file, cover, on/off and replace.
    - Who downloaded them, with export.
    - Data: `website_documents` and `document_requests` already exist.

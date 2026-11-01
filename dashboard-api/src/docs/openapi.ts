@@ -399,6 +399,25 @@ const ROUTES: RouteDoc[] = [
   { method: "delete", path: "/api/v1/website/listings/{id}", tag: "Website", access: "website.content", summary: "Delete a property (its requests stay)" },
   { method: "put", path: "/api/v1/website/listings/order", tag: "Website", access: "website.content", summary: "Recommended order", body: { ids: ["…"] } },
 
+  // ---------------------------------------------------------------- company profiles
+  { method: "get", path: "/api/v1/website/documents", tag: "Website", access: "website.content", summary: "Company Profile documents, in order, with download counts" },
+  { method: "post", path: "/api/v1/website/documents", tag: "Website", access: "website.content", summary: "Add a document (multipart: file, and the fields as JSON in data)" },
+  { method: "patch", path: "/api/v1/website/documents/{id}", tag: "Website", access: "website.content", summary: "Edit a document's texts, cover or on/off", body: { isActive: false } },
+  { method: "post", path: "/api/v1/website/documents/{id}/file", tag: "Website", access: "website.content", summary: "Replace the file (multipart: file; PDF, Word or text)" },
+  { method: "put", path: "/api/v1/website/documents/order", tag: "Website", access: "website.content", summary: "The documents' order on the website", body: { ids: ["…"] } },
+  { method: "delete", path: "/api/v1/website/documents/{id}", tag: "Website", access: "website.content", summary: "Delete a document (its downloads stay)" },
+  {
+    method: "get",
+    path: "/api/v1/website/documents/downloads",
+    tag: "Website",
+    access: "members.view",
+    summary: "Who downloaded a document, newest first",
+    csv: true,
+    query: [...PAGE, "search", "document"],
+  },
+
+  { method: "get", path: "/api/v1/website/documents/downloads/{id}", tag: "Website", access: "members.view", summary: "A download and the same person's other downloads" },
+
   // ---------------------------------------------------------------- content
   {
     method: "get",

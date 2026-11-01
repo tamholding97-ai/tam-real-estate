@@ -23,4 +23,6 @@ export const OWNERS: Record<string, OwnerRule> = {
   member: { table: "members", folder: "members", permission: "members.manage", purposes: { photo: { single: true } } },
   // A website listing's photos (their order and which are shown are kept on the listing)
   listing: { table: "listings", folder: "listings", permission: "website.content", purposes: { gallery: { max: 60 } } },
+  // A Company Profile document's cover picture (its address is kept on the document)
+  document: { table: "website_documents", folder: "documents", permission: "website.content", purposes: { cover: { single: true } } },
 };

@@ -73,6 +73,9 @@ What comes next is in [BUILD-PLAN.md](BUILD-PLAN.md).
 - Properties (projects and units) and Website listings: the website's cards with filters, show / hide,
   duplicate, delete and the "Recommended" order; the editor with a live card preview in English and Arabic and
   the checklist a listing needs before it can show on the website
+- Company Profiles: the website's documents (cover, title, short name, description, PDF / Word / text file
+  checked by its contents, pages and size, on / off, replace, order, delete) and who downloaded them, with a
+  drawer per person and CSV
 - Legal pages (Terms / Privacy, versioned, "accept again")
 - Admins, Roles (Super Admin, Admin, Employee, Editor, Client), Permissions (matrix), Settings
 - Super admin: Maintenance mode, Background jobs
@@ -94,7 +97,7 @@ One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md
 - **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
   already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
 - **Phase 2** (the prototype's look: colours, fonts, shell, components, sign-in page, menu) is done.
-- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries, Clients, Properties.
+- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries, Clients, Properties, Company Profiles.
 
 Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
 brief (`documents/TAM-Real-Estate-Development-Brief.docx`, not in git).

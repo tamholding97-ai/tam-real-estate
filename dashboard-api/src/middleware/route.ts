@@ -97,7 +97,8 @@ export function route<P extends Params = Params>(
 
 type FieldCodes = Record<string, string>;
 
-function parseWith<T>(schema: ZodType<T, ZodTypeDef, unknown>, input: unknown, fieldCodes?: FieldCodes): T {
+/** Validates any value (e.g. the JSON part of a multipart form) the same way as a body. */
+export function parseWith<T>(schema: ZodType<T, ZodTypeDef, unknown>, input: unknown, fieldCodes?: FieldCodes): T {
   const parsed = schema.safeParse(input);
   if (parsed.success) return parsed.data;
   // Some fields have their own error code (e.g. email -> INVALID_EMAIL) so the client can point at the field

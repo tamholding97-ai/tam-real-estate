@@ -3,8 +3,8 @@
 //
 //   API_URL=http://localhost:4010 TEST_EMAIL=<SEED_SUPER_ADMIN_EMAIL> TEST_PASSWORD=<SEED_ADMIN_PASSWORD> npm test
 //
-// They create data (a role, an admin, a legal version) and change settings back afterwards, so point
-// them at a disposable database. Two-step verification is tested when the API has TWO_FACTOR_ENCRYPTION_KEY.
+// They create data (a role, an admin, a legal version, a Company Profile document with small files in
+// DOCUMENTS_DIR) and change settings back afterwards, so point them at a disposable database. Two-step verification is tested when the API has TWO_FACTOR_ENCRYPTION_KEY.
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { before, describe, test } from "node:test";
@@ -263,6 +263,50 @@ describe("properties", () => {
     data(await call("DELETE", `/api/v1/website/listings/${copy.id}`, { token }));
     data(await call("DELETE", `/api/v1/website/listings/${l.id}`, { token }));
     expectError(await call("GET", `/api/v1/website/listings/${l.id}`, { token }), 400, "LISTING_NOT_FOUND");
+  });
+});
+
+describe("company profiles", () => {
+  // Multipart: a file and, when adding, the fields as JSON
+  async function upload(method, path, { name, body, data }) {
+    const form = new FormData();
+    form.set("file", new Blob([body]), name);
+    if (data) form.set("data", JSON.stringify(data));
+    const res = await fetch(`${API_URL}${path}`, { method, headers: { Authorization: `Bearer ${token}` }, body: form });
+    return { status: res.status, body: await res.json() };
+  }
+
+  test("a document added, edited, its file replaced, ordered and deleted; the downloads and their CSV", async () => {
+    const fields = { titleEn: `Test brochure ${unique()}`, titleAr: "كتيب تجريبي", descriptionEn: "A test", descriptionAr: "تجربة" };
+    // Only PDF, Word or text, judged by the contents
+    expectError(await upload("POST", "/api/v1/website/documents", { name: "x.pdf", body: new Uint8Array([0, 1, 2, 3, 0, 9]), data: fields }), 400, "FILE_TYPE_NOT_ALLOWED");
+    const doc = data(await upload("POST", "/api/v1/website/documents", { name: "Test brochure.txt", body: "Hello", data: fields }), 201);
+    assert.equal(doc.file.type, "TXT");
+    assert.equal(doc.file.size, 5);
+    assert.equal(doc.isActive, true);
+
+    const edited = data(await call("PATCH", `/api/v1/website/documents/${doc.id}`, { token, body: { isActive: false, shortEn: "Brochure" } }));
+    assert.deepEqual([edited.isActive, edited.short], [false, "Brochure"]);
+    const pdf = "%PDF-1.4\n1 0 obj << /Type /Page >> endobj\n2 0 obj << /Type /Page >> endobj\n3 0 obj << /Type /Pages >> endobj\n%%EOF";
+    const replaced = data(await upload("POST", `/api/v1/website/documents/${doc.id}/file`, { name: "brochure v2.pdf", body: pdf }));
+    assert.deepEqual([replaced.file.type, replaced.file.pages], ["PDF", 2]);
+    // Named after the upload (prefixed with the document when another one already uses that name)
+    assert.match(replaced.file.name, /brochure-v2\.pdf$/);
+
+    const list = data(await call("GET", "/api/v1/website/documents", { token }));
+    const ids = list.map((d) => d.id);
+    const reordered = data(await call("PUT", "/api/v1/website/documents/order", { token, body: { ids: [doc.id, ...ids.filter((id) => id !== doc.id)] } }));
+    assert.equal(reordered[0].id, doc.id);
+    data(await call("PUT", "/api/v1/website/documents/order", { token, body: { ids } }));
+
+    data(await call("DELETE", `/api/v1/website/documents/${doc.id}`, { token }));
+    assert.ok(!data(await call("GET", "/api/v1/website/documents", { token })).some((d) => d.id === doc.id));
+    expectError(await call("PATCH", `/api/v1/website/documents/${doc.id}`, { token, body: { isActive: true } }), 400, "DOCUMENT_NOT_FOUND");
+
+    const downloads = data(await call("GET", "/api/v1/website/documents/downloads?pageSize=5", { token }));
+    assert.equal(typeof downloads.total, "number");
+    if (downloads.items[0]) assert.ok(Array.isArray(data(await call("GET", `/api/v1/website/documents/downloads/${downloads.items[0].id}`, { token })).others));
+    assert.match((await call("GET", "/api/v1/website/documents/downloads?format=csv", { token })).type, /text\/csv/);
   });
 });
 
