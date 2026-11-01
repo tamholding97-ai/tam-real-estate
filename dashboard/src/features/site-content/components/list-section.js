@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
 import { siteContentService } from "@/services/site-content.service";
+import { useChoiceLabel, useLists } from "@/features/lists/hooks/use-lists";
 import { useItemChange, useItems, useSaveSection, useSection } from "../hooks/use-site-content";
 import { FieldList, setAt, validate } from "./fields";
 
@@ -34,6 +35,11 @@ export function ListSection({ def }) {
   // Uploaded pictures belong to the section's heading record (an item may not exist yet)
   const ctx = { ownerType: "site", ownerId: head.data?.id };
   const shown = (items.data ?? []).filter((x) => !def.filter || def.filter(x, filters));
+  // The drop-down lists: labels for the cards, a new item's first choices, the filters' choices
+  const label = useChoiceLabel();
+  const lists = useLists();
+  const listItems = (key) => lists.data?.[key] ?? [];
+  const first = (key) => listItems(key).find((i) => i.isActive)?.code ?? "";
 
   return (
     <>
@@ -43,9 +49,9 @@ export function ListSection({ def }) {
         actions={
           // A section can bring its own add buttons (Photos and Videos: from the Saved Gallery)
           def.actions ? (
-            def.actions({ items: items.data ?? [], filters, setEditing, disabled: !head.data })
+            def.actions({ items: items.data ?? [], filters, setEditing, disabled: !head.data || !lists.data, first })
           ) : (
-            <Button onClick={() => setEditing({ data: def.blank(), isVisible: true })} disabled={!head.data}>
+            <Button onClick={() => setEditing({ data: def.blank(first), isVisible: true })} disabled={!head.data || !lists.data}>
               <Plus aria-hidden />
               {t(def.add)}
             </Button>
@@ -62,7 +68,7 @@ export function ListSection({ def }) {
 
         <SectionTextCard head={def.head} fields={def.headFields} />
 
-        {def.tools?.({ items: items.data ?? [], filters, setFilters, t })}
+        {def.tools?.({ items: items.data ?? [], filters, setFilters, t, label, listItems })}
 
         {items.isPending ? (
           <div className="grid h-48 place-items-center">
@@ -79,7 +85,7 @@ export function ListSection({ def }) {
         ) : (
           <div className={cn("grid gap-4", def.grid ?? "sm:grid-cols-2 xl:grid-cols-3")}>
             {shown.map((item) => (
-              <ItemCard key={item.id} def={def} item={item} all={items.data} onEdit={() => setEditing(item)} />
+              <ItemCard key={item.id} def={def} item={item} all={items.data} label={label} onEdit={() => setEditing(item)} />
             ))}
           </div>
         )}
@@ -90,7 +96,7 @@ export function ListSection({ def }) {
   );
 }
 
-function ItemCard({ def, item, all, onEdit }) {
+function ItemCard({ def, item, all, label, onEdit }) {
   const t = useTranslations("siteContent");
   const errorMessage = useErrorMessage();
   const [confirm, confirmDialog] = useConfirm();
@@ -112,7 +118,7 @@ function ItemCard({ def, item, all, onEdit }) {
 
   return (
     <article className={cn("flex flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow-panel)]", !item.isVisible && "[&>div:first-child]:opacity-60")}>
-      <div className="flex flex-1 flex-col gap-2 p-[18px]">{def.card(item.data, index, t)}</div>
+      <div className="flex flex-1 flex-col gap-2 p-[18px]">{def.card(item.data, index, t, label)}</div>
       <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-2 px-3.5 py-2.5">
         <span className="inline-flex items-center gap-2 text-[0.85rem] text-ink-2">
           <Switch

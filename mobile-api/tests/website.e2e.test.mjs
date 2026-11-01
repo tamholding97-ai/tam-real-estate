@@ -87,6 +87,8 @@ describe("website account: sign-up, requests, sign-out", () => {
   test("a viewing request: today or later, with a time of day", async () => {
     const base = { kind: "viewing", propertySlug: "ww-villas", propertyName: "Al Wukair Walk Villas", timeSlot: "evening" };
     expectError(await visitor.call("POST", `${W}/requests`, { ...base, preferredDate: "2020-01-01" }), 400, "DATE_IN_PAST");
+    // A time of day from the "Viewing times" drop-down list
+    expectError(await visitor.call("POST", `${W}/requests`, { ...base, preferredDate: tomorrow, timeSlot: "midnight" }), 400, "VALIDATION_ERROR");
     const r = data(await visitor.call("POST", `${W}/requests`, { ...base, preferredDate: tomorrow }), 201);
     assert.match(r.ref, /^VR-\d{6}$/);
     assert.equal(r.status, "received");

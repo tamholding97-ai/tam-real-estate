@@ -23,19 +23,23 @@ const TEMPLATES = {
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
 const firstName = (name = "") => name.trim().split(/\s+/)[0] ?? "";
 
-/** { lang, text, subject } for a request: booked viewing, viewing request or enquiry. `me`: the admin's name. */
-export function replyFor(q, me) {
+/**
+ * { lang, text, subject } for a request: booked viewing, viewing request or enquiry. `me`: the admin's name.
+ * `slotLabel(lang, code)`: a viewing time's label, for one added in the drop-down lists after these words.
+ */
+export function replyFor(q, me, slotLabel = (lang, code) => code) {
   const lang = q.locale === "ar" ? "ar" : "en";
   const tpl = TEMPLATES[lang];
   // Latin digits in Arabic too, as on the website
   const intl = lang === "ar" ? "ar-QA-u-nu-latn" : "en-GB";
   const day = (iso) => new Intl.DateTimeFormat(intl, { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${iso}T00:00:00`));
   const time = (iso, hhmm) => new Intl.DateTimeFormat(intl, { hour: "numeric", minute: "2-digit" }).format(new Date(`${iso}T${hhmm}:00`));
+  const slot = (code) => tpl.slots[code] ?? slotLabel(lang, code);
   const values = { first: firstName(q.client.name), me, property: q.propertyNames?.[lang] ?? q.property };
   let text;
   if (q.stage === "scheduled" && q.schedule)
-    text = fill(tpl.booked, { ...values, date: day(q.schedule.date), time: q.schedule.time ? time(q.schedule.date, q.schedule.time) : tpl.slots[q.schedule.slot] });
-  else if (q.kind === "viewing" && q.preferredDate) text = fill(tpl.viewing, { ...values, date: day(q.preferredDate), slot: tpl.slots[q.timeSlot] });
+    text = fill(tpl.booked, { ...values, date: day(q.schedule.date), time: q.schedule.time ? time(q.schedule.date, q.schedule.time) : slot(q.schedule.slot) });
+  else if (q.kind === "viewing" && q.preferredDate) text = fill(tpl.viewing, { ...values, date: day(q.preferredDate), slot: slot(q.timeSlot) });
   else if (q.kind === "viewing") text = fill(tpl.viewingNoDate, values);
   else text = fill(tpl.enquiry, values);
   return { lang, text, subject: fill(tpl.subject, values) };

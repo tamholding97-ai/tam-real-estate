@@ -728,7 +728,7 @@ export const openApiSpec = {
         summary: "Request a viewing, or send an enquiry",
         description: "Saved, then emailed to LEADS_EMAIL_TO. Viewing: `preferredDate` today or later (Qatar time) and `timeSlot`; message optional. Enquiry: message required. `propertySlug` is a listing on the website (`/website/listings` id); its name is taken from the listing.",
         requestBody: jsonBody(
-          { type: "object", required: ["kind", "propertySlug"], properties: { kind: { type: "string", enum: ["viewing", "enquiry"] }, propertySlug: { type: "string" }, preferredDate: { type: "string", format: "date" }, timeSlot: { type: "string", enum: ["morning", "afternoon", "evening"] }, message: { type: "string" } } },
+          { type: "object", required: ["kind", "propertySlug"], properties: { kind: { type: "string", enum: ["viewing", "enquiry"] }, propertySlug: { type: "string" }, preferredDate: { type: "string", format: "date" }, timeSlot: { type: "string", description: "A code of the Viewing times list (morning, afternoon, evening…)" }, message: { type: "string" } } },
           { kind: "viewing", propertySlug: "ww-villas", preferredDate: "2026-11-02", timeSlot: "evening" },
         ),
         responses: {

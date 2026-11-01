@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { listCode, type ListKey } from "@/modules/lists/lists";
 
 // What each website section may hold (the prototype's website-forms definitions). The dashboard draws
 // its forms from the same rules; the API is the one that decides.
@@ -95,21 +96,25 @@ export const SECTION_KEYS = Object.keys(SECTION_SCHEMAS) as SectionKey[];
 /** General Settings belongs to the site's settings (Super Admin and Admin); the rest is website content */
 export const sectionPermission = (key: SectionKey) => (key === "general" ? "settings.manage" : "website.content");
 
-// The list sections' items (the drop-down lists edit the keys in item 10)
-export const SECTORS = ["holding", "realestate", "investment", "facilities", "technology"] as const;
-export const PARTNER_TYPES = ["technology", "project", "sponsor", "finance", "government"] as const;
-export const ALBUMS = ["wukair", "vb26", "office", "events"] as const;
+// The list sections' items. Sectors, partner types and albums are codes of the drop-down lists
+// (modules/lists), checked when an item is saved (LIST_FIELDS).
 
 export const ITEM_SCHEMAS = {
-  companies: z.object({ name: bi(60), sector: z.enum(SECTORS), url: optionalHttps, logo: picture(false), desc: bi(320) }),
+  companies: z.object({ name: bi(60), sector: listCode, url: optionalHttps, logo: picture(false), desc: bi(320) }),
   fields: z.object({ title: bi(60), desc: bi(1200), tags: bi(120, false) }),
-  partners: z.object({ name: bi(60), type: z.enum(PARTNER_TYPES), url: optionalHttps, logo: picture(false) }),
+  partners: z.object({ name: bi(60), type: listCode, url: optionalHttps, logo: picture(false) }),
   gallery: z.object({
     media: z.object({ type: z.enum(["photo", "video"]), src: picture(), thumb: picture(false).optional(), url: optionalHttps.optional() }),
     title: bi(90),
-    album: z.enum(ALBUMS),
+    album: listCode,
   }),
 } as const;
 
 export type ItemSection = keyof typeof ITEM_SCHEMAS;
+/** The item field holding a drop-down list's code: [field, list, what it's called] */
+export const LIST_FIELDS: Partial<Record<ItemSection, [string, ListKey, string]>> = {
+  companies: ["sector", "sector", "Sector"],
+  partners: ["type", "partner", "Partner type"],
+  gallery: ["album", "album", "Album"],
+};
 export const ITEM_SECTIONS = Object.keys(ITEM_SCHEMAS) as ItemSection[];

@@ -30,7 +30,8 @@ import {
   useScheduleViewing,
 } from "../hooks/use-inquiries";
 import { replyFor, whatsappNumber } from "../reply-templates";
-import { CLOSED_WEEKDAYS, DAY, KindPill, OUTCOMES, SLOTS, StagePill, firstName, isoDay, toDate, useDates } from "./inquiry-parts";
+import { useChoiceLabel, useChoices, useLists } from "@/features/lists/hooks/use-lists";
+import { CLOSED_WEEKDAYS, DAY, KindPill, StagePill, firstName, isoDay, toDate, useDates } from "./inquiry-parts";
 
 const textarea = cn(controlClass, "h-auto min-h-[72px] py-2 leading-relaxed");
 const moreLink = "group inline-flex items-center gap-[7px] py-1 text-[0.84rem] font-semibold text-accent";
@@ -38,6 +39,7 @@ const box = "rounded-2xl border border-line bg-surface-2 p-4";
 
 /** The inquiry drawer: who sent it and for which property, a reply ready to send, assignment, notes, history and the next step. */
 export function InquiryDrawer({ id, onClose }) {
+  const label = useChoiceLabel();
   const t = useTranslations("inquiries");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -66,7 +68,7 @@ export function InquiryDrawer({ id, onClose }) {
       </span>
       <KindPill kind={q.kind} />
       <StagePill stage={q.stage} />
-      {q.stage === "closed" && q.outcome && <Badge>{t(`outcomes.${q.outcome}`)}</Badge>}
+      {q.stage === "closed" && q.outcome && <Badge>{label("outcome", q.outcome)}</Badge>}
       <span className="text-[0.84rem] text-muted">{format.relativeTime(new Date(q.createdAt), now)}</span>
     </>
   );
@@ -228,12 +230,13 @@ function PropertySection({ q }) {
 }
 
 function RequestSection({ q }) {
+  const label = useChoiceLabel();
   const t = useTranslations("inquiries");
   const d = useDates();
   const sentFrom = t("d.sentFrom", { lang: t(q.locale === "ar" ? "d.webAr" : "d.webEn"), date: d.dateTime(q.createdAt) });
   const rows = [
     q.kind === "viewing" && [t("d.prefDate"), q.preferredDate ? d.day(q.preferredDate, { weekday: "long", day: "numeric", month: "long" }) : "—"],
-    q.kind === "viewing" && [t("d.prefTime"), q.timeSlot ? t(`slots.${q.timeSlot}`) : "—"],
+    q.kind === "viewing" && [t("d.prefTime"), q.timeSlot ? label("slot", q.timeSlot) : "—"],
     q.schedule && [
       t("d.booked"),
       <>
@@ -271,7 +274,13 @@ function RequestSection({ q }) {
 function ReplySection({ q }) {
   const t = useTranslations("inquiries.d");
   const { user } = useAuth();
-  const reply = replyFor(q, user?.name ?? "");
+  const { data: lists } = useLists();
+  // A viewing time's label in the client's language, without its hours ("Morning (9am–12pm)" -> "Morning")
+  const slotLabel = (lang, code) => {
+    const item = lists?.slot?.find((i) => i.code === code);
+    return item ? (lang === "ar" ? item.ar || item.en : item.en).replace(/\s*[(（][^)）]*[)）]\s*$/, "") : code;
+  };
+  const reply = replyFor(q, user?.name ?? "", slotLabel);
   const wa = `https://wa.me/${whatsappNumber(q.client.phone)}?text=${encodeURIComponent(reply.text)}`;
   const mail = `mailto:${encodeURIComponent(q.client.email ?? "")}?subject=${encodeURIComponent(reply.subject)}&body=${encodeURIComponent(reply.text)}`;
   const copy = async () => {
@@ -409,6 +418,7 @@ function NotesSection({ q, canManage }) {
 }
 
 function HistorySection({ q }) {
+  const label = useChoiceLabel();
   const t = useTranslations("inquiries");
   const d = useDates();
   const line = (h) => {
@@ -420,7 +430,7 @@ function HistorySection({ q }) {
       case "scheduled":
         return t("h.scheduled", { when: d.booked(h.data) });
       case "closed":
-        return t("h.closed", { outcome: t(`outcomes.${h.data.outcome}`) });
+        return t("h.closed", { outcome: label("outcome", h.data.outcome) });
       default:
         return t(`h.${h.type}`);
     }
@@ -472,6 +482,7 @@ function ScheduleForm({ q, onDone }) {
   const { user } = useAuth();
   const options = useInquiryOptions();
   const schedule = useScheduleViewing();
+  const slots = useChoices("slot", [q.schedule?.slot, q.timeSlot]);
   const today = isoDay(new Date());
   const closedDay = (iso) => Boolean(iso) && CLOSED_WEEKDAYS.includes(toDate(iso).getDay());
   const firstDate = () => {
@@ -481,7 +492,7 @@ function ScheduleForm({ q, onDone }) {
   };
   const [v, setV] = useState(() => ({
     date: firstDate(),
-    slot: q.schedule?.slot ?? q.timeSlot ?? "morning",
+    slot: q.schedule?.slot ?? q.timeSlot ?? slots[0]?.[0] ?? "",
     time: q.schedule?.time ?? "",
     withId: q.schedule?.with?.id ?? q.assignee?.id ?? user?.id ?? "",
     note: "",
@@ -511,9 +522,9 @@ function ScheduleForm({ q, onDone }) {
         </Field>
         <Field label={t("sch.slot")} htmlFor="sch-slot">
           <Select id="sch-slot" value={v.slot} onChange={set("slot")}>
-            {SLOTS.map((s) => (
+            {slots.map(([s, text]) => (
               <option key={s} value={s}>
-                {t(`slots.${s}`)}
+                {text}
               </option>
             ))}
           </Select>
@@ -563,7 +574,11 @@ function CloseForm({ q, onDone }) {
   const tc = useTranslations("common");
   const errorMessage = useErrorMessage();
   const closeReq = useCloseInquiry();
-  const [outcome, setOutcome] = useState(q.kind === "viewing" ? (q.schedule ? "done" : "noresp") : "answered");
+  const outcomes = useChoices("outcome");
+  const outcomeLabel = useChoiceLabel();
+  // The usual outcome for this request, when it's offered
+  const usual = q.kind === "viewing" ? (q.schedule ? "done" : "noresp") : "answered";
+  const [outcome, setOutcome] = useState(() => (outcomes.some(([c]) => c === usual) ? usual : (outcomes[0]?.[0] ?? usual)));
   const [note, setNote] = useState("");
   const submit = (e) => {
     e.preventDefault();
@@ -571,7 +586,7 @@ function CloseForm({ q, onDone }) {
       { id: q.id, outcome, note: note.trim() || undefined },
       {
         onSuccess: () => {
-          toast.success(t("h.closed", { outcome: t(`outcomes.${outcome}`) }));
+          toast.success(t("h.closed", { outcome: outcomeLabel("outcome", outcome) }));
           onDone();
         },
         onError: (err) => toast.error(errorMessage(err)),
@@ -582,9 +597,9 @@ function CloseForm({ q, onDone }) {
     <InlineForm title={t("cl.title")} onSubmit={submit}>
       <Field label={t("d.outcome")} htmlFor="cl-outcome">
         <Select id="cl-outcome" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
-          {OUTCOMES.map((o) => (
+          {outcomes.map(([o, text]) => (
             <option key={o} value={o}>
-              {t(`outcomes.${o}`)}
+              {text}
             </option>
           ))}
         </Select>

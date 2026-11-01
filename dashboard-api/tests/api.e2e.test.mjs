@@ -210,7 +210,7 @@ describe("inquiries", () => {
     assert.equal(d.notes.length, 2);
     expectError(await call("POST", `${url}/notes`, { token, body: { body: "  " } }), 400, "VALIDATION_ERROR");
 
-    expectError(await call("POST", `${url}/close`, { token, body: { outcome: "won" } }), 400, "VALIDATION_ERROR");
+    expectError(await call("POST", `${url}/close`, { token, body: { outcome: "won" } }), 400, "LIST_CHOICE_INVALID");
     d = data(await call("POST", `${url}/close`, { token, body: { outcome: "done" } }));
     assert.deepEqual([d.stage, d.outcome], ["closed", "done"]);
     expectError(await call("POST", `${url}/schedule`, { token, body: { date, slot: "morning", withId: me.id } }), 400, "ACTION_NOT_ALLOWED");
@@ -300,6 +300,36 @@ describe("website sections", () => {
   });
 });
 
+describe("drop-down lists", () => {
+  test("a choice added, turned off and removed; used choices stay; records only take choices that are on", async () => {
+    const lists = data(await call("GET", "/api/v1/lists", { token }));
+    assert.ok(lists.ptype.some((i) => i.code === "apartment" && typeof i.used === "number"), "run the seeds: the lists are filled");
+    assert.equal(lists.interest[0].used, null);
+    const before = lists.amen.map(({ code, en, ar, isActive }) => ({ code, en, ar, isActive }));
+    const save = (items) => call("PUT", "/api/v1/lists/amen", { token, body: { items } });
+
+    expectError(await save([...before, { en: "Rooftop", ar: "" }]), 400, "VALIDATION_ERROR");
+    expectError(await save(before.map((i) => ({ ...i, isActive: false }))), 400, "VALIDATION_ERROR");
+    const added = data(await save([...before, { en: "Rooftop terrace", ar: "تراس" }]));
+    const choice = added.at(-1);
+    assert.deepEqual([choice.code, choice.used], ["rooftopterrace", 0]);
+
+    // A record can't take a choice that's turned off, nor one that isn't in the list
+    data(await save([...before, { ...choice, isActive: false }]));
+    const l = data(await call("POST", "/api/v1/website/listings", { token, body: { slug: `test-${unique()}`, nameEn: "Test Lists", nameAr: "قوائم" } }), 201);
+    expectError(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { amenities: [choice.code] } }), 400, "LIST_CHOICE_INVALID");
+    expectError(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { location: "nowhere" } }), 400, "LIST_CHOICE_INVALID");
+
+    // Used: can't be removed, only turned off
+    data(await save([...before, { ...choice, isActive: true }]));
+    data(await call("PATCH", `/api/v1/website/listings/${l.id}`, { token, body: { amenities: [choice.code] } }));
+    expectError(await save(before), 400, "LIST_ITEM_IN_USE");
+    data(await call("DELETE", `/api/v1/website/listings/${l.id}`, { token }));
+    assert.deepEqual(data(await save(before)).map((i) => i.code), before.map((i) => i.code));
+    expectError(await call("PUT", "/api/v1/lists/nope", { token, body: { items: before } }), 400, "LIST_NOT_FOUND");
+  });
+});
+
 describe("saved gallery", () => {
   // A 1×1 PNG (enlarged to 200 px when stored)
   const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -380,7 +410,7 @@ describe("blog", () => {
   test("an article added, featured, hidden and deleted; one article stays featured", async () => {
     const before = data(await call("GET", "/api/v1/website/articles", { token }));
     const body = { category: "projects", titleEn: `Test article ${unique()}`, titleAr: "مقال تجريبي", excerptEn: "Short", excerptAr: "قصير", bodyEn: "## Hello\n\nText", bodyAr: "نص" };
-    expectError(await call("POST", "/api/v1/website/articles", { token, body: { ...body, category: "sports" } }), 400, "VALIDATION_ERROR");
+    expectError(await call("POST", "/api/v1/website/articles", { token, body: { ...body, category: "sports" } }), 400, "LIST_CHOICE_INVALID");
     const a = data(await call("POST", "/api/v1/website/articles", { token, body: { ...body, isFeatured: true } }), 201);
     assert.match(a.slug, /^test-article-/);
     assert.equal(a.isFeatured, true);

@@ -19,9 +19,9 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { WEBSITE_URL } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { attachmentsService } from "@/services/attachments.service";
+import { useChoices } from "@/features/lists/hooks/use-lists";
 import { useArticle, useCreateArticle, useUpdateArticle } from "../hooks/use-articles";
 
-const CATEGORIES = ["projects", "management", "marketing"];
 const TEXTS = ["titleEn", "titleAr", "excerptEn", "excerptAr", "bodyEn", "bodyAr"];
 const textarea = cn(controlClass, "h-auto py-2 leading-relaxed");
 const BLANK = { category: "projects", titleEn: "", titleAr: "", excerptEn: "", excerptAr: "", bodyEn: "", bodyAr: "", readMinutes: "3", isVisible: true, isFeatured: false };
@@ -66,6 +66,12 @@ export function ArticleEditView({ id }) {
   const [preview, setPreview] = useState({ en: false, ar: false });
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
+  // The "Article categories" drop-down list (those turned on, and the article's own)
+  const categories = useChoices("cat", data?.category);
+  useEffect(() => {
+    // A new article starts with the first category when its usual one isn't offered
+    if (v && categories.length && !categories.some(([c]) => c === v.category)) setV((s) => ({ ...s, category: categories[0][0] }));
+  }, [categories, v]);
 
   useEffect(() => {
     if (data) setV(formOf(data));
@@ -150,9 +156,9 @@ export function ArticleEditView({ id }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t("f.category")} htmlFor="ar-category">
                 <Select id="ar-category" value={v.category} onChange={set("category")}>
-                  {CATEGORIES.map((c) => (
+                  {categories.map(([c, label]) => (
                     <option key={c} value={c}>
-                      {t(`categories.${c}`)}
+                      {label}
                     </option>
                   ))}
                 </Select>

@@ -21,6 +21,7 @@ import { cn } from "@/lib/cn";
 import { inquiriesService } from "@/services/inquiries.service";
 import { useInquiries, useInquiryOptions } from "../hooks/use-inquiries";
 import { InquiryDrawer } from "./inquiry-drawer";
+import { useChoiceLabel } from "@/features/lists/hooks/use-lists";
 import { KindPill, STAGES, StagePill, isLate, useDates } from "./inquiry-parts";
 
 const NO_FILTERS = { kind: "", listing: "", assignee: "" };
@@ -269,6 +270,7 @@ function InquiryTable({ items, onOpen }) {
 }
 
 function WhenCell({ q }) {
+  const label = useChoiceLabel();
   const t = useTranslations("inquiries");
   const d = useDates();
   if (q.stage === "scheduled" && q.schedule)
@@ -280,7 +282,7 @@ function WhenCell({ q }) {
     );
   if (q.kind === "viewing" && q.preferredDate)
     return (
-      <span className="grid leading-tight" title={t(`slots.${q.timeSlot}`)}>
+      <span className="grid leading-tight" title={label("slot", q.timeSlot)}>
         <span>{d.day(q.preferredDate)}</span>
         <small className="text-[0.82rem] text-muted">{t(`slotsShort.${q.timeSlot}`)}</small>
       </span>

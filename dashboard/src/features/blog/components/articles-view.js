@@ -14,6 +14,7 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { useArticles, useDeleteArticle } from "../hooks/use-articles";
+import { useChoiceLabel } from "@/features/lists/hooks/use-lists";
 
 /** The blog, as in the prototype: each article with its cover, category, read time and state; edit or delete. */
 export function ArticlesView() {
@@ -56,6 +57,7 @@ export function ArticlesView() {
 }
 
 function ArticleRow({ a }) {
+  const label = useChoiceLabel();
   const t = useTranslations("blog");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -77,7 +79,7 @@ function ArticleRow({ a }) {
         )}
       </Link>
       <div className="grid min-w-0 gap-1">
-        <small className="caps !text-[0.7rem] font-bold text-gold-ink [html[lang=ar]_&]:!text-[0.84rem]">{t(`categories.${a.category}`)}</small>
+        <small className="caps !text-[0.7rem] font-bold text-gold-ink [html[lang=ar]_&]:!text-[0.84rem]">{label("cat", a.category)}</small>
         <Link href={href} className="font-semibold leading-snug text-ink hover:text-accent">
           {a.title}
         </Link>

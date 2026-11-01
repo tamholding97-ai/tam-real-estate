@@ -15,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { WEBSITE_URL } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { useOverview } from "../hooks/use-overview";
+import { useChoiceLabel } from "@/features/lists/hooks/use-lists";
 
 // The office is closed on Fridays (0 = Sunday). Contact & Working Hours will set this.
 const CLOSED_WEEKDAYS = [5];
@@ -108,11 +109,11 @@ export function OverviewView() {
 
 /** "Thursday 5 Nov · 17:30" / "… · Evening" */
 function useWhen() {
-  const t = useTranslations("overview");
+  const label = useChoiceLabel();
   const format = useFormatter();
   return ({ date, slot, time }) => {
     const day = format.dateTime(toDate(date), { weekday: "short", day: "numeric", month: "short" });
-    const at = time ? format.dateTime(new Date(`${date}T${time}:00`), { hour: "numeric", minute: "2-digit" }) : t(`slots.${slot}`);
+    const at = time ? format.dateTime(new Date(`${date}T${time}:00`), { hour: "numeric", minute: "2-digit" }) : label("slot", slot, { short: true });
     return `${day} · ${at}`;
   };
 }
@@ -391,6 +392,7 @@ function NeedsReply({ items, now }) {
 // ---------------------------------------------------------------- viewing schedule
 
 function ViewingSchedule({ items, now }) {
+  const label = useChoiceLabel();
   const t = useTranslations("overview");
   const format = useFormatter();
   const today = isoDay(now);
@@ -446,7 +448,7 @@ function ViewingSchedule({ items, now }) {
               href={`/inquiries?open=${q.id}`}
               lead={
                 <span className="inline-flex min-h-6 shrink-0 items-center rounded-full bg-violet-soft px-2.5 text-[0.78rem] font-semibold whitespace-nowrap tabular-nums text-violet">
-                  {q.time ? format.dateTime(new Date(`${q.date}T${q.time}:00`), { hour: "numeric", minute: "2-digit" }) : t(`slots.${q.slot}`)}
+                  {q.time ? format.dateTime(new Date(`${q.date}T${q.time}:00`), { hour: "numeric", minute: "2-digit" }) : label("slot", q.slot, { short: true })}
                 </span>
               }
               title={q.client.name}

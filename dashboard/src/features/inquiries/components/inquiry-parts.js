@@ -5,8 +5,7 @@ import { CalendarDays, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export const STAGES = ["new", "contacted", "scheduled", "closed"];
-export const OUTCOMES = ["done", "deal", "answered", "notint", "noresp", "cancel"];
-export const SLOTS = ["morning", "afternoon", "evening"];
+// The viewing times and outcomes are drop-down lists (features/lists)
 // The prototype's status colours
 export const STAGE_TONE = { new: "teal", contacted: "brand", scheduled: "violet", closed: "neutral" };
 // The office is closed on Fridays (0 = Sunday). Contact & Working Hours will set this.

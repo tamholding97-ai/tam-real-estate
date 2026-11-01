@@ -42,7 +42,8 @@ const viewingBody = z.object({
   kind: z.literal("viewing"),
   ...property,
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use the date format YYYY-MM-DD"),
-  timeSlot: z.enum(["morning", "afternoon", "evening"]),
+  // A code of the "Viewing times" drop-down list (checked in the service)
+  timeSlot: z.string().trim().regex(/^[a-z][a-z0-9]{1,29}$/, "Choose a time of day"),
   message: z.string().trim().max(2000).optional().transform((v) => v || null),
 });
 

@@ -73,3 +73,11 @@ export async function listPublicListings() {
 export function findVisibleListing(slug: string) {
   return queryOne<{ id: string; name_en: string }>(`SELECT id, name_en FROM listings WHERE slug = $1 AND is_visible`, [slug]);
 }
+
+/** A viewing time from the "Viewing times" drop-down list, when it's turned on */
+export function findTimeSlot(code: string) {
+  return queryOne<{ code: string; label_en: string; label_ar: string }>(
+    `SELECT code, label_en, label_ar FROM list_items WHERE list = 'slot' AND code = $1 AND is_active`,
+    [code],
+  );
+}

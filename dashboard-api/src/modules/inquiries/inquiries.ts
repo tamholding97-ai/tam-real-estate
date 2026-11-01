@@ -7,6 +7,7 @@ import { AppError, Errors } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { websiteAsset } from "@/lib/website";
 import { parseBody, parseQuery, route } from "@/middleware/route";
+import { assertInList, listCode } from "@/modules/lists/lists";
 import { isoDate, isUuid, likePattern, optionalQuery, queryWithDefault } from "@/utils/validation";
 
 // Inquiries (the prototype's Inquiries page and drawer): the viewing requests and enquiries that
@@ -15,8 +16,7 @@ import { isoDate, isUuid, likePattern, optionalQuery, queryWithDefault } from "@
 // request, CSV of the filtered list, delete. Every change goes in the request's history and the audit log.
 
 export const STAGES = ["new", "contacted", "scheduled", "closed"] as const;
-export const OUTCOMES = ["done", "deal", "answered", "notint", "noresp", "cancel"] as const;
-const SLOTS = ["morning", "afternoon", "evening"] as const;
+// The viewing times and outcomes are drop-down lists (modules/lists)
 
 // ---------------------------------------------------------------- validation
 
@@ -35,13 +35,13 @@ const listQuery = z.object({
 
 const scheduleBody = z.object({
   date: isoDate,
-  slot: z.enum(SLOTS),
+  slot: listCode,
   // Optional exact time, HH:MM
   time: z.preprocess((v) => (v === "" ? null : v), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM").nullable().optional()),
   withId: z.string().uuid(),
   note: z.string().trim().max(1000).optional(),
 });
-const closeBody = z.object({ outcome: z.enum(OUTCOMES), note: z.string().trim().max(1000).optional() });
+const closeBody = z.object({ outcome: listCode, note: z.string().trim().max(1000).optional() });
 const assignBody = z.object({ userId: z.string().uuid().nullable() });
 const noteBody = z.object({ body: z.string().trim().min(1, "Write a note").max(1000) });
 
@@ -332,6 +332,7 @@ export const schedule = route<{ id: string }>(
     const body = await parseBody(req, scheduleBody);
     return change(params.id, locale, async (row, tx) => {
       notClosed(row);
+      await assertInList("slot", [body.slot], "Time of day", [row.scheduled_slot, row.time_slot], tx);
       const valid = await queryOne<{ future: boolean; active: boolean }>(
         `SELECT $1::date >= current_date AS future, EXISTS (SELECT 1 FROM users WHERE id = $2 AND status = 'active') AS active`,
         [body.date, body.withId],
@@ -365,6 +366,7 @@ export const close = route<{ id: string }>(
     const body = await parseBody(req, closeBody);
     return change(params.id, locale, async (row, tx) => {
       notClosed(row);
+      await assertInList("outcome", [body.outcome], "Outcome", [], tx);
       await tx.query(`UPDATE property_requests SET stage = 'closed', outcome = $2, closed_at = now() WHERE id = $1`, [row.id, body.outcome]);
       await history(tx, row.id, user.id, "closed", { outcome: body.outcome });
       await addNote(tx, row.id, user.id, body.note);

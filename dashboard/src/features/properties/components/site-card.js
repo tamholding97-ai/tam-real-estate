@@ -1,6 +1,7 @@
 "use client";
 
 import { BedDouble, Building2, Camera, MapPin, Ruler } from "lucide-react";
+import { useLists } from "@/features/lists/hooks/use-lists";
 import { cn } from "@/lib/cn";
 
 // A property's card as tam.com.qa draws it (website/src/components/site/property-card.js), in the
@@ -18,7 +19,6 @@ const WORDS = {
     onRequest: "Price on request",
     beds: "{n} beds",
     view: "View details",
-    types: { apartment: "Apartments", villa: "Villas", compound: "Compounds", commercial: "Commercial" },
   },
   ar: {
     rent: "للإيجار",
@@ -31,7 +31,6 @@ const WORDS = {
     onRequest: "السعر عند الطلب",
     beds: "{n} غرف نوم",
     view: "عرض التفاصيل",
-    types: { apartment: "شقق", villa: "فلل", compound: "مجمعات سكنية", commercial: "تجاري" },
   },
 };
 
@@ -99,12 +98,23 @@ export function specsOf(l, lang) {
   ].filter(Boolean);
 }
 
-export const typesLine = (l, lang) => (l.types ?? []).map((t) => WORDS[lang].types[t] ?? t).join(" · ");
+/** (listing, lang) -> "Villas · Compounds": its types' labels from the Property types drop-down list */
+export function useTypesLine() {
+  const { data } = useLists();
+  return (l, lang) =>
+    (l.types ?? [])
+      .map((code) => {
+        const item = data?.ptype?.find((i) => i.code === code);
+        return item ? (lang === "ar" ? item.ar || item.en : item.en) : code;
+      })
+      .join(" · ");
+}
 export const photoUrl = (p) => p?.preview ?? p?.previewThumb ?? null;
 
 /** The website's card for `l` (API or editor fields) in `lang` */
 export function SiteCard({ l, lang }) {
   const w = WORDS[lang];
+  const typesLine = useTypesLine();
   const photos = l.photos ?? [];
   return (
     <article

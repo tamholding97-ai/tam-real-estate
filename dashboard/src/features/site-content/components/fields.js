@@ -12,13 +12,14 @@ import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
 import { attachmentsService } from "@/services/attachments.service";
+import { useChoices } from "@/features/lists/hooks/use-lists";
 import { LibraryButton } from "@/features/media/components/media-picker";
 import { WEBSITE_URL } from "@/lib/brand";
 
 // The website sections' form engine (the prototype's website-forms.js): a field definition says what to
 // draw and check; values are read and written by path ("stats.0.label").
 //   { k, type: bi | text | email | tel | url | num | select | toggle | picture | rows | hours | custom,
-//     label, hint, req (true or (data) => bool), max, area, rows, opts: (t) => [[value, label]],
+//     label, hint, req (true or (data) => bool), max, area, rows, opts: (t) => [[value, label]], list (a drop-down list's key, for a select),
 //     check: (value) => message key, ltr, full, fields / blank / title / add / item / min (rows), dark, logo (picture) }
 // Labels and hints are keys under siteContent in the messages.
 
@@ -111,6 +112,7 @@ function OneField({ f, path, value, data, onChange, errs, ctx, id }) {
         </div>
       );
     case "select":
+      if (f.list) return <ListSelectField f={f} id={id} label={label} hint={hint} error={error} value={value} onChange={set} />;
       return (
         <Field label={label} htmlFor={id} hint={hint} error={error}>
           <Select id={id} value={value ?? ""} onChange={(e) => set(e.target.value)}>
@@ -186,6 +188,22 @@ function BiField({ f, id, label, hint, error, value, onChange }) {
         );
       })}
     </div>
+  );
+}
+
+/** A select whose choices are a drop-down list's (those turned on, and the current one) */
+function ListSelectField({ f, id, label, hint, error, value, onChange }) {
+  const choices = useChoices(f.list, value);
+  return (
+    <Field label={label} htmlFor={id} hint={hint} error={error}>
+      <Select id={id} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
+        {choices.map(([v, text]) => (
+          <option key={v} value={v}>
+            {text}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
 }
 

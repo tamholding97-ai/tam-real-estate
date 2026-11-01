@@ -71,7 +71,7 @@ export const NAV_GROUPS = [
     group: "library",
     items: [
       { key: "savedGallery", href: "/saved-gallery", icon: Images, permission: "website.content" },
-      { key: "dropdownLists", href: "/dropdown-lists", icon: List, permission: "settings.manage", soon: true },
+      { key: "dropdownLists", href: "/dropdown-lists", icon: List, permission: "settings.manage" },
     ],
   },
   {

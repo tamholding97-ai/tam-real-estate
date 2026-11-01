@@ -5,10 +5,11 @@ import { AppError } from "@/lib/errors";
 import { created, ok } from "@/lib/response";
 import { refreshWebsite } from "@/lib/website";
 import { requirePermission } from "@/middleware/auth.middleware";
+import { assertInList } from "@/modules/lists/lists";
 import { keepVideo } from "@/modules/media/library";
 import { parseBody, parseWith, route } from "@/middleware/route";
 import { isUuid } from "@/utils/validation";
-import { ITEM_SCHEMAS, ITEM_SECTIONS, SECTION_KEYS, SECTION_SCHEMAS, sectionPermission, type ItemSection, type SectionKey } from "./schemas";
+import { ITEM_SCHEMAS, ITEM_SECTIONS, LIST_FIELDS, SECTION_KEYS, SECTION_SCHEMAS, sectionPermission, type ItemSection, type SectionKey } from "./schemas";
 
 // Website sections: the settings-style sections (one JSON document each, every save kept in the history)
 // and the list sections (one row per item: shown or hidden, in order). Each is checked against its
@@ -22,6 +23,12 @@ const itemSection = (section: string) => {
   if (!ITEM_SECTIONS.includes(section as ItemSection)) throw new AppError("SECTION_NOT_FOUND", "Website section not found");
   return section as ItemSection;
 };
+
+/** An item's sector, partner type or album is a choice of its drop-down list (or the one it already had) */
+async function checkListField(section: ItemSection, data: Record<string, unknown>, before?: Record<string, unknown>) {
+  const rule = LIST_FIELDS[section];
+  if (rule) await assertInList(rule[1], [data[rule[0]] as string], rule[2], [before?.[rule[0]] as string]);
+}
 
 // ---------------------------------------------------------------- settings-style sections
 
@@ -115,6 +122,7 @@ export const getItems = route<{ section: string }>(async ({ params }) => ok((awa
 export const createItem = route<{ section: string }>(async ({ req, params, user }) => {
   const section = itemSection(params.section);
   const body = await parseBody(req, itemBody(section));
+  await checkListField(section, body.data);
   const row = await queryOne<ItemRow>(
     `INSERT INTO site_items (section, data, is_visible, sort_order, created_by, updated_by)
      VALUES ($1, $2, $3, (SELECT COALESCE(max(sort_order), 0) + 10 FROM site_items WHERE section = $1), $4, $4)
@@ -132,6 +140,7 @@ export const updateItem = route<{ section: string; id: string }>(async ({ req, p
   const section = itemSection(params.section);
   const body = await parseBody(req, itemBody(section).partial());
   const before = await findItem(section, params.id);
+  if (body.data) await checkListField(section, body.data, before.data);
   const row = await queryOne<ItemRow>(
     `UPDATE site_items SET data = $3, is_visible = $4, updated_by = $5 WHERE section = $1 AND id = $2 RETURNING id, data, is_visible, sort_order, updated_at`,
     [section, params.id, JSON.stringify(body.data ?? before.data), body.isVisible ?? before.is_visible, user.id],

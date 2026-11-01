@@ -258,7 +258,11 @@
     "MEDIA_IN_USE": "This is still used on the website. Take it off those places first.",
     "MEDIA_SITE_PHOTO": "This photo is one of the website’s own files, so it can’t be deleted. Replace it instead.",
     "MEDIA_VIDEO_EXISTS": "This video is already in the Saved Gallery.",
-    "MEDIA_POSTER_NOT_FOUND": "Choose the cover photo from the Saved Gallery."
+    "MEDIA_POSTER_NOT_FOUND": "Choose the cover photo from the Saved Gallery.",
+    "LIST_CHOICE_INVALID": "One of the choices isn’t available anymore. Pick another.",
+    "LIST_ITEM_IN_USE": "A choice you removed is in use. Turn it off instead.",
+    "LIST_NOT_FOUND": "This drop-down list doesn’t exist.",
+    "LIST_EMPTY": "This drop-down list has no choices turned on."
   },
   "users": {
     "title": "Admins",
@@ -1262,11 +1266,6 @@
       "closed": "{day} · office closed",
       "viewings": "{count, plural, one {# viewing} other {# viewings}}"
     },
-    "slots": {
-      "morning": "Morning",
-      "afternoon": "Afternoon",
-      "evening": "Evening"
-    },
     "props": {
       "title": "Requests by property",
       "sub": "Last 90 days",
@@ -1648,30 +1647,6 @@
       "later": "Move photo {n} later",
       "remove": "Remove photo {n}"
     },
-    "types": {
-      "apartment": "Apartment",
-      "villa": "Villa",
-      "compound": "Compound",
-      "commercial": "Commercial"
-    },
-    "locations": {
-      "doha": "Doha",
-      "lusail": "Lusail",
-      "wakra": "Al Wakra",
-      "ummsalal": "Umm Salal Mohammad",
-      "shamal": "Al Shamal",
-      "khor": "Al Khor",
-      "daayen": "Al Daayen"
-    },
-    "amenities": {
-      "pool": "Swimming pool",
-      "gym": "Gym",
-      "parking": "Parking",
-      "security": "24/7 security",
-      "play": "Children's play areas",
-      "sports": "Sports courts",
-      "retail": "Shops & dining on site"
-    },
     "icons": {
       "bed": "Bed",
       "wave": "Pool",
@@ -1780,19 +1755,6 @@
     "kinds": {
       "viewing": "Viewing requests",
       "enquiry": "Enquiries"
-    },
-    "outcomes": {
-      "done": "Viewing done",
-      "deal": "Deal agreed",
-      "answered": "Question answered",
-      "notint": "Not interested",
-      "noresp": "No response",
-      "cancel": "Cancelled by client"
-    },
-    "slots": {
-      "morning": "Morning (9am–12pm)",
-      "afternoon": "Afternoon (12–4pm)",
-      "evening": "Evening (4–7pm)"
     },
     "slotsShort": {
       "morning": "Morning",
@@ -2080,11 +2042,6 @@
     "unsaved": "Unsaved changes",
     "clean": "All changes saved",
     "save": "Save article",
-    "categories": {
-      "projects": "Projects",
-      "management": "Property Management",
-      "marketing": "Marketing & Advisory"
-    },
     "f": {
       "title": "Title",
       "category": "Category",
@@ -2410,28 +2367,6 @@
     "en": "English",
     "ar": "Arabic",
     "max": "Up to {n}",
-    "opts": {
-      "sector": {
-        "holding": "Holding",
-        "realestate": "Real estate",
-        "investment": "Investment",
-        "facilities": "Facilities management",
-        "technology": "Technology"
-      },
-      "partner": {
-        "technology": "Technology partner",
-        "project": "Project partner",
-        "sponsor": "Sponsor",
-        "finance": "Financial partner",
-        "government": "Government entity"
-      },
-      "album": {
-        "wukair": "Wukair Walk",
-        "vb26": "Viva Bahriya 26",
-        "office": "Our office",
-        "events": "Events"
-      }
-    },
     "media": {
       "type": "Type",
       "photo": "Photo",
@@ -2542,5 +2477,63 @@
       "none": "Nothing matches your search.",
       "already": "Already added"
     }
+  },
+  "lists": {
+    "title": "Drop-down Lists",
+    "sub": "The choices people pick from on the website and in this dashboard. Every choice has an English and an Arabic label.",
+    "web": "Website",
+    "dash": "Dashboard only",
+    "add": "Add choice",
+    "item": "Choice {n}",
+    "codeHint": "The code saved with each record. It stays the same when you rename the choice.",
+    "newCode": "new",
+    "active": "Show as a choice",
+    "inUse": "In use, so it can’t be removed. Turn it off instead.",
+    "remove": "Remove choice {n}",
+    "moveUp": "Move choice {n} up",
+    "moveDown": "Move choice {n} down",
+    "empty": "No choices yet.",
+    "codeNote": "A new choice gets its code from the English label when you save. Turning a choice off hides it from forms; records that already use it keep it.",
+    "export": "Export lists",
+    "saved": "{list} saved",
+    "vBoth": "Every choice needs an English and an Arabic label.",
+    "vOne": "Keep at least one choice turned on.",
+    "leaveQ": "Leave without saving?",
+    "leaveP": "Your changes to {list} will be lost.",
+    "leave": "Leave",
+    "activeN": "{n} on",
+    "use": {
+      "prop": "Properties: {n}",
+      "req": "Requests: {n}",
+      "art": "Articles: {n}",
+      "co": "Companies: {n}",
+      "ptn": "Partners: {n}",
+      "gal": "Gallery items: {n}"
+    },
+    "l": {
+      "ptype": "Property types",
+      "loc": "Locations",
+      "amen": "Amenities",
+      "slot": "Viewing times",
+      "interest": "Contact form interests",
+      "cat": "Article categories",
+      "sector": "Company sectors",
+      "partner": "Partner types",
+      "album": "Gallery albums",
+      "outcome": "Request outcomes"
+    },
+    "h": {
+      "ptype": "The type filter in the Properties section and the type of each property.",
+      "loc": "The location filter and the municipality of each property.",
+      "amen": "The amenities you can tick on a property.",
+      "slot": "The times a client can pick when asking for a viewing.",
+      "interest": "The “I’m interested in” choices on the contact form.",
+      "cat": "The categories for articles.",
+      "sector": "The sector shown on each group company.",
+      "partner": "The type shown on each partner.",
+      "album": "Albums that group the photos and videos in the gallery.",
+      "outcome": "Used by the team when closing a request. Not shown on the website."
+    },
+    "loadFailed": "The drop-down lists couldn’t load"
   }
 }

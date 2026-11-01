@@ -6,6 +6,7 @@ import { AppError } from "@/lib/errors";
 import { created, ok } from "@/lib/response";
 import { refreshWebsite, websiteAsset } from "@/lib/website";
 import { parseBody, route } from "@/middleware/route";
+import { assertInList, listCode } from "@/modules/lists/lists";
 import { isUuid } from "@/utils/validation";
 
 // The blog (the prototype's Blog page): articles in English and Arabic with a cover, a category, a read
@@ -13,12 +14,11 @@ import { isUuid } from "@/utils/validation";
 // paragraphs, "## " starts a heading. Saved changes are live on the website.
 
 const content = { permission: "website.content" };
-// The blog categories until the drop-down lists edit them
-export const CATEGORIES = ["projects", "management", "marketing"] as const;
 
 const text = (max: number) => z.string().trim().max(max);
 const fields = {
-  category: z.enum(CATEGORIES),
+  // A code of the "Article categories" drop-down list
+  category: listCode,
   titleEn: text(120).min(1, "Enter the title in English"),
   titleAr: text(120).min(1, "Enter the title in Arabic"),
   excerptEn: text(300).min(1, "Enter the summary in English"),
@@ -124,6 +124,7 @@ export const get = route<{ id: string }>(async ({ params, locale }) => ok(presen
 // POST /api/v1/website/articles  { category, titleEn, …, slug? } -> the article
 export const create = route(async ({ req, user, locale }) => {
   const body = await parseBody(req, createBody);
+  await assertInList("cat", [body.category], "Category");
   const base =
     body.slug ??
     (body.titleEn
@@ -155,6 +156,7 @@ export const create = route(async ({ req, user, locale }) => {
 export const update = route<{ id: string }>(async ({ req, params, user, locale }) => {
   const changes = await parseBody(req, updateBody);
   const before = await findArticle(params.id);
+  await assertInList("cat", [changes.category], "Category", [before.category]);
   const sets: string[] = [];
   const values: unknown[] = [params.id];
   for (const [field, value] of Object.entries(changes) as [keyof typeof fields, unknown][]) {

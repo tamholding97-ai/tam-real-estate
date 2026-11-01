@@ -424,6 +424,10 @@ const ROUTES: RouteDoc[] = [
   { method: "post", path: "/api/v1/website/media/{id}/file", tag: "Website", access: "website.content", summary: "Replace a photo's picture everywhere it's shown (multipart: file)" },
   { method: "delete", path: "/api/v1/website/media/{id}", tag: "Website", access: "website.content", summary: "Delete an uploaded photo or a video nothing uses" },
 
+  // ---------------------------------------------------------------- drop-down lists
+  { method: "get", path: "/api/v1/lists", tag: "Website", access: "signedIn", summary: "The drop-down lists (ptype, loc, amen, slot, interest, cat, sector, partner, album, outcome) with how often each choice is used" },
+  { method: "put", path: "/api/v1/lists/{key}", tag: "Website", access: "settings.manage", summary: "Save a list: its choices in order (a new one has no code); a used choice can only be turned off", body: { items: [{ code: "pool", en: "Swimming pool", ar: "مسبح", isActive: true }] } },
+
   // ---------------------------------------------------------------- blog
   { method: "get", path: "/api/v1/website/articles", tag: "Website", access: "website.content", summary: "Blog articles, the featured one first" },
   {

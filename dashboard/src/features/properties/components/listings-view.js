@@ -20,7 +20,7 @@ import { useUrlParams } from "@/hooks/use-url-params";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { useCreateListing, useDeleteListing, useDuplicateListing, useListings, useOrderListings, useUpdateListing } from "../hooks/use-properties";
-import { PriceLines, SiteBadges, specsOf, typesLine } from "./site-card";
+import { PriceLines, SiteBadges, specsOf, useTypesLine } from "./site-card";
 
 /** "Al Wukair Walk Villas" -> "al-wukair-walk-villas" */
 const slugOf = (name) =>
@@ -153,6 +153,7 @@ export function ListingsView() {
 
 /** A card as the website draws it (in the dashboard's colours), with the admin's row underneath */
 function ListingCard({ l }) {
+  const typesLine = useTypesLine();
   const t = useTranslations("listings");
   const locale = useLocale();
   const errorMessage = useErrorMessage();

@@ -35,11 +35,9 @@ import { LibraryButton } from "@/features/media/components/media-picker";
 import { attachmentsService } from "@/services/attachments.service";
 import { useDeleteListing, useListing, useUpdateListing } from "../hooks/use-properties";
 import { SiteCard, missingForWebsite } from "./site-card";
+import { useChoices } from "@/features/lists/hooks/use-lists";
 
-// The website's search lists and the highlight icons (as on the website)
-const LOCATIONS = ["doha", "lusail", "wakra", "ummsalal", "shamal", "khor", "daayen"];
-const TYPES = ["apartment", "villa", "compound", "commercial"];
-const AMENITIES = ["pool", "gym", "parking", "security", "play", "sports", "retail"];
+// The highlight icons (as on the website). Locations, types and amenities are drop-down lists.
 const ICONS = [
   "bed",
   "wave",
@@ -111,6 +109,10 @@ export function ListingEditView({ id }) {
   const [uploading, setUploading] = useState(0);
   const fileInput = useRef(null);
   const locale = useLocale();
+  // The drop-down lists' choices (those turned on, and any this property already has)
+  const locations = useChoices("loc", data?.location);
+  const types = useChoices("ptype", data?.types);
+  const amenities = useChoices("amen", data?.amenities);
   // The preview's language (the website shows both)
   const [previewLang, setPreviewLang] = useState(locale === "ar" ? "ar" : "en");
 
@@ -342,9 +344,9 @@ export function ListingEditView({ id }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t("fields.location")} htmlFor="ls-location">
                 <Select id="ls-location" value={v.location} onChange={set("location")}>
-                  {LOCATIONS.map((k) => (
+                  {locations.map(([k, label]) => (
                     <option key={k} value={k}>
-                      {t(`locations.${k}`)}
+                      {label}
                     </option>
                   ))}
                 </Select>
@@ -360,7 +362,7 @@ export function ListingEditView({ id }) {
                 </Select>
               </Field>
             </div>
-            {checks("types", TYPES.map((k) => [k, t(`types.${k}`)]), t("fields.types"))}
+            {checks("types", types, t("fields.types"))}
           </Section>
 
           <Section title={t("sectionsNew.price")} text={t("sections.priceText")}>
@@ -433,7 +435,7 @@ export function ListingEditView({ id }) {
           </Section>
 
           <Section title={t("sectionsNew.amenities")} text={t("sectionsNew.amenitiesText")}>
-            {checks("amenities", AMENITIES.map((k) => [k, t(`amenities.${k}`)]), t("fields.amenities"))}
+            {checks("amenities", amenities, t("fields.amenities"))}
           </Section>
 
           <Section title={t("sections.photos")} text={t("sections.photosText")}>

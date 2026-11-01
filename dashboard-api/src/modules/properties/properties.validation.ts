@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { listCode } from "@/modules/lists/lists";
 import { optionalQuery, queryWithDefault } from "@/utils/validation";
 
 export const PROJECT_KINDS = ["mixed", "residential", "managed"] as const;
@@ -61,13 +62,10 @@ export type UpdateUnitBody = z.infer<typeof updateUnitBody>;
 
 // ---------------------------------------------------------------- website listings
 
-// The website's search lists (its Drop-down lists editor comes with the website content editors)
-export const LOCATIONS = ["doha", "lusail", "wakra", "ummsalal", "shamal", "khor", "daayen"] as const;
-export const PROPERTY_TYPES = ["apartment", "villa", "compound", "commercial"] as const;
-export const AMENITIES = ["pool", "gym", "parking", "security", "play", "sports", "retail"] as const;
 // The icons the property page can show next to a highlight
 export const FEATURE_ICONS = ["bed", "wave", "ball", "bag", "car", "shield", "bldg", "ruler", "height", "layers", "fan", "users", "pin", "key", "phone"] as const;
 
+const codes = z.array(listCode).max(50).transform((list) => [...new Set(list)]);
 const uniqueList = <T extends readonly [string, ...string[]]>(values: T) =>
   z.array(z.enum(values)).max(values.length).transform((list) => [...new Set(list)]);
 
@@ -90,10 +88,11 @@ export const listingBody = z.object({
   areaAr: text(120),
   descriptionEn: text(4000),
   descriptionAr: text(4000),
-  location: z.enum(LOCATIONS),
-  types: uniqueList(PROPERTY_TYPES).refine((list) => list.length > 0, "At least one type"),
+  // Codes from the drop-down lists (locations, property types, amenities), checked by the service
+  location: listCode,
+  types: codes.refine((list) => list.length > 0, "At least one type"),
   purposes: uniqueList(["rent", "buy"] as const).refine((list) => list.length > 0, "Rent, buy or both"),
-  amenities: uniqueList(AMENITIES),
+  amenities: codes,
   rentFrom: z.number().int().positive().max(10_000_000).nullable(),
   buyFrom: z.number().int().positive().max(10_000_000_000).nullable(),
   priceNoteEn: text(120),

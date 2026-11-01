@@ -15,12 +15,8 @@ import { pictureUrl } from "./components/fields";
 
 // The list-style website sections, as in the prototype (pages/website-sections.js). The API checks the
 // same rules (dashboard-api/src/modules/site-content/schemas.ts). The sectors, partner types and albums
-// are fixed until the drop-down lists (item 10).
+// come from the drop-down lists (Library -> Drop-down Lists).
 
-const SECTORS = ["holding", "realestate", "investment", "facilities", "technology"];
-const PARTNER_TYPES = ["technology", "project", "sponsor", "finance", "government"];
-const ALBUMS = ["wukair", "vb26", "office", "events"];
-const opts = (group, keys) => (t) => keys.map((k) => [k, t(`opts.${group}.${k}`)]);
 const lang = () => (typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar" : "en");
 const L = (o) => o?.[lang()] || o?.en || "";
 
@@ -64,20 +60,20 @@ export const COMPANIES = {
     { k: "lead", type: "bi", label: "ld.f.lead", area: true, rows: 2, max: 240 },
   ],
   nameOf: (x) => L(x.name),
-  blank: () => ({ name: { en: "", ar: "" }, sector: SECTORS[0], logo: "", desc: { en: "", ar: "" }, url: "" }),
+  blank: (first) => ({ name: { en: "", ar: "" }, sector: first("sector"), logo: "", desc: { en: "", ar: "" }, url: "" }),
   fields: [
     { k: "name", type: "bi", label: "gc.f.name", req: true, max: 60 },
-    { k: "sector", type: "select", label: "gc.f.sector", opts: opts("sector", SECTORS) },
+    { k: "sector", type: "select", label: "gc.f.sector", list: "sector" },
     { k: "url", type: "url", label: "gc.f.url", max: 200 },
     { k: "logo", type: "picture", label: "gc.f.logo", logo: true },
     { k: "desc", type: "bi", label: "gc.f.desc", req: true, area: true, rows: 3, max: 320 },
   ],
-  card: (x, i, t) => (
+  card: (x, i, t, label) => (
     <>
       <div className="flex items-center gap-3">
         <Logo src={x.logo} name={L(x.name)} />
         <div className="grid min-w-0 gap-0.5">
-          <p className={kicker}>{t(`opts.sector.${x.sector}`)}</p>
+          <p className={kicker}>{label("sector", x.sector)}</p>
           <h3 className={cardTitle}>{L(x.name)}</h3>
           <LinkLine url={x.url} />
         </div>
@@ -147,17 +143,17 @@ export const PARTNERS = {
     { k: "lead", type: "bi", label: "ld.f.lead", area: true, rows: 2, max: 240 },
   ],
   nameOf: (x) => L(x.name),
-  blank: () => ({ name: { en: "", ar: "" }, type: PARTNER_TYPES[0], logo: "", url: "" }),
+  blank: (first) => ({ name: { en: "", ar: "" }, type: first("partner"), logo: "", url: "" }),
   fields: [
     { k: "name", type: "bi", label: "pt.f.name", req: true, max: 60 },
-    { k: "type", type: "select", label: "pt.f.type", opts: opts("partner", PARTNER_TYPES) },
+    { k: "type", type: "select", label: "pt.f.type", list: "partner" },
     { k: "url", type: "url", label: "gc.f.url", max: 200 },
     { k: "logo", type: "picture", label: "gc.f.logo", logo: true, hint: "pt.f.logoHint" },
   ],
-  card: (x, i, t) => (
+  card: (x, i, t, label) => (
     <>
       <Logo src={x.logo} name={L(x.name)} />
-      <p className={kicker}>{t(`opts.partner.${x.type}`)}</p>
+      <p className={kicker}>{label("partner", x.type)}</p>
       <h3 className={cardTitle}>{L(x.name)}</h3>
       <LinkLine url={x.url} />
     </>
@@ -179,12 +175,12 @@ export const GALLERY = {
     { k: "hint", type: "bi", label: "pv.f.hint", max: 120 },
   ],
   nameOf: (x) => L(x.title),
-  blank: () => ({ media: { type: "photo", src: "", url: "" }, title: { en: "", ar: "" }, album: ALBUMS[0] }),
+  blank: (first) => ({ media: { type: "photo", src: "", url: "" }, title: { en: "", ar: "" }, album: first("album") }),
   actions: (props) => <GalleryActions {...props} />,
   fields: [
     { k: "media.type", type: "select", label: "media.type", opts: (t) => [["photo", t("media.photo")], ["video", t("media.video")]] },
     { type: "custom", render: (p) => <VideoFromLibrary {...p} /> },
-    { k: "album", type: "select", label: "pv.f.album", opts: opts("album", ALBUMS) },
+    { k: "album", type: "select", label: "pv.f.album", list: "album" },
     { k: "media.src", type: "picture", label: "media.picture", req: true },
     {
       k: "media.url",
@@ -198,7 +194,7 @@ export const GALLERY = {
     { k: "title", type: "bi", label: "pv.f.title", req: true, max: 90 },
   ],
   filter: (x, f) => (!f.type || f.type === "all" || x.data.media?.type === f.type) && (!f.album || x.data.album === f.album),
-  tools: ({ items, filters, setFilters, t }) => {
+  tools: ({ items, filters, setFilters, t, label, listItems }) => {
     const count = (type) => items.filter((x) => type === "all" || x.data.media?.type === type).length;
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -211,16 +207,16 @@ export const GALLERY = {
         <div className="flex-1" />
         <Select value={filters.album ?? ""} onChange={(e) => setFilters((f) => ({ ...f, album: e.target.value }))} aria-label={t("pv.f.album")} className="h-10 w-auto">
           <option value="">{t("pv.albumAll")}</option>
-          {ALBUMS.map((a) => (
+          {listItems("album").map(({ code: a }) => (
             <option key={a} value={a}>
-              {t(`opts.album.${a}`)}
+              {label("album", a)}
             </option>
           ))}
         </Select>
       </div>
     );
   },
-  card: (x, i, t) => (
+  card: (x, i, t, label) => (
     <>
       <span className="relative -mx-[18px] -mt-[18px] mb-1 block aspect-[4/3] overflow-hidden bg-surface-3">
         {pictureUrl(x.media?.thumb || x.media?.src) && (
@@ -235,18 +231,18 @@ export const GALLERY = {
           </span>
         )}
       </span>
-      <p className={kicker}>{t(`opts.album.${x.album}`)}</p>
+      <p className={kicker}>{label("album", x.album)}</p>
       <h3 className="text-[0.98rem] font-semibold text-ink">{L(x.title)}</h3>
     </>
   ),
 };
 
 /** Photos and Videos' add buttons: photos chosen from the Saved Gallery (several at once), or a video */
-function GalleryActions({ items, filters, setEditing, disabled }) {
+function GalleryActions({ items, filters, setEditing, disabled, first }) {
   const t = useTranslations("siteContent");
   const errorMessage = useErrorMessage();
   const create = useItemChange("gallery", (data) => siteContentService.createItem("gallery", { data, isVisible: true }));
-  const album = filters.album || ALBUMS[0];
+  const album = filters.album || first("album");
   const addPhotos = async (picked) => {
     let n = 0;
     for (const m of picked) {

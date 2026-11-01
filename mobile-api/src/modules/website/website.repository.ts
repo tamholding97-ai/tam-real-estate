@@ -77,7 +77,7 @@ export interface PropertyRequestRow {
   property_slug: string;
   property_name: string;
   preferred_date: string | null;
-  time_slot: "morning" | "afternoon" | "evening" | null;
+  time_slot: string | null;
   message: string | null;
   stage: string;
   created_at: Date;

@@ -2,6 +2,7 @@ import type { Locale } from "@/config/constants";
 import { db, isUniqueViolation, queryOne, queryRows, withTransaction } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { websiteAsset, websitePage } from "@/lib/website";
+import { assertInList, firstChoice } from "@/modules/lists/lists";
 import { isUuid } from "@/utils/validation";
 import type { CreateListingBody, UpdateListingBody } from "./properties.validation";
 
@@ -142,11 +143,12 @@ export async function getListing(id: string, locale: Locale) {
 /** A new listing: hidden, last in "Recommended", the rest is filled on its page. */
 export async function addListing(input: CreateListingBody, userId: string, locale: Locale) {
   try {
+    // Starts with the first location and property type of the drop-down lists
     const row = await queryOne<{ id: string }>(
       `INSERT INTO listings (slug, name_en, name_ar, location, types, purposes, created_by, updated_by, sort_order)
-       VALUES ($1, $2, $3, 'doha', '{apartment}', '{rent}', $4, $4, (SELECT COALESCE(max(sort_order), 0) + 10 FROM listings))
+       VALUES ($1, $2, $3, $5, ARRAY[$6], '{rent}', $4, $4, (SELECT COALESCE(max(sort_order), 0) + 10 FROM listings))
        RETURNING id`,
-      [input.slug, input.nameEn, input.nameAr, userId],
+      [input.slug, input.nameEn, input.nameAr, userId, await firstChoice("loc"), await firstChoice("ptype")],
     );
     return presentListing(await findListing(row!.id), locale);
   } catch (error) {
@@ -195,6 +197,9 @@ export async function editListing(id: string, changes: UpdateListingBody, userId
   if (bedsMin != null && bedsMax != null && bedsMax < bedsMin) {
     throw new AppError("VALIDATION_ERROR", "Bedrooms to can't be less than bedrooms from");
   }
+  await assertInList("loc", [changes.location], "Location", [before.location]);
+  await assertInList("ptype", changes.types ?? [], "Property type", before.types);
+  await assertInList("amen", changes.amenities ?? [], "Amenity", before.amenities);
   if (changes.projectId && !(await queryOne(`SELECT 1 FROM projects WHERE id = $1`, [changes.projectId]))) {
     throw new AppError("PROJECT_NOT_FOUND", "Project not found");
   }

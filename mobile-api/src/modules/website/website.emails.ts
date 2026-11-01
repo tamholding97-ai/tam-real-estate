@@ -5,8 +5,6 @@ import { escapeHtml, sendMail, type Mail } from "@/lib/mailer";
 // Emails to the TAM team (LEADS_EMAIL_TO, brief: info@tam.com.qa) about what visitors send from the
 // website. Always in English: they go to the office inbox.
 
-const SLOTS: Record<string, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
-
 function build(subject: string, intro: string, rows: [string, string | null | undefined][]): Mail {
   const shown = rows.filter(([, v]) => v);
   const text = `${intro}\n\n${shown.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n— ${APP_NAME.en} website`;
@@ -27,6 +25,7 @@ export function sendRequestEmail(input: {
   kind: "viewing" | "enquiry";
   propertyName: string;
   preferredDate: string | null;
+  /** The viewing time's English label */
   timeSlot: string | null;
   message: string | null;
   member: { name: string; email: string | null; phone: string | null };
@@ -37,7 +36,7 @@ export function sendRequestEmail(input: {
       ["Reference", input.ref],
       ["Property", input.propertyName],
       ["Date", input.preferredDate],
-      ["Time", input.timeSlot ? SLOTS[input.timeSlot] : null],
+      ["Time", input.timeSlot],
       ["Name", input.member.name],
       ["Email", input.member.email],
       ["Phone", input.member.phone],

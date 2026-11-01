@@ -26,7 +26,7 @@ import {
 } from "./website.repository";
 import { startWebsiteSession } from "./website.session";
 import { sendDownloadEmail, sendRequestEmail } from "./website.emails";
-import { findVisibleListing } from "./website.listings";
+import { findTimeSlot, findVisibleListing } from "./website.listings";
 import type { DocumentDownloadBody, PropertyRequestBody, WebsiteLoginBody, WebsiteRegisterBody } from "./website.validation";
 
 /** Brief §3: 8 wrong passwords in a row lock sign-in for 10 minutes. */
@@ -147,6 +147,9 @@ export async function createPropertyRequest(memberId: string, input: PropertyReq
     if (!valid) throw new AppError("VALIDATION_ERROR", "preferredDate: Invalid date");
     if (input.preferredDate < todayInBusinessZone()) throw new AppError("DATE_IN_PAST", "Choose today or a later date.");
   }
+  // The viewing times are a drop-down list edited in the dashboard: only the ones turned on
+  const slot = input.kind === "viewing" ? await findTimeSlot(input.timeSlot) : null;
+  if (input.kind === "viewing" && !slot) throw new AppError("VALIDATION_ERROR", "timeSlot: Choose a time of day");
   const member = await findWebsiteProfile(memberId);
   if (!member) throw Errors.tokenInvalid();
   // Only properties on the website now; the name is kept as the website showed it in English
@@ -172,7 +175,7 @@ export async function createPropertyRequest(memberId: string, input: PropertyReq
     kind: row.kind,
     propertyName: row.property_name,
     preferredDate: row.preferred_date,
-    timeSlot: row.time_slot,
+    timeSlot: slot?.label_en ?? null,
     message: row.message,
     member,
   });

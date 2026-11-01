@@ -113,10 +113,15 @@ The prototype file for each page is in brackets. The data each page needs is sho
      unused (never the website's own photos).
    - "Choose from Saved Gallery" in every picture field, the article and document covers, the listing photos, and
      Photos and Videos ("Add photos", and a video from the gallery).
-10. **Drop-down lists** (`lists.js`):
+10. **Drop-down lists** (`lists.js`), done: migration `011_lists` (the request columns' fixed sets became a format
+    check), seed `010_lists`, API `/api/v1/lists` (`dashboard-api/src/modules/lists`):
     - Property types, locations, amenities, viewing times, interests, blog categories, sectors, partner types,
       albums and outcomes.
-    - Each item has a code, English, Arabic and on/off, with how often it's used.
+    - Each item has a code, English, Arabic and on/off, with how often it's used; a used choice can only be
+      turned off. A new choice's code comes from its English label.
+    - The dashboard's forms and labels read them (listings, articles, Group Companies, Partners, Photos and
+      Videos, inquiries, overview); the APIs check every code against them, including the website's viewing
+      time. The website's own filters and contact form read them from Phase 4.
 11. **Admin team** (`pages/admin-team.js`):
     - The base's Admins, Roles and Permissions in the prototype's layout.
     - The prototype's permission areas (`PERMS` in `js/core.js`): inquiries, chat, clients, properties, content,
