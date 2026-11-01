@@ -1,0 +1,435 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: components only reference these names, so palette changes happen here. The values
+ * are the dashboard prototype's (prototype/dashboard/css/theme.css): the ice background, white panels,
+ * the navy side menu, navy #094A6A and teal #12B4C9. Not "inline", so the dark theme below can switch
+ * them at runtime.
+ */
+@theme {
+  --color-ink: #06304a;            /* primary text */
+  --color-ink-2: #2d4d60;          /* secondary text that still reads as text (labels) */
+  --color-muted: #587284;          /* hints, meta */
+  --color-paper: #e7f0f5;          /* the ice background */
+  --color-topbar: rgb(231 240 245 / 0.86);
+  --color-surface: #ffffff;        /* panels */
+  --color-surface-2: #f4f8fb;      /* table heads, read-only fields */
+  --color-surface-3: #eaf2f7;      /* tracks, neutral pills */
+  --color-line: rgb(9 74 106 / 0.12);
+  --color-line-2: rgb(9 74 106 / 0.26); /* field borders */
+
+  --color-brand: #094a6a;          /* navy: actions, active states */
+  --color-brand-strong: #073b55;
+  --color-brand-soft: #e1edf3;
+  --color-brand-bright: #0d5476;
+  --color-on-brand: #ffffff;       /* text on a brand fill */
+
+  --color-gold: #12b4c9;           /* teal: badges, dots, focus */
+  --color-gold-bright: #4dc7d7;
+  --color-gold-soft: #ddf3f6;
+  --color-gold-ink: #0a7c90;       /* teal text on light grounds */
+  --color-on-gold: #04243a;
+
+  --color-violet: #5646b0;
+  --color-violet-soft: #ece9fa;
+  /* The prototype's accent (links, "more" arrows, the contacted status) and the two chart series */
+  --color-accent: #094a6a;
+  --color-accent-soft: #e1edf3;
+  --color-chart-a: #094a6a;
+  --color-chart-b: #12b4c9;
+  --color-grid: rgb(9 74 106 / 0.08);
+
+  /* The side menu */
+  --color-rail: #08324c;
+  --color-rail-2: #0b3d5a;
+  --color-rail-ink: #eaf6fa;
+  --color-rail-ink-2: rgb(234 246 250 / 0.66);
+  --color-rail-line: rgb(234 246 250 / 0.12);
+  --color-rail-hover: rgb(234 246 250 / 0.08);
+  --color-rail-pill: #ffffff;
+  --color-rail-pill-ink: #08324c;
+  /* kept for older class names */
+  --color-sidebar-from: #0b3d5a;
+  --color-sidebar-to: #08324c;
+
+  --color-danger: #a8323a;
+  --color-danger-soft: #f8e3e4;
+  --color-success: #17785a;
+  --color-success-soft: #e0f2ea;
+  --color-warning: #94570a;
+  --color-warning-soft: #fbeed6;
+
+  --font-sans: var(--font-jost), var(--font-plex-arabic), "Segoe UI", system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-jost), "Segoe UI", Tahoma, sans-serif;
+  --font-display: var(--font-marcellus), Georgia, "Times New Roman", serif;
+
+  --radius-panel: 20px;
+  --radius-control: 14px;
+
+  --shadow-panel: 0 24px 50px -40px rgb(6 48 74 / 0.55), 0 1px 2px rgb(6 48 74 / 0.05);
+  --shadow-float: 0 40px 90px -40px rgb(3 26 40 / 0.6), 0 2px 8px rgb(3 26 40 / 0.06);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* `rail:` - wide enough for the side menu to stay open beside the page (the prototype's 1180px) */
+  --breakpoint-rail: 73.8rem;
+}
+
+/* Not colours Tailwind needs to know: gradients and the scrim */
+:root {
+  --btn-sweep: linear-gradient(100deg, #0b5c80 0%, #12a6bd 55%, #3f86d6 100%);
+  --prism-light: linear-gradient(90deg, #7fe0ee 0%, #bdebf2 26%, #f4e2b8 50%, #efc3d3 72%, #a9c3f5 100%);
+  --prism-ink: linear-gradient(100deg, #094a6a 0%, #1592ab 34%, #4d7fd6 64%, #094a6a 100%);
+  --band: linear-gradient(125deg, #08324c 0%, #0b3d5a 50%, #0d5476 100%);
+  --bg-glow: rgb(127 224 238 / 0.22);
+  --scrim: rgb(3 26 40 / 0.42);
+}
+
+/* Dark theme: chosen in the top bar (data-theme="dark"), or the computer's setting when nothing was
+   chosen (no data-theme). data-theme="light" keeps it light (also when dark mode is off for the project).
+   The two blocks below are the same values. */
+:root[data-theme="dark"] {
+  --color-ink: #eaf6fa;
+  --color-ink-2: #b9cedb;
+  --color-muted: #8aa6b8;
+  --color-paper: #04182a;
+  --color-topbar: rgb(4 24 42 / 0.86);
+  --color-surface: #0a2539;
+  --color-surface-2: #0d2c43;
+  --color-surface-3: #11344e;
+  --color-line: rgb(186 222 240 / 0.12);
+  --color-line-2: rgb(186 222 240 / 0.24);
+  --color-brand: #eaf6fa;
+  --color-brand-strong: #ffffff;
+  --color-brand-soft: rgb(134 216 230 / 0.12);
+  --color-brand-bright: #115c84;
+  --color-on-brand: #08324c;
+  --color-gold: #2cc4d8;
+  --color-gold-soft: rgb(44 196 216 / 0.14);
+  --color-gold-ink: #6ad6e5;
+  --color-violet: #b0a4f7;
+  --color-violet-soft: rgb(176 164 247 / 0.15);
+  --color-accent: #86d8e6;
+  --color-accent-soft: rgb(134 216 230 / 0.12);
+  --color-chart-a: #86d8e6;
+  --color-chart-b: #3e8fd6;
+  --color-grid: rgb(186 222 240 / 0.09);
+  --color-rail: #021220;
+  --color-rail-2: #061d31;
+  --color-rail-ink-2: rgb(234 246 250 / 0.62);
+  --color-rail-line: rgb(234 246 250 / 0.1);
+  --color-rail-hover: rgb(234 246 250 / 0.07);
+  --color-rail-pill: #eaf6fa;
+  --color-sidebar-from: #061d31;
+  --color-sidebar-to: #021220;
+  --color-danger: #f28e96;
+  --color-danger-soft: rgb(242 142 150 / 0.14);
+  --color-success: #62d3a6;
+  --color-success-soft: rgb(98 211 166 / 0.13);
+  --color-warning: #f2ba5a;
+  --color-warning-soft: rgb(242 186 90 / 0.14);
+  --shadow-panel: 0 24px 50px -36px rgb(0 0 0 / 0.8), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 40px 90px -40px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.4);
+  --btn-sweep: linear-gradient(90deg, #7fe0ee 0%, #bdebf2 30%, #f4e2b8 55%, #efc3d3 78%, #a9c3f5 100%);
+  --band: linear-gradient(125deg, #0a3550 0%, #0d4566 50%, #115c84 100%);
+  --bg-glow: rgb(18 180 201 / 0.1);
+  --scrim: rgb(0 8 16 / 0.62);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-ink: #eaf6fa;
+    --color-ink-2: #b9cedb;
+    --color-muted: #8aa6b8;
+    --color-paper: #04182a;
+    --color-topbar: rgb(4 24 42 / 0.86);
+    --color-surface: #0a2539;
+    --color-surface-2: #0d2c43;
+    --color-surface-3: #11344e;
+    --color-line: rgb(186 222 240 / 0.12);
+    --color-line-2: rgb(186 222 240 / 0.24);
+    --color-brand: #eaf6fa;
+    --color-brand-strong: #ffffff;
+    --color-brand-soft: rgb(134 216 230 / 0.12);
+    --color-brand-bright: #115c84;
+    --color-on-brand: #08324c;
+    --color-gold: #2cc4d8;
+    --color-gold-soft: rgb(44 196 216 / 0.14);
+    --color-gold-ink: #6ad6e5;
+    --color-violet: #b0a4f7;
+    --color-violet-soft: rgb(176 164 247 / 0.15);
+    --color-accent: #86d8e6;
+    --color-accent-soft: rgb(134 216 230 / 0.12);
+    --color-chart-a: #86d8e6;
+    --color-chart-b: #3e8fd6;
+    --color-grid: rgb(186 222 240 / 0.09);
+    --color-rail: #021220;
+    --color-rail-2: #061d31;
+    --color-rail-ink-2: rgb(234 246 250 / 0.62);
+    --color-rail-line: rgb(234 246 250 / 0.1);
+    --color-rail-hover: rgb(234 246 250 / 0.07);
+    --color-rail-pill: #eaf6fa;
+    --color-sidebar-from: #061d31;
+    --color-sidebar-to: #021220;
+    --color-danger: #f28e96;
+    --color-danger-soft: rgb(242 142 150 / 0.14);
+    --color-success: #62d3a6;
+    --color-success-soft: rgb(98 211 166 / 0.13);
+    --color-warning: #f2ba5a;
+    --color-warning-soft: rgb(242 186 90 / 0.14);
+    --shadow-panel: 0 24px 50px -36px rgb(0 0 0 / 0.8), 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-float: 0 40px 90px -40px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.4);
+    --btn-sweep: linear-gradient(90deg, #7fe0ee 0%, #bdebf2 30%, #f4e2b8 55%, #efc3d3 78%, #a9c3f5 100%);
+    --band: linear-gradient(125deg, #0a3550 0%, #0d4566 50%, #115c84 100%);
+    --bg-glow: rgb(18 180 201 / 0.1);
+    --scrim: rgb(0 8 16 / 0.62);
+    color-scheme: dark;
+  }
+}
+
+/* Arabic: IBM Plex Sans Arabic for text, Reem Kufi for headings */
+html[lang="ar"] {
+  --font-display: var(--font-reem-kufi), var(--font-plex-arabic), Tahoma, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans text-[14px] leading-6;
+  }
+  html[lang="ar"] body {
+    font-family: var(--font-arabic);
+  }
+  /* Arabic letters are joined: spacing them apart breaks the words */
+  html[lang="ar"] * {
+    letter-spacing: 0 !important;
+  }
+  ::selection {
+    background: rgb(18 180 201 / 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  /* Everything clickable shows a pointer (Tailwind v4 leaves buttons with the default arrow) */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  a[href],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="date"],
+  input[type="file"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-brand);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Display headings: Marcellus in English, Reem Kufi (heavier, taller lines) in Arabic */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  html[lang="ar"] .font-display {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  /* Small uppercase labels (field labels, table heads, menu sections) */
+  .caps {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  html[lang="ar"] .caps {
+    font-size: 0.85rem;
+    text-transform: none;
+  }
+  /* The pill above a page title, with the teal dot */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.42em 1em 0.42em 0.8em;
+    border-radius: 999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 10px 22px -16px rgb(6 48 74 / 0.45);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  html[lang="ar"] .eyebrow {
+    font-size: 0.84rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-gold);
+    box-shadow: 0 0 0 3px rgb(18 180 201 / 0.2);
+  }
+  /* The solid button's gradient sweep on hover (from the reading start) */
+  .btn-sweep {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .btn-sweep::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn-sweep);
+    transform: translateX(-101%);
+    transition: transform 0.6s var(--ease-soft);
+  }
+  [dir="rtl"] .btn-sweep::before {
+    transform: translateX(101%);
+  }
+  .btn-sweep:hover::before {
+    transform: none;
+  }
+  /* The prism hairline along the top of the side menu and the band tiles */
+  .prism-top::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--prism-light);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .bg-band {
+    background: var(--band);
+  }
+  .text-prism {
+    background: var(--prism-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-scrim {
+    background: var(--scrim);
+  }
+  /* The ice background's soft teal glow (sign-in) */
+  .bg-glow {
+    background: radial-gradient(70% 60% at 30% 20%, var(--bg-glow), transparent 70%), var(--color-paper);
+  }
+  /* Logos: the navy one on light, the white one on dark */
+  .logo-dark {
+    display: none;
+  }
+  :root[data-theme="dark"] .logo-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .logo-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .logo-light {
+      display: none;
+    }
+    :root:not([data-theme]) .logo-dark {
+      display: block;
+    }
+  }
+  .animate-rise {
+    animation: rise 0.8s var(--ease-soft) both;
+  }
+  /* backwards, not both: a transform left on <main> after the fade would hold every fixed dialog inside it */
+  .animate-view {
+    animation: view-in 0.5s var(--ease-soft) backwards;
+  }
+  .animate-slow-zoom {
+    animation: slow-zoom 22s var(--ease-soft) both;
+  }
+  /* The side drawer slides in from the end edge (the left in Arabic) */
+  .animate-drawer {
+    animation: drawer-in 0.5s var(--ease-soft) backwards;
+  }
+  [dir="rtl"] .animate-drawer {
+    animation-name: drawer-in-rtl;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0.001;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(104%);
+  }
+}
+@keyframes drawer-in-rtl {
+  from {
+    transform: translateX(-104%);
+  }
+}
+@keyframes slow-zoom {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1.01);
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rail-line) transparent;
+  }
+  /* Still scrolls (wheel, touch, keyboard), without a scrollbar: e.g. a row of tabs */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
