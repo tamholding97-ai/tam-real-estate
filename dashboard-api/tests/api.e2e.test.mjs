@@ -266,6 +266,27 @@ describe("properties", () => {
   });
 });
 
+describe("blog", () => {
+  test("an article added, featured, hidden and deleted; one article stays featured", async () => {
+    const before = data(await call("GET", "/api/v1/website/articles", { token }));
+    const body = { category: "projects", titleEn: `Test article ${unique()}`, titleAr: "مقال تجريبي", excerptEn: "Short", excerptAr: "قصير", bodyEn: "## Hello\n\nText", bodyAr: "نص" };
+    expectError(await call("POST", "/api/v1/website/articles", { token, body: { ...body, category: "sports" } }), 400, "VALIDATION_ERROR");
+    const a = data(await call("POST", "/api/v1/website/articles", { token, body: { ...body, isFeatured: true } }), 201);
+    assert.match(a.slug, /^test-article-/);
+    assert.equal(a.isFeatured, true);
+    const list = data(await call("GET", "/api/v1/website/articles", { token }));
+    assert.equal(list.filter((x) => x.isFeatured).length, 1);
+    assert.equal(list[0].id, a.id);
+    assert.equal(data(await call("PATCH", `/api/v1/website/articles/${a.id}`, { token, body: { isVisible: false, readMinutes: 5 } })).readMinutes, 5);
+    data(await call("DELETE", `/api/v1/website/articles/${a.id}`, { token }));
+    expectError(await call("GET", `/api/v1/website/articles/${a.id}`, { token }), 400, "ARTICLE_NOT_FOUND");
+    // The one featured before is featured again when it was the newest shown
+    const after = data(await call("GET", "/api/v1/website/articles", { token }));
+    assert.equal(after.length, before.length);
+    assert.equal(after.filter((x) => x.isFeatured).length, before.length ? 1 : 0);
+  });
+});
+
 describe("company profiles", () => {
   // Multipart: a file and, when adding, the fields as JSON
   async function upload(method, path, { name, body, data }) {

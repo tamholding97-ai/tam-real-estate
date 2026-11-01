@@ -399,6 +399,20 @@ const ROUTES: RouteDoc[] = [
   { method: "delete", path: "/api/v1/website/listings/{id}", tag: "Website", access: "website.content", summary: "Delete a property (its requests stay)" },
   { method: "put", path: "/api/v1/website/listings/order", tag: "Website", access: "website.content", summary: "Recommended order", body: { ids: ["…"] } },
 
+  // ---------------------------------------------------------------- blog
+  { method: "get", path: "/api/v1/website/articles", tag: "Website", access: "website.content", summary: "Blog articles, the featured one first" },
+  {
+    method: "post",
+    path: "/api/v1/website/articles",
+    tag: "Website",
+    access: "website.content",
+    summary: "Add an article (the address is made from the English title)",
+    body: { category: "projects", titleEn: "…", titleAr: "…", excerptEn: "…", excerptAr: "…", bodyEn: "…", bodyAr: "…", readMinutes: 3 },
+  },
+  { method: "get", path: "/api/v1/website/articles/{id}", tag: "Website", access: "website.content", summary: "An article" },
+  { method: "patch", path: "/api/v1/website/articles/{id}", tag: "Website", access: "website.content", summary: "Edit an article (featuring one un-features the other)", body: { isFeatured: true } },
+  { method: "delete", path: "/api/v1/website/articles/{id}", tag: "Website", access: "website.content", summary: "Delete an article" },
+
   // ---------------------------------------------------------------- company profiles
   { method: "get", path: "/api/v1/website/documents", tag: "Website", access: "website.content", summary: "Company Profile documents, in order, with download counts" },
   { method: "post", path: "/api/v1/website/documents", tag: "Website", access: "website.content", summary: "Add a document (multipart: file, and the fields as JSON in data)" },

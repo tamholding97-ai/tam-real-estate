@@ -86,13 +86,14 @@ The prototype file for each page is in brackets. The data each page needs is sho
    - Documents: title, short name, description, type, size, pages, file, cover, on/off and replace.
    - Who downloaded them, with export.
    - Data: `website_documents` and `document_requests` already exist.
-6. **Live chat** (`pages/chat.js`):
+6. **Live chat** (`pages/chat.js`), built last, after 13:
    - Website visitors and the team: waiting, active and closed chats, assign, quick replies, and turning a chat
      into an inquiry.
    - Chat settings: on/off, working hours only, welcome and offline messages.
    - Needs a chat box on the website and live updates (Server-Sent Events or WebSocket on the VPS, plus its nginx
      settings).
-7. **Blog** (`pages/blog.js`): articles, the editor, cover, featured, draft or published, preview, and categories
+7. **Blog** (`pages/blog.js`), done: migration `008_articles`, seed `007_articles` (the website's three articles; the
+   categories are fixed until the drop-down lists in 10). The website reads them from Phase 4: articles, the editor, cover, featured, draft or published, preview, and categories
    from the drop-down lists.
 8. **Website sections** (`website-forms.js`, `pages/website-sections.js`):
    - One shared engine for settings-style forms and list pages, as in the prototype.

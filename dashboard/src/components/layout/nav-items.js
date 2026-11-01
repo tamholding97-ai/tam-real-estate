@@ -61,7 +61,7 @@ export const NAV_GROUPS = [
       { key: "aboutGroup", href: "/about-group", icon: Info, permission: "website.content", soon: true },
       { key: "groupCompanies", href: "/group-companies", icon: Layers, permission: "website.content", soon: true },
       { key: "fieldsOfWork", href: "/fields-of-work", icon: Palette, permission: "website.content", soon: true },
-      { key: "articles", href: "/articles", icon: Newspaper, permission: "website.content", soon: true },
+      { key: "articles", href: "/articles", icon: Newspaper, permission: "website.content" },
       { key: "partners", href: "/partners", icon: Handshake, permission: "website.content", soon: true },
       { key: "photosVideos", href: "/photos-videos", icon: Images, permission: "website.content", soon: true },
       { key: "companyProfiles", href: "/company-profiles", icon: FileText, permission: "website.content" },

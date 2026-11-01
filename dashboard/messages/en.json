@@ -97,7 +97,8 @@
     "closeMenu": "Close menu",
     "language": "Language",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "delete": "Delete"
   },
   "auth": {
     "title": "TAM Real Estate dashboard",
@@ -1986,7 +1987,7 @@
     "edit": "Edit document",
     "editLabel": "Edit {name}",
     "added": "Document added",
-    "saved": "Saved. The website shows the change.",
+    "saved": "Document saved",
     "deleted": "Document deleted",
     "deleteTitle": "Delete “{name}”?",
     "deleteText": "It will be removed from the website. Its download history stays.",
@@ -2046,6 +2047,58 @@
       "email": "Email address",
       "phone": "Phone number",
       "others": "Other downloads ({n})"
+    }
+  },
+  "blog": {
+    "title": "Articles",
+    "description": "The blog on tam.com.qa: news and guides in English and Arabic.",
+    "add": "Add article",
+    "new": "New article",
+    "edit": "Edit",
+    "editLabel": "Edit {name}",
+    "back": "All articles",
+    "empty": "No articles yet",
+    "loadFailed": "Couldn't load the articles",
+    "notFound": "This article isn't on the website anymore",
+    "published": "Published",
+    "hidden": "Hidden",
+    "featured": "Featured",
+    "readMin": "{n, plural, one {# min read} other {# min read}}",
+    "updated": "Updated {when}",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "It disappears from the website’s blog.",
+    "deleteLabel": "Delete {name}",
+    "deleted": "Article deleted",
+    "saved": "Article saved",
+    "added": "Article added",
+    "required": "Fill in the title, summary and article in English and Arabic.",
+    "unsaved": "Unsaved changes",
+    "clean": "All changes saved",
+    "save": "Save article",
+    "categories": {
+      "projects": "Projects",
+      "management": "Property Management",
+      "marketing": "Marketing & Advisory"
+    },
+    "f": {
+      "title": "Title",
+      "category": "Category",
+      "read": "Read time (minutes)",
+      "excerpt": "Summary",
+      "excerptHint": "On the blog’s cards, under the title",
+      "body": "Article",
+      "bodyHint": "Leave a blank line between paragraphs. Start a line with “## ” for a heading.",
+      "preview": "Preview",
+      "hidePreview": "Hide preview",
+      "cover": "Cover photo",
+      "coverHint": "On the card and at the top of the article",
+      "featuredLabel": "Featured article",
+      "featuredHint": "Shown large at the top of the blog. Only one article is featured.",
+      "visible": "Show on the website",
+      "visibleHint": "Hidden articles stay saved",
+      "address": "Web address",
+      "en": "English",
+      "ar": "Arabic"
     }
   }
 }

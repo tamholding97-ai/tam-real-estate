@@ -24,5 +24,7 @@ export const OWNERS: Record<string, OwnerRule> = {
   // A website listing's photos (their order and which are shown are kept on the listing)
   listing: { table: "listings", folder: "listings", permission: "website.content", purposes: { gallery: { max: 60 } } },
   // A Company Profile document's cover picture (its address is kept on the document)
+  // A blog article's cover (its address is kept on the article)
+  article: { table: "articles", folder: "articles", permission: "website.content", purposes: { cover: { single: true } } },
   document: { table: "website_documents", folder: "documents", permission: "website.content", purposes: { cover: { single: true } } },
 };
