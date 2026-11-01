@@ -2100,5 +2100,310 @@
       "en": "English",
       "ar": "Arabic"
     }
+  },
+  "siteContent": {
+    "sd": {
+      "eyebrow": "Website content",
+      "title": "Site details",
+      "sub": "Contact details, working days, social links and the numbers band that appear across the website.",
+      "contact": "Contact",
+      "contactHint": "Used in the Contact section, the footer and every property page.",
+      "phone": "Phone as shown",
+      "wa": "WhatsApp number",
+      "waHint": "Country code and number, digits only. Every WhatsApp button uses it.",
+      "email": "Email",
+      "office": "Office",
+      "hours": "Working days",
+      "social": "Social media",
+      "socialHint": "The Follow Us links in the footer.",
+      "links": "Our Links page",
+      "stats": "Numbers band",
+      "statsHint": "The numbers band on the home page, up to four figures.",
+      "statsWarn": "The About section says “Est. 2026”. Check that the years figure matches before launch.",
+      "value": "Number",
+      "prefix": "Prefix",
+      "label": "Label",
+      "saved": "Site details saved",
+      "undo": "Discard changes",
+      "export": "Export site details",
+      "v": {
+        "wa": "Enter the WhatsApp number as digits only, starting with 974.",
+        "email": "Enter a valid email address.",
+        "url": "Links must start with https://"
+      }
+    },
+    "ld": {
+      "sectionText": "Section text on the website",
+      "editText": "Edit section text",
+      "textHint": "The heading and intro shown above this section on the website.",
+      "f": {
+        "eyebrow": "Small label above the title",
+        "title": "Title",
+        "lead": "Intro text",
+        "show": "Show on the website"
+      },
+      "added": "{name} added",
+      "editTitle": "Edit {name}",
+      "delQ": "Delete {name}? It will be removed from the website.",
+      "deleted": "{name} deleted",
+      "shownT": "{name} is shown on the website",
+      "hiddenT": "{name} is hidden from the website"
+    },
+    "gs": {
+      "title": "General Settings",
+      "sub": "The website’s name, logo, home page banner, search listing and status. Super Admin only.",
+      "saved": "General settings saved",
+      "export": "Export settings",
+      "maintOn": "Maintenance mode is on. Visitors see the maintenance message instead of the website.",
+      "s": {
+        "identity": "Name and logo",
+        "identityHint": "Shown in the header, the footer and the browser tab.",
+        "home": "Home page banner",
+        "homeHint": "The first thing visitors see.",
+        "seo": "Search engines and sharing",
+        "seoHint": "How the website looks on Google and when its link is shared.",
+        "lang": "Languages",
+        "notify": "Notifications",
+        "status": "Website status"
+      },
+      "f": {
+        "name": "Company name",
+        "tagline": "Tagline",
+        "logo": "Logo",
+        "logoWhite": "Logo for dark backgrounds",
+        "logoWhiteHint": "Used over the home page photo and in the footer.",
+        "heroEyebrow": "Small label above the title",
+        "heroTitle": "Title",
+        "heroLead": "Intro text",
+        "seoTitle": "Page title",
+        "seoTitleHint": "Keep it to about 60 characters.",
+        "seoDesc": "Description",
+        "seoDescHint": "One or two sentences, about 160 characters.",
+        "shareImg": "Sharing image",
+        "shareImgHint": "Shown when the website link is shared on WhatsApp or social media.",
+        "defLang": "Default language",
+        "defLangHint": "The language a first-time visitor sees.",
+        "langSwitch": "Show the English / Arabic switch",
+        "langSwitchHint": "Lets visitors change the website language.",
+        "notifyEmail": "Send new requests to",
+        "notifyEmailHint": "An email goes here for every new inquiry, chat and download.",
+        "maint": "Maintenance mode",
+        "maintHint": "Hides the website and shows the message below instead.",
+        "maintMsg": "Maintenance message"
+      },
+      "addStat": "Add figure",
+      "stat": "Figure {n}"
+    },
+    "ab": {
+      "title": "About the Group",
+      "sub": "The About section of the website: who TAM is, where it started and what it stands for.",
+      "saved": "About section saved",
+      "export": "Export section",
+      "s": {
+        "head": "Heading",
+        "headHint": "The top of the section.",
+        "founded": "Founded",
+        "foundedHint": "The badge on the section photo.",
+        "text": "Text",
+        "values": "Values",
+        "valuesHint": "Up to six, each with an icon.",
+        "photo": "Photo"
+      },
+      "f": {
+        "eyebrow": "Small label above the title",
+        "title": "Title",
+        "motto": "Motto",
+        "year": "Year founded",
+        "place": "Place",
+        "p1": "First paragraph",
+        "p2": "Second paragraph",
+        "p2Hint": "Shown when a visitor presses “Learn More About Us”.",
+        "values": "Values",
+        "vTitle": "Value",
+        "vText": "Short description",
+        "img": "Section photo"
+      },
+      "v": {
+        "year": "Enter a year between 1900 and 2100.",
+        "values": "Add at least one value."
+      },
+      "addValue": "Add value",
+      "value": "Value {n}"
+    },
+    "icn": {
+      "bond": "Linked rings",
+      "gem": "Diamond",
+      "grow": "Rising line",
+      "shield": "Shield",
+      "users": "People",
+      "key": "Key",
+      "chart": "Chart",
+      "home": "House",
+      "design": "Design",
+      "mega": "Megaphone"
+    },
+    "ct": {
+      "title": "Contact & Working Hours",
+      "sub": "Phone, WhatsApp, email, office address and opening hours, as shown on the website.",
+      "saved": "Contact details saved",
+      "export": "Export details",
+      "f": {
+        "map": "Google Maps link",
+        "mapHint": "Adds a directions button to the Contact section.",
+        "days": "Working days, as written on the website",
+        "daysHint": "For example “Sat - Thu”.",
+        "time": "Hours, as written on the website"
+      },
+      "s": {
+        "hours": "Working hours",
+        "hoursHint": "Office days and times. Viewings can’t be booked on closed days."
+      },
+      "gen": "Write the text from the table",
+      "genDone": "Text updated from the table",
+      "mismatch": "The working days and hours written below don’t match the table any more. Press “Write the text from the table”, or edit the text yourself.",
+      "v": {
+        "time": "Set an opening time that comes before the closing time.",
+        "open": "Keep at least one day open."
+      }
+    },
+    "hr": {
+      "week": "Weekly hours",
+      "open": "Open",
+      "closed": "Closed",
+      "closedNote": "No viewings this day",
+      "from": "Opens",
+      "to": "Closes",
+      "daily": "Every day"
+    },
+    "lk": {
+      "title": "Link Control",
+      "sub": "The main menu, the footer links and the social media accounts on the website.",
+      "saved": "Links saved",
+      "export": "Export links",
+      "s": {
+        "menu": "Main menu",
+        "menuHint": "The links across the top of every page.",
+        "footer": "Footer",
+        "footerHint": "The Quick Links column at the bottom of every page.",
+        "pageHint": "The page with all official links (tam.com.qa/links), used in social media bios."
+      },
+      "anchors": "Sections you can link to:",
+      "f": {
+        "menu": "Menu links",
+        "menuHint": "Shown in this order. Turn a link off to hide it.",
+        "footer": "Footer links",
+        "footerHint": "Shown in this order. Turn a link off to hide it.",
+        "label": "Text",
+        "href": "Goes to",
+        "tab": "Open in a new tab",
+        "on": "Show",
+        "social": "Accounts",
+        "net": "Platform",
+        "url": "Profile link",
+        "page": "Links page address"
+      },
+      "addLink": "Add link",
+      "link": "Link {n}",
+      "v": {
+        "href": "Use a section such as #about, a page such as /blog, or a full link that starts with https://"
+      },
+      "addSocial": "Add account"
+    },
+    "net": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "snapchat": "Snapchat",
+      "facebook": "Facebook",
+      "youtube": "YouTube",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn",
+      "whatsapp": "WhatsApp",
+      "vimeo": "Vimeo"
+    },
+    "gc": {
+      "title": "Group Companies",
+      "sub": "The companies of TAM Holding Group, each with its sector, logo and website.",
+      "note": "New section: the website needs a Group Companies section before these show there.",
+      "add": "Add company",
+      "empty": "No companies yet",
+      "export": "Export companies",
+      "f": {
+        "name": "Company name",
+        "sector": "Sector",
+        "url": "Website",
+        "logo": "Logo",
+        "desc": "Short description"
+      }
+    },
+    "fw": {
+      "title": "Fields of Work",
+      "sub": "What TAM does, shown in the Services section of the website.",
+      "add": "Add field",
+      "empty": "No fields of work yet",
+      "export": "Export fields",
+      "f": {
+        "title": "Name",
+        "desc": "Description",
+        "tags": "Tags",
+        "tagsHint": "Separate with commas, for example “Cleany, Saynd Tech”."
+      }
+    },
+    "pt": {
+      "title": "Partners in Success",
+      "sub": "The companies TAM works with, shown with their logos.",
+      "note": "New section: the website needs a Partners in Success section before these show there.",
+      "add": "Add partner",
+      "empty": "No partners yet",
+      "export": "Export partners",
+      "f": {
+        "name": "Partner name",
+        "type": "Type",
+        "logoHint": "A logo on a white or transparent background works best."
+      }
+    },
+    "pv": {
+      "title": "Photos and Videos",
+      "sub": "The gallery visitors see on the website. Photos and videos come from the Saved Gallery.",
+      "note": "The website gallery shows photos today. Videos appear once the website supports them.",
+      "addPhotos": "Add photos",
+      "addVideo": "Add video",
+      "videoIntro": "Paste a YouTube or Vimeo link. The video is saved in the Saved Gallery too.",
+      "added": "{n} added to the gallery",
+      "albumAll": "All albums",
+      "empty": "No photos or videos here",
+      "emptyP": "Add photos from the Saved Gallery, or add a video link.",
+      "export": "Export gallery",
+      "f": {
+        "album": "Album",
+        "hint": "Hint under the title",
+        "title": "Caption"
+      }
+    },
+    "none": "None",
+    "icon": "Icon",
+    "required": "Fill in this field.",
+    "requiredBoth": "Fill in both languages.",
+    "email": "Enter a valid email address.",
+    "url": "Use a full address starting with https://",
+    "unsaved": "Unsaved changes",
+    "clean": "All changes saved",
+    "save": "Save changes",
+    "fixFirst": "Some fields need attention.",
+    "lastSaved": "Last saved {when} by {who}",
+    "lastSavedNobody": "Last saved {when}",
+    "add": "Add",
+    "remove": "Remove",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "picture": {
+      "upload": "Upload picture",
+      "change": "Change picture",
+      "clear": "Remove",
+      "none": "No picture",
+      "uploading": "Uploading…"
+    },
+    "en": "English",
+    "ar": "Arabic",
+    "max": "Up to {n}"
   }
 }

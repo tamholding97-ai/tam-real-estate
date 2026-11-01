@@ -58,7 +58,7 @@ export const NAV_GROUPS = [
     items: [
       { key: "listings", href: "/website/listings", icon: Building2, permission: "website.content" },
       { key: "properties", href: "/properties", icon: Warehouse, permission: "properties.view" },
-      { key: "aboutGroup", href: "/about-group", icon: Info, permission: "website.content", soon: true },
+      { key: "aboutGroup", href: "/about-group", icon: Info, permission: "website.content" },
       { key: "groupCompanies", href: "/group-companies", icon: Layers, permission: "website.content", soon: true },
       { key: "fieldsOfWork", href: "/fields-of-work", icon: Palette, permission: "website.content", soon: true },
       { key: "articles", href: "/articles", icon: Newspaper, permission: "website.content" },
@@ -77,9 +77,9 @@ export const NAV_GROUPS = [
   {
     group: "settings",
     items: [
-      { key: "contactHours", href: "/contact-hours", icon: Clock3, permission: "website.content", soon: true },
-      { key: "linkControl", href: "/link-control", icon: Link2, permission: "website.content", soon: true },
-      { key: "generalSettings", href: "/general-settings", icon: SlidersHorizontal, permission: "settings.manage", soon: true },
+      { key: "contactHours", href: "/contact-hours", icon: Clock3, permission: "website.content" },
+      { key: "linkControl", href: "/link-control", icon: Link2, permission: "website.content" },
+      { key: "generalSettings", href: "/general-settings", icon: SlidersHorizontal, permission: "settings.manage" },
       // Admin team (phase 3 puts Roles and Permissions on the same page)
       { key: "admins", href: "/admins", icon: ShieldCheck, permission: "users.view" },
       { key: "roles", href: "/roles", icon: KeyRound, permission: "roles.view" },
