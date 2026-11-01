@@ -99,7 +99,7 @@ const schema = z.object({
     blankToUndefined,
     z
       .string()
-      .default("http://localhost:3001")
+      .default("http://localhost:3011")
       .transform((v) => v.split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean)),
   ),
   // "Keep me signed in" on the website: days the cookie lasts (brief: 30)
