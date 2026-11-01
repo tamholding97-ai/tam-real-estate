@@ -2404,6 +2404,50 @@
     },
     "en": "English",
     "ar": "Arabic",
-    "max": "Up to {n}"
+    "max": "Up to {n}",
+    "opts": {
+      "sector": {
+        "holding": "Holding",
+        "realestate": "Real estate",
+        "investment": "Investment",
+        "facilities": "Facilities management",
+        "technology": "Technology"
+      },
+      "partner": {
+        "technology": "Technology partner",
+        "project": "Project partner",
+        "sponsor": "Sponsor",
+        "finance": "Financial partner",
+        "government": "Government entity"
+      },
+      "album": {
+        "wukair": "Wukair Walk",
+        "vb26": "Viva Bahriya 26",
+        "office": "Our office",
+        "events": "Events"
+      }
+    },
+    "media": {
+      "type": "Type",
+      "photo": "Photo",
+      "video": "Video",
+      "picture": "Picture",
+      "poster": "Cover picture for the video",
+      "url": "Video link",
+      "urlHint": "A YouTube or Vimeo link."
+    },
+    "list": {
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "deleteLabel": "Delete {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "allTypes": "All",
+      "saved": "Saved",
+      "add": "Add",
+      "textSaved": "Section text saved"
+    }
   }
 }

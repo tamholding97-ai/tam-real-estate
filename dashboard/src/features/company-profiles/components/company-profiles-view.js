@@ -26,6 +26,14 @@ import { useDeleteDocument, useDocuments, useDownloads, useOrderDocuments, useRe
 import { DocumentDialog } from "./document-dialog";
 import { FILE_ACCEPT, useFileSize } from "./document-parts";
 import { DownloadDrawer } from "./download-drawer";
+import { SectionTextCard } from "@/features/site-content/components/list-section";
+
+// The heading above the documents on the website's Company Profile page
+const HEAD_FIELDS = [
+  { k: "eyebrow", type: "bi", label: "ld.f.eyebrow", req: true, max: 40 },
+  { k: "title", type: "bi", label: "ld.f.title", req: true, max: 80 },
+  { k: "lead", type: "bi", label: "ld.f.lead", area: true, rows: 2, max: 240 },
+];
 
 /**
  * Company Profiles, as in the prototype: the documents on the website (cover, title, description, file,
@@ -80,6 +88,7 @@ export function CompanyProfilesView() {
       />
 
       <div className="flex flex-col gap-5">
+        <SectionTextCard head="documents-head" fields={HEAD_FIELDS} />
         <Panel>
           <h2 className="font-display px-[22px] pt-5 text-[1.28rem] text-ink [html[lang=ar]_&]:font-semibold max-sm:px-4">{t("docs")}</h2>
           <div className="px-[22px] pb-[22px] pt-3 max-sm:px-4">

@@ -2404,6 +2404,50 @@
     },
     "en": "الإنجليزية",
     "ar": "العربية",
-    "max": "حتى {n}"
+    "max": "حتى {n}",
+    "opts": {
+      "sector": {
+        "holding": "قابضة",
+        "realestate": "عقارات",
+        "investment": "استثمار",
+        "facilities": "إدارة المرافق",
+        "technology": "تقنية"
+      },
+      "partner": {
+        "technology": "شريك تقني",
+        "project": "شريك مشروع",
+        "sponsor": "راعٍ",
+        "finance": "شريك مالي",
+        "government": "جهة حكومية"
+      },
+      "album": {
+        "wukair": "الوكير ووك",
+        "vb26": "فيفا بحرية 26",
+        "office": "مكتبنا",
+        "events": "الفعاليات"
+      }
+    },
+    "media": {
+      "type": "النوع",
+      "photo": "صورة",
+      "video": "فيديو",
+      "picture": "الصورة",
+      "poster": "صورة غلاف الفيديو",
+      "url": "رابط الفيديو",
+      "urlHint": "رابط من يوتيوب أو فيميو."
+    },
+    "list": {
+      "edit": "تعديل",
+      "editLabel": "تعديل {name}",
+      "deleteLabel": "حذف {name}",
+      "moveUp": "تحريك {name} للأعلى",
+      "moveDown": "تحريك {name} للأسفل",
+      "shown": "ظاهر",
+      "hidden": "مخفي",
+      "allTypes": "الكل",
+      "saved": "تم الحفظ",
+      "add": "إضافة",
+      "textSaved": "تم حفظ نص القسم"
+    }
   }
 }

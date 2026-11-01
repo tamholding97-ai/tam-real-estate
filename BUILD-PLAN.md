@@ -95,7 +95,10 @@ The prototype file for each page is in brackets. The data each page needs is sho
 7. **Blog** (`pages/blog.js`), done: migration `008_articles`, seed `007_articles` (the website's three articles; the
    categories are fixed until the drop-down lists in 10). The website reads them from Phase 4: articles, the editor, cover, featured, draft or published, preview, and categories
    from the drop-down lists.
-8. **Website sections** (`website-forms.js`, `pages/website-sections.js`):
+8. **Website sections** (`website-forms.js`, `pages/website-sections.js`), done: migration `009_site_content` (sections as
+   JSON documents with a history of saves, and list items), seed `008_site_content`; the form engine and list engine
+   in `dashboard/src/features/site-content`; the Company Profile heading on its page. Sectors, partner types and
+   albums are fixed until 10:
    - One shared engine for settings-style forms and list pages, as in the prototype.
    - Pages: General Settings (name, tagline, logos, hero, stats, SEO, default language, notification email,
      maintenance message), About the Group, Contact & Working Hours, Link Control (menu, footer, social, links
