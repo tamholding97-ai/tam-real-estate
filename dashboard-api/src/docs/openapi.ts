@@ -399,6 +399,22 @@ const ROUTES: RouteDoc[] = [
   { method: "delete", path: "/api/v1/website/listings/{id}", tag: "Website", access: "website.content", summary: "Delete a property (its requests stay)" },
   { method: "put", path: "/api/v1/website/listings/order", tag: "Website", access: "website.content", summary: "Recommended order", body: { ids: ["…"] } },
 
+  // ---------------------------------------------------------------- website sections
+  {
+    method: "get",
+    path: "/api/v1/website/sections/{key}",
+    tag: "Website",
+    access: "website.content",
+    summary: "A website section: general (settings.manage), about, contact, links, companies-head, fields-head, partners-head, gallery-head, documents-head",
+  },
+  { method: "put", path: "/api/v1/website/sections/{key}", tag: "Website", access: "website.content", summary: "Save a section (checked against its schema; kept in the history)", body: { data: {} } },
+  { method: "get", path: "/api/v1/website/sections/{key}/history", tag: "Website", access: "website.content", summary: "The section's last 50 saves" },
+  { method: "get", path: "/api/v1/website/items/{section}", tag: "Website", access: "website.content", summary: "A list section's items: companies, fields, partners, gallery" },
+  { method: "post", path: "/api/v1/website/items/{section}", tag: "Website", access: "website.content", summary: "Add an item", body: { data: {}, isVisible: true } },
+  { method: "patch", path: "/api/v1/website/items/{section}/{id}", tag: "Website", access: "website.content", summary: "Edit an item or show / hide it", body: { isVisible: false } },
+  { method: "put", path: "/api/v1/website/items/{section}/order", tag: "Website", access: "website.content", summary: "The items' order", body: { ids: ["…"] } },
+  { method: "delete", path: "/api/v1/website/items/{section}/{id}", tag: "Website", access: "website.content", summary: "Delete an item" },
+
   // ---------------------------------------------------------------- blog
   { method: "get", path: "/api/v1/website/articles", tag: "Website", access: "website.content", summary: "Blog articles, the featured one first" },
   {

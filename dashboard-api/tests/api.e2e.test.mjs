@@ -266,6 +266,40 @@ describe("properties", () => {
   });
 });
 
+describe("website sections", () => {
+  test("a section saved unchanged and with a mistake; its history", async () => {
+    const about = data(await call("GET", "/api/v1/website/sections/about", { token }));
+    const saved = data(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: about.data } }));
+    assert.deepEqual(saved.data, about.data);
+    expectError(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, year: 1800 } } }), 400, "VALIDATION_ERROR");
+    expectError(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, values: [] } } }), 400, "VALIDATION_ERROR");
+    expectError(await call("GET", "/api/v1/website/sections/nope", { token }), 400, "SECTION_NOT_FOUND");
+    const history = data(await call("GET", "/api/v1/website/sections/about/history", { token }));
+    assert.ok(history.length >= 1);
+  });
+
+  test("contact hours: an open day needs a start before its end", async () => {
+    const contact = data(await call("GET", "/api/v1/website/sections/contact", { token }));
+    const hours = contact.data.hours.map((h, i) => (i === 0 ? { ...h, open: true, from: "18:00", to: "09:00" } : h));
+    expectError(await call("PUT", "/api/v1/website/sections/contact", { token, body: { data: { ...contact.data, hours } } }), 400, "VALIDATION_ERROR");
+  });
+
+  test("a list item added, hidden, ordered and deleted", async () => {
+    const before = data(await call("GET", "/api/v1/website/items/partners", { token }));
+    const item = data(
+      await call("POST", "/api/v1/website/items/partners", { token, body: { data: { name: { en: "Test partner", ar: "شريك" }, type: "sponsor", url: "", logo: "" } } }),
+      201,
+    );
+    expectError(await call("POST", "/api/v1/website/items/partners", { token, body: { data: { name: { en: "X", ar: "" }, type: "sponsor", url: "", logo: "" } } }), 400, "VALIDATION_ERROR");
+    assert.equal(data(await call("PATCH", `/api/v1/website/items/partners/${item.id}`, { token, body: { isVisible: false } })).isVisible, false);
+    const ids = [item.id, ...before.map((x) => x.id)];
+    assert.equal(data(await call("PUT", "/api/v1/website/items/partners/order", { token, body: { ids } }))[0].id, item.id);
+    data(await call("DELETE", `/api/v1/website/items/partners/${item.id}`, { token }));
+    data(await call("PUT", "/api/v1/website/items/partners/order", { token, body: { ids: before.map((x) => x.id) } }));
+    expectError(await call("GET", "/api/v1/website/items/nope", { token }), 400, "SECTION_NOT_FOUND");
+  });
+});
+
 describe("blog", () => {
   test("an article added, featured, hidden and deleted; one article stays featured", async () => {
     const before = data(await call("GET", "/api/v1/website/articles", { token }));
