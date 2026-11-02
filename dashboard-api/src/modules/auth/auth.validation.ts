@@ -28,3 +28,19 @@ export type ChangePasswordBody = z.infer<typeof changePasswordBody>;
 export type AcceptInviteBody = z.infer<typeof acceptInviteBody>;
 export type ForgotPasswordBody = z.infer<typeof forgotPasswordBody>;
 export type ResetPasswordBody = z.infer<typeof resetPasswordBody>;
+
+// My account: your own name, Arabic name, job title and phone
+export const updateMeBody = z
+  .object({
+    name: z.string().trim().min(2, "Name is required").max(120).optional(),
+    nameAr: z.string().trim().max(100).optional(),
+    titleEn: z.string().trim().max(80).optional(),
+    titleAr: z.string().trim().max(80).optional(),
+    phone: z
+      .string()
+      .trim()
+      .max(30)
+      .refine((p) => p === "" || (/^\+?[\d\s()-]{7,}$/.test(p) && p.replace(/\D/g, "").length >= 7), "Use a phone number like +974 5555 1234")
+      .optional(),
+  })
+  .refine((b) => Object.values(b).some((x) => x !== undefined), "Nothing to update");

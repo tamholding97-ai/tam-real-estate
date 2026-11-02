@@ -86,6 +86,14 @@ describe("basics", () => {
 });
 
 describe("auth", () => {
+  test("my account: your own job title and phone", async () => {
+    const before = data(await call("GET", "/api/v1/auth/me", { token }));
+    expectError(await call("PATCH", "/api/v1/auth/me", { token, body: { phone: "call me" } }), 400, "VALIDATION_ERROR");
+    const after = data(await call("PATCH", "/api/v1/auth/me", { token, body: { titleEn: "General Manager", phone: "+974 5555 0000" } }));
+    assert.deepEqual([after.titleEn, after.phone, after.email], ["General Manager", "+974 5555 0000", before.email]);
+    data(await call("PATCH", "/api/v1/auth/me", { token, body: { titleEn: before.titleEn, phone: before.phone } }));
+  });
+
   test("a wrong password and an unknown email answer the same", async () => {
     expectError(await call("POST", "/api/v1/auth/login", { body: { email: EMAIL, password: "Wrong-123!" } }), 400, "INVALID_CREDENTIALS");
     expectError(await call("POST", "/api/v1/auth/login", { body: { email: `ghost.${unique()}@example.com`, password: "Wrong-123!" } }), 400, "INVALID_CREDENTIALS");

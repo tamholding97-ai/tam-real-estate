@@ -6,6 +6,8 @@ export const authService = {
   // The code from the authenticator app (or a backup code) after the password -> { accessToken, …, backupCodesLeft }
   verifyTwoFactor: (challengeToken, code) => apiFetch("/api/v1/auth/2fa/verify", { method: "POST", body: { challengeToken, code } }),
   me: () => apiFetch("/api/v1/auth/me"),
+  // My account: { name?, nameAr?, titleEn?, titleAr?, phone? } -> the signed-in admin
+  updateMe: (payload) => apiFetch("/api/v1/auth/me", { method: "PATCH", body: payload }),
   changePassword: (currentPassword, newPassword) =>
     apiFetch("/api/v1/auth/change-password", { method: "POST", body: { currentPassword, newPassword } }),
   forgotPassword: (email) => apiFetch("/api/v1/auth/forgot-password", { method: "POST", body: { email } }),

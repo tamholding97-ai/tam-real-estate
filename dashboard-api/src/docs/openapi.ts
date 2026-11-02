@@ -63,6 +63,14 @@ const ROUTES: RouteDoc[] = [
     ],
   },
   {
+    method: "patch",
+    path: "/api/v1/auth/me",
+    tag: "Auth",
+    access: "signedIn",
+    summary: "My account: change your own name, Arabic name, job title and phone",
+    body: { titleEn: "Leasing manager", phone: "+974 5555 1234" },
+  },
+  {
     method: "get",
     path: "/api/v1/auth/me",
     tag: "Auth",

@@ -10,7 +10,8 @@ export const FEATURES = {
   // Push notifications (Firebase): Notifications -> send to members
   pushNotifications: false,
   // Two-step verification for admins (an authenticator app)
-  adminTwoFactor: true,
+  // Off for TAM: admins sign in with their password only (the API can still do it)
+  adminTwoFactor: false,
   // The light / dark switch in the top bar
   darkMode: true,
 };

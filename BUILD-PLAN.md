@@ -135,7 +135,9 @@ The prototype file for each page is in brackets. The data each page needs is sho
     (a phrase per action, its summary under it), when, and its area. Search, area and person filters (dates and the
     exact action under Filters); a row opens its before / after. The area comes from the action
     (`dashboard-api/src/modules/audit/audit-log.ts`); an admin's change to their own account is "Sign-in & account".
-13. **My account** (`pages/my-account.js`): profile, password, two-step verification and theme.
+13. **My account** (`pages/my-account.js`), done: your name, Arabic name, job title and phone (`PATCH /api/v1/auth/me`),
+    password, theme and language. Two-step verification is off for this dashboard (`FEATURES.adminTwoFactor`):
+    admins sign in with their password; /account/security goes to My account.
 
 ## Phase 4: the website shows what the dashboard edits
 Listings, blog, website sections, gallery, contact details, links and documents come from the API, not from the

@@ -100,7 +100,10 @@ export const NAV_GROUPS = [
 ].map((g) => ({ ...g, items: g.items.filter((item) => !item.feature || FEATURES[item.feature]) }));
 
 // Pages that aren't in the side menu but still get a top bar title (messages nav.titles.<key>)
-const OTHER_ROUTES = [{ key: "accountSecurity", href: "/account/security", group: "account" }];
+const OTHER_ROUTES = [
+  { key: "myAccount", href: "/account", group: "account" },
+  { key: "accountSecurity", href: "/account/security", group: "account" },
+];
 
 const ALL_ROUTES = [...NAV_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: g.group }))), ...OTHER_ROUTES];
 

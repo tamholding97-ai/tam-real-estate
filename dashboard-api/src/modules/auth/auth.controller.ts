@@ -2,7 +2,10 @@ import type { NextRequest } from "next/server";
 import { parseBody, publicRoute, route } from "@/middleware/route";
 import { ok } from "@/lib/response";
 import { acceptInvite as activateInvite, changePassword as changeMyPassword, forgotPassword as sendResetLink, login as loginUser, me as currentUser, resetPassword as setNewPassword } from "./auth.service";
-import { acceptInviteBody, changePasswordBody, forgotPasswordBody, loginBody, resetPasswordBody } from "./auth.validation";
+import { audit } from "@/lib/audit";
+import { updateUser } from "@/modules/users/users.repository";
+import { findAuthUserById } from "./auth.repository";
+import { acceptInviteBody, changePasswordBody, forgotPasswordBody, loginBody, resetPasswordBody, updateMeBody } from "./auth.validation";
 
 const NEW_PASSWORD = { newPassword: "WEAK_PASSWORD" };
 
@@ -39,3 +42,13 @@ export const resetPassword = publicRoute(async ({ req }) =>
 export const acceptInvite = publicRoute(async ({ req }) =>
   ok(await activateInvite(await parseBody(req, acceptInviteBody, NEW_PASSWORD), clientIp(req))),
 );
+
+// PATCH /api/v1/auth/me  { name?, nameAr?, titleEn?, titleAr?, phone? }  -> the signed-in admin (My account).
+// The email and role are changed on the Admin team page.
+export const updateMe = route(async ({ req, user, locale }) => {
+  const body = await parseBody(req, updateMeBody);
+  await updateUser(user.id, body);
+  await audit(req, user.id, { action: "user.update", entityType: "user", entityId: user.id, summary: user.email });
+  const fresh = await findAuthUserById(user.id);
+  return ok(await currentUser(fresh!, locale));
+});

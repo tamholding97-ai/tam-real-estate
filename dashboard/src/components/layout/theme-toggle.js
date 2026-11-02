@@ -21,16 +21,39 @@ function apply(theme) {
   else document.documentElement.dataset.theme = theme;
 }
 
+export const THEMES = ORDER;
+const CHANGED = "app-theme-change";
+
+/** [theme, choose(theme)]: the saved theme, kept in step between the top bar and My account */
+export function useTheme() {
+  const [theme, setTheme] = useState("system");
+  useEffect(() => {
+    const read = () => {
+      try {
+        const saved = localStorage.getItem(KEY);
+        setTheme(saved === "light" || saved === "dark" ? saved : "system");
+      } catch {}
+    };
+    read();
+    window.addEventListener(CHANGED, read);
+    return () => window.removeEventListener(CHANGED, read);
+  }, []);
+  const choose = (next) => {
+    apply(next);
+    try {
+      if (next === "system") localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, next);
+    } catch {}
+    setTheme(next);
+    window.dispatchEvent(new Event(CHANGED));
+  };
+  return [theme, choose];
+}
+
 /** The top bar's button: system -> light -> dark. Hidden when the project has no dark mode. */
 export function ThemeToggle({ className }) {
   const t = useTranslations("theme");
-  const [theme, setTheme] = useState("system");
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved === "light" || saved === "dark") setTheme(saved);
-    } catch {}
-  }, []);
+  const [theme, choose] = useTheme();
   if (!FEATURES.darkMode) return null;
   const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
   const Icon = ICONS[theme];
@@ -41,14 +64,7 @@ export function ThemeToggle({ className }) {
       className={className}
       aria-label={t("label", { theme: t(theme) })}
       tooltip={t("label", { theme: t(theme) })}
-      onClick={() => {
-        setTheme(next);
-        apply(next);
-        try {
-          if (next === "system") localStorage.removeItem(KEY);
-          else localStorage.setItem(KEY, next);
-        } catch {}
-      }}
+      onClick={() => choose(next)}
     >
       <Icon strokeWidth={1.6} />
     </Button>

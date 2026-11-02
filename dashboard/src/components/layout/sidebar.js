@@ -97,7 +97,7 @@ export function Sidebar({ open, onClose, badges = {} }) {
             <b dir="auto" className="truncate text-start text-[0.92rem] font-semibold">{user?.name}</b>
             <small className="truncate text-[0.78rem] text-rail-ink-2">{user?.role?.name}</small>
           </span>
-          <Link href="/account/security" onClick={onClose} aria-label={t("nav.items.myAccount")} title={t("nav.items.myAccount")} className={iconButton}>
+          <Link href="/account" onClick={onClose} aria-label={t("nav.items.myAccount")} title={t("nav.items.myAccount")} className={iconButton}>
             <UserRound className="size-[15px]" />
           </Link>
           <button type="button" onClick={logout} aria-label={t("nav.logOut")} title={t("nav.logOut")} className={iconButton}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink, KeyRound, LogOut, ShieldCheck } from "lucide-react";
+import { ExternalLink, KeyRound, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ChangePasswordDialog } from "@/features/auth/components/change-password-dialog";
@@ -85,6 +85,10 @@ export function UserMenu() {
             <KeyRound aria-hidden />
             {t("auth.changePassword.menu")}
           </button>
+          <Link href="/account" role="menuitem" className={item} onClick={() => setOpen(false)}>
+            <UserRound aria-hidden />
+            {t("nav.items.myAccount")}
+          </Link>
           {FEATURES.adminTwoFactor && (
             <Link href="/account/security" role="menuitem" className={item} onClick={() => setOpen(false)}>
               <ShieldCheck aria-hidden />

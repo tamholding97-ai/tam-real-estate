@@ -2732,5 +2732,20 @@
     "removedN": "{name} removed. {n, plural, one {# open request is} other {# open requests are}} unassigned now.",
     "self": "You can’t disable, demote or remove your own account here.",
     "vPhone": "Use a phone number like +974 5555 1234."
+  },
+  "me": {
+    "title": "My account",
+    "sub": "Your details, your password and how the dashboard looks.",
+    "profile": "Profile",
+    "saved": "Your details are saved",
+    "emailHint": "A Super Admin changes your email and role on the Admin team page.",
+    "password": "Password",
+    "passwordHint": "Change the password you sign in with. You stay signed in here; your other sessions end.",
+    "change": "Change password",
+    "prefs": "Preferences",
+    "theme": "Theme",
+    "themeHint": "Light, dark or the same as this device. Kept in this browser.",
+    "language": "Language",
+    "languageHint": "The dashboard’s language."
   }
 }
