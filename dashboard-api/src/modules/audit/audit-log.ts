@@ -13,10 +13,9 @@ import { isoDate, isUuid, likePattern, optionalQuery, queryWithDefault } from "@
 
 // The prototype's areas (pages/activity-log.js), from the action's first part. An admin's change to their
 // own account (two-step verification, backup codes) is "account".
-export const AREAS = ["inquiries", "chat", "clients", "properties", "downloads", "content", "media", "settings", "team", "account"] as const;
+export const AREAS = ["inquiries", "clients", "properties", "downloads", "content", "media", "settings", "team", "account"] as const;
 const AREA_OF: Record<string, (typeof AREAS)[number]> = {
   inquiry: "inquiries",
-  chat: "chat",
   member: "clients",
   notification: "clients",
   listing: "properties",

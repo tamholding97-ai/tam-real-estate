@@ -768,7 +768,7 @@ const ROUTES: RouteDoc[] = [
     path: "/api/v1/audit-log",
     tag: "System",
     access: "auditLog.view",
-    summary: "The activity log: who changed what, newest first, with each entry's area (inquiries, chat, clients, properties, downloads, content, media, settings, team, account)",
+    summary: "The activity log: who changed what, newest first, with each entry's area (inquiries, clients, properties, downloads, content, media, settings, team, account)",
     csv: true,
     query: [
       ...PAGE,

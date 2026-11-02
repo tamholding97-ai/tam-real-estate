@@ -37,7 +37,6 @@
       "properties": "Projects & units",
       "listings": "Properties",
       "inquiries": "Inquiries",
-      "chat": "Chat",
       "aboutGroup": "About the Group",
       "groupCompanies": "Group Companies",
       "fieldsOfWork": "Fields of Work",
@@ -54,8 +53,7 @@
     },
     "madeBy": "Made by",
     "badges": {
-      "inquiries": "{count, plural, one {# new inquiry} other {# new inquiries}}",
-      "chat": "{count, plural, one {# chat waiting} other {# chats waiting}}"
+      "inquiries": "{count, plural, one {# new inquiry} other {# new inquiries}}"
     }
   },
   "common": {
@@ -419,7 +417,7 @@
       "permission": "Permission"
     },
     "groups": {
-      "inquiries": "Inquiries and chats",
+      "inquiries": "Inquiries",
       "clients": "Clients",
       "properties": "Properties",
       "content": "Website content and photos",
@@ -1539,7 +1537,6 @@
     },
     "areas": {
       "inquiries": "Inquiries",
-      "chat": "Chat",
       "clients": "Clients",
       "properties": "Properties",
       "downloads": "Company Profiles",

@@ -59,7 +59,7 @@ The prototype file for each page is in brackets. The data each page needs is sho
 1. **Overview** (`pages/overview.js`), done: KPI tiles, requests per day, where requests stand, needs a reply,
    the viewing schedule, requests by property and the latest sign-ups. Migration `004_inquiries` gave requests the
    prototype's stages (new → contacted → scheduled → closed with an outcome) and the booked viewing's fields;
-   `db:seed:demo` adds sample accounts, requests and downloads. Chats join "Needs a reply" with Live chat (6); the
+   `db:seed:demo` adds sample accounts, requests and downloads. The
    office's closed day (Friday) comes from Contact & Working Hours (8).
 2. **Inquiries and the inquiry drawer** (`pages/inquiries.js`), done. Notes and history in `005_inquiry_activity`
    (a trigger starts each request's history), permissions `inquiries.view / manage / delete` (seed `006_inquiries`),
@@ -86,12 +86,9 @@ The prototype file for each page is in brackets. The data each page needs is sho
    - Documents: title, short name, description, type, size, pages, file, cover, on/off and replace.
    - Who downloaded them, with export.
    - Data: `website_documents` and `document_requests` already exist.
-6. **Live chat** (`pages/chat.js`), built last, after 13:
-   - Website visitors and the team: waiting, active and closed chats, assign, quick replies, and turning a chat
-     into an inquiry.
-   - Chat settings: on/off, working hours only, welcome and offline messages.
-   - Needs a chat box on the website and live updates (Server-Sent Events or WebSocket on the VPS, plus its nginx
-     settings).
+6. **Live chat** (`pages/chat.js`): dropped for now (2026-11-02). The website's WhatsApp button and the
+   viewing / enquiry forms (Inquiries) cover it. If it's wanted later: a ready-made chat service on the website,
+   or our own (a chat box on the website, live updates, a chat permission and its page).
 7. **Blog** (`pages/blog.js`), done: migration `008_articles`, seed `007_articles` (the website's three articles; the
    categories are fixed until the drop-down lists in 10). The website reads them from Phase 4: articles, the editor, cover, featured, draft or published, preview, and categories
    from the drop-down lists.
@@ -130,7 +127,7 @@ The prototype file for each page is in brackets. The data each page needs is sho
       the name), frees their address and unassigns their open requests; never yourself or the last Super Admin.
     - The prototype's permission areas (`PERMS` in `js/core.js`): inquiries, clients, properties, content (the
       Saved Gallery included), export (new `data.export`, needed for every CSV), delete, lists (new
-      `lists.manage`), settings, team and activity log. Chat's permission comes with Live chat (6).
+      `lists.manage`), settings, team and activity log.
 12. **Activity log** (`pages/activity-log.js`), done: the base's audit log in the prototype's layout: who did what
     (a phrase per action, its summary under it), when, and its area. Search, area and person filters (dates and the
     exact action under Filters); a row opens its before / after. The area comes from the action

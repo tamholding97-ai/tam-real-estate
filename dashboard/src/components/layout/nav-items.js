@@ -15,7 +15,6 @@ import {
   Link2,
   List,
   MessageSquare,
-  MessagesSquare,
   Newspaper,
   Palette,
   Power,
@@ -46,7 +45,6 @@ export const NAV_GROUPS = [
     group: "requests",
     items: [
       { key: "inquiries", href: "/inquiries", icon: MessageSquare, permission: "inquiries.view", badge: "inquiries" },
-      { key: "chat", href: "/chat", icon: MessagesSquare, permission: "members.view", badge: "chat", soon: true },
       { key: "members", href: "/members", icon: Users, permission: "members.view", feature: "appUsers" },
     ],
   },

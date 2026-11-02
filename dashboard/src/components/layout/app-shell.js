@@ -21,7 +21,7 @@ export function AppShell({ children }) {
 
   return (
     <div className="min-h-dvh">
-      {/* Counts beside menu items (nav-items.js `badge`); chats come with their page */}
+      {/* Counts beside menu items (nav-items.js `badge`) */}
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} badges={{ inquiries: inquiries.data?.new ?? 0 }} />
       <div
         className={`bg-scrim fixed inset-0 z-[45] transition-[opacity,visibility] duration-300 rail:hidden ${menuOpen ? "visible opacity-100" : "invisible opacity-0"}`}

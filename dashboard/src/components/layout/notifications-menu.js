@@ -24,7 +24,7 @@ function readSeen(userId) {
 
 /**
  * The top bar's bell: the newest website accounts, the ones since "Mark all as read" in bold, with
- * their count on the bell. Inquiries, chats and downloads join this list when their pages are built
+ * their count on the bell. Inquiries and downloads join this list when their pages are built
  * (BUILD-PLAN.md phase 3). What was read is remembered per admin in this browser.
  */
 export function NotificationsMenu() {

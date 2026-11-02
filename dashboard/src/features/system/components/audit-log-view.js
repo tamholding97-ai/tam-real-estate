@@ -24,7 +24,7 @@ import { systemService } from "@/services/system.service";
 import { useAuditActions, useAuditLog, useAuditPeople } from "../hooks/use-system";
 
 // The prototype's areas (pages/activity-log.js); the API works out each entry's area from its action
-const AREAS = ["inquiries", "chat", "clients", "properties", "downloads", "content", "media", "settings", "team", "account"];
+const AREAS = ["inquiries", "clients", "properties", "downloads", "content", "media", "settings", "team", "account"];
 const NO_FILTERS = { action: "", dateFrom: "", dateTo: "" };
 const show = (v) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
 
