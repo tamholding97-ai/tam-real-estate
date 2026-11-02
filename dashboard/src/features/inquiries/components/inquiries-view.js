@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { StateMessage } from "@/components/ui/state-message";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table, Td, Th } from "@/components/ui/table";
+import { useAuth } from "@/features/auth/auth-provider";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useUrlParams } from "@/hooks/use-url-params";
@@ -38,6 +39,7 @@ function useUrlState() {
  * it), a table that turns into cards on narrow screens, CSV of the filtered list. A row opens the drawer.
  */
 export function InquiriesView() {
+  const { can } = useAuth();
   const t = useTranslations("inquiries");
   const tc = useTranslations("common");
   const errorMessage = useErrorMessage();
@@ -75,10 +77,12 @@ export function InquiriesView() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button variant="secondary" onClick={exportCsv} loading={exporting} disabled={!data?.total}>
+          (can("data.export") && (
+            <Button variant="secondary" onClick={exportCsv} loading={exporting} disabled={!data?.total}>
             <Download aria-hidden />
             {tc("exportCsv")}
           </Button>
+          ))
         }
       />
 

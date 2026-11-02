@@ -12,7 +12,7 @@ export function listRoles(q: Queryable = db) {
 export function listRolesWithCounts(status?: Exclude<RoleStatus, "deleted">) {
   return queryRows<RoleRow & { user_count: number; permission_count: number }>(
     `SELECT ${ROLE_COLUMNS},
-            (SELECT count(*)::int FROM users u WHERE u.role_id = r.id) AS user_count,
+            (SELECT count(*)::int FROM users u WHERE u.role_id = r.id AND u.status <> 'removed') AS user_count,
             CASE WHEN r.key = $1 THEN (SELECT count(*)::int FROM permissions)
                  ELSE (SELECT count(*)::int FROM role_permissions rp WHERE rp.role_id = r.id) END AS permission_count
      FROM roles r
@@ -34,7 +34,7 @@ export function findAssignableRole(id: string, q: Queryable = db) {
 
 export function lockRole(id: string, q: Queryable) {
   return queryOne<RoleRow & { user_count: number }>(
-    `SELECT ${ROLE_COLUMNS}, (SELECT count(*)::int FROM users u WHERE u.role_id = r.id) AS user_count
+    `SELECT ${ROLE_COLUMNS}, (SELECT count(*)::int FROM users u WHERE u.role_id = r.id AND u.status <> 'removed') AS user_count
      FROM roles r WHERE r.id = $1 AND r.status <> 'deleted' FOR UPDATE`,
     [id],
     q,

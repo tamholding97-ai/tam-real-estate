@@ -140,5 +140,5 @@ export const saveList = route<{ key: string }>(
     await refreshWebsite(["lists"]);
     return ok(result);
   },
-  { permission: "settings.manage" },
+  { permission: "lists.manage" },
 );

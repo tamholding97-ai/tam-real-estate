@@ -11,6 +11,7 @@ import { Input, Select } from "@/components/ui/input";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useRoles } from "@/features/roles/hooks/use-roles";
 import { useInviteUser } from "../hooks/use-users";
+import { PROFILE_EMPTY, ProfileFields, profileSchema } from "./profile-fields";
 import { inviteToast } from "./invite-toast";
 
 const FIELD_ERRORS = { EMAIL_ALREADY_EXISTS: "email", INVALID_EMAIL: "email", ROLE_NOT_FOUND: "roleId" };
@@ -25,6 +26,7 @@ export function InviteUserDialog({ open, onClose }) {
     name: z.string().trim().min(2, t("validation.required")),
     email: z.string().trim().min(1, t("validation.required")).email(t("validation.email")),
     roleId: z.string().min(1, t("validation.required")),
+    ...profileSchema(t),
   });
 
   const {
@@ -33,7 +35,7 @@ export function InviteUserDialog({ open, onClose }) {
     reset,
     setError,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", roleId: "" } });
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", roleId: "", ...PROFILE_EMPTY } });
 
   const close = () => {
     reset();
@@ -54,7 +56,7 @@ export function InviteUserDialog({ open, onClose }) {
     });
 
   return (
-    <Dialog open={open} onClose={close} title={t("users.invite.title")} description={t("users.invite.description")} closeLabel={t("common.close")}>
+    <Dialog open={open} onClose={close} title={t("users.invite.title")} description={t("users.invite.description")} closeLabel={t("common.close")} wide>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <Field label={t("users.fields.name")} htmlFor="invite-name" error={errors.name?.message}>
           <Input id="invite-name" autoComplete="off" aria-invalid={!!errors.name} {...register("name")} />
@@ -72,6 +74,7 @@ export function InviteUserDialog({ open, onClose }) {
             ))}
           </Select>
         </Field>
+        <ProfileFields register={register} errors={errors} idPrefix="invite" />
 
         {errors.root && <p role="alert" className="text-sm text-danger">{errors.root.message}</p>}
 

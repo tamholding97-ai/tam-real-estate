@@ -9,13 +9,11 @@ import {
   History,
   Images,
   Info,
-  KeyRound,
   Layers,
   LayoutGrid,
   LifeBuoy,
   Link2,
   List,
-  LockKeyhole,
   MessageSquare,
   MessagesSquare,
   Newspaper,
@@ -71,7 +69,7 @@ export const NAV_GROUPS = [
     group: "library",
     items: [
       { key: "savedGallery", href: "/saved-gallery", icon: Images, permission: "website.content" },
-      { key: "dropdownLists", href: "/dropdown-lists", icon: List, permission: "settings.manage" },
+      { key: "dropdownLists", href: "/dropdown-lists", icon: List, permission: "lists.manage" },
     ],
   },
   {
@@ -80,10 +78,8 @@ export const NAV_GROUPS = [
       { key: "contactHours", href: "/contact-hours", icon: Clock3, permission: "website.content" },
       { key: "linkControl", href: "/link-control", icon: Link2, permission: "website.content" },
       { key: "generalSettings", href: "/general-settings", icon: SlidersHorizontal, permission: "settings.manage" },
-      // Admin team (phase 3 puts Roles and Permissions on the same page)
+      // Admin team: the people, with Roles and Permissions as tabs (/admins/roles, /admins/permissions)
       { key: "admins", href: "/admins", icon: ShieldCheck, permission: "users.view" },
-      { key: "roles", href: "/roles", icon: KeyRound, permission: "roles.view" },
-      { key: "permissions", href: "/permissions", icon: LockKeyhole, permission: "roles.view" },
       { key: "auditLog", href: "/audit-log", icon: History, permission: "auditLog.view" },
     ],
   },

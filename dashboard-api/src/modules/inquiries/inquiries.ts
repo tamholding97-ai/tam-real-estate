@@ -6,6 +6,7 @@ import { queryOne, queryRows, withTransaction, type Queryable } from "@/lib/db";
 import { AppError, Errors } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { websiteAsset } from "@/lib/website";
+import { requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, route } from "@/middleware/route";
 import { assertInList, listCode } from "@/modules/lists/lists";
 import { isoDate, isUuid, likePattern, optionalQuery, queryWithDefault } from "@/utils/validation";
@@ -213,6 +214,8 @@ export const list = route(
     const { sql, values } = listWhere(q, user.id, true);
     const order = `${ORDER[q.stage ?? ""] ?? "pr.created_at DESC"}, pr.id`;
     if (q.format === "csv") {
+      // Every CSV download needs the Export permission
+      requirePermission(user, "data.export");
       const rows = await queryRows<InquiryRow>(`${SELECT} ${sql} ORDER BY ${order} LIMIT ${CSV_MAX_ROWS}`, values);
       await audit(req, user.id, { action: "inquiry.export", entityType: "inquiry", summary: `${rows.length} rows` });
       return csvResponse(

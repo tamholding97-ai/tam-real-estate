@@ -5,7 +5,7 @@ import { requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, route } from "@/middleware/route";
 import { created, ok } from "@/lib/response";
 import { USER_SELECT } from "./users.repository";
-import { addUser, changeUser, getUsers, inviteUser, resendInvite, setAdminPassword } from "./users.service";
+import { addUser, changeUser, getUsers, inviteUser, removeUser, resendInvite, setAdminPassword } from "./users.service";
 import { addUserBody, createUserBody, listUsersQuery, setUserPasswordBody, updateUserBody } from "./users.validation";
 import type { UserRow } from "./users.types";
 
@@ -13,11 +13,16 @@ import type { UserRow } from "./users.types";
 export const list = route(
   async ({ req, locale, user }) => {
     if (req.nextUrl.searchParams.get("format") === "csv") {
-      const rows = await queryRows<UserRow>(`${USER_SELECT} ORDER BY lower(u.name)`);
+      // Every CSV download needs the Export permission
+      requirePermission(user, "data.export");
+      const rows = await queryRows<UserRow>(`${USER_SELECT} WHERE u.status <> 'removed' ORDER BY lower(u.name)`);
       await audit(req, user.id, { action: "user.export", entityType: "user", summary: `${rows.length} rows` });
-      return csvResponse(`admins-${new Date().toISOString().slice(0, 10)}`, ["Name", "Email", "Role", "Status", "Two-step", "Last sign-in", "Added"], rows.map((r) => [
+      return csvResponse(`admins-${new Date().toISOString().slice(0, 10)}`, ["Name", "Name (Arabic)", "Job title", "Email", "Phone", "Role", "Status", "Two-step", "Last sign-in", "Added"], rows.map((r) => [
         r.name,
+        r.name_ar,
+        locale === "ar" ? r.title_ar || r.title_en : r.title_en || r.title_ar,
         r.email,
+        r.phone,
         locale === "ar" ? (r.role_name_ar ?? r.role_name_en) : r.role_name_en,
         r.status,
         r.two_factor_enabled ? "on" : "off",
@@ -47,7 +52,7 @@ export const create = route(
 export const add = route(
   async ({ req, locale, user }) => {
     const body = await parseBody(req, addUserBody, { email: "INVALID_EMAIL", password: "WEAK_PASSWORD" });
-    const result = await addUser(body, locale);
+    const result = await addUser(body, user.id, locale);
     await audit(req, user.id, { action: "user.add", entityType: "user", entityId: result.id, summary: `${body.name} <${body.email}>` });
     return created(result);
   },
@@ -78,11 +83,22 @@ export const reinvite = route<{ id: string }>(
 // PATCH /api/v1/users/:id  { status?, roleId?, name?, email? }
 export const update = route<{ id: string }>(async ({ req, params, locale, user }) => {
   const body = await parseBody(req, updateUserBody, { email: "INVALID_EMAIL" });
-  // Suspending is its own permission; role, name and email changes need users.edit
+  // Suspending is its own permission; role, name, email and profile changes need users.edit
   if (body.status) requirePermission(user, "users.suspend");
-  if (body.roleId || body.name || body.email) requirePermission(user, "users.edit");
+  const profileChanged = [body.nameAr, body.titleEn, body.titleAr, body.phone].some((v) => v !== undefined);
+  if (body.roleId || body.name || body.email || profileChanged) requirePermission(user, "users.edit");
   const result = await changeUser({ id: user.id, name: user.name }, params.id, body, locale);
   const changed = Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined).map(([k, v]) => [k, [null, v]])) as Record<string, [unknown, unknown]>;
   await audit(req, user.id, { action: body.status ? `user.${body.status === "suspended" ? "suspend" : "activate"}` : "user.update", entityType: "user", entityId: params.id, summary: result.email, changes: changed });
   return ok(result);
 });
+
+// DELETE /api/v1/users/:id  -> { removed: true, unassigned }  (taken off the team; kept for the history)
+export const remove = route<{ id: string }>(
+  async ({ req, params, user }) => {
+    const { user: removed, unassigned } = await removeUser(user.id, params.id);
+    await audit(req, user.id, { action: "user.remove", entityType: "user", entityId: params.id, summary: `${removed.name} <${removed.email}>` });
+    return ok({ removed: true, unassigned });
+  },
+  { permission: "users.suspend" },
+);

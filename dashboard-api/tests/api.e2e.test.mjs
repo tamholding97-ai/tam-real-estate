@@ -120,6 +120,8 @@ describe("roles, admins and permissions", () => {
     expectError(await call("GET", "/api/v1/settings", { token: adminToken }), 400, "PERMISSION_DENIED");
     expectError(await call("POST", "/api/v1/roles", { token: adminToken, body: { nameEn: "X", nameAr: "س" } }), 400, "PERMISSION_DENIED");
     expectError(await call("GET", "/api/v1/jobs", { token: adminToken }), 400, "PERMISSION_DENIED");
+    // Every CSV download needs the Export permission
+    expectError(await call("GET", "/api/v1/users?format=csv", { token: adminToken }), 400, "PERMISSION_DENIED");
   });
 
   test("the changes are in the audit log", async () => {
@@ -134,6 +136,29 @@ describe("roles, admins and permissions", () => {
     assert.equal(csv.status, 200);
     assert.match(csv.type, /text\/csv/);
     assert.ok(csv.body.includes(adminEmail));
+  });
+
+  test("an admin's Arabic name, job title and phone; removed from the team, signed out, address free again", async () => {
+    const list = data(await call("GET", `/api/v1/users?search=${encodeURIComponent(adminEmail)}`, { token }));
+    const id = list.items[0].id;
+    expectError(await call("PATCH", `/api/v1/users/${id}`, { token, body: { phone: "call me" } }), 400, "VALIDATION_ERROR");
+    const edited = data(await call("PATCH", `/api/v1/users/${id}`, { token, body: { nameAr: "مشاهد تجريبي", titleEn: "Viewer", titleAr: "مشاهد", phone: "+974 5555 1234" } }));
+    assert.deepEqual([edited.nameAr, edited.title, edited.phone, edited.openRequests], ["مشاهد تجريبي", "Viewer", "+974 5555 1234", 0]);
+    assert.equal(data(await call("GET", `/api/v1/users?search=${encodeURIComponent(adminEmail)}`, { token: adminToken })).items[0].titleAr, "مشاهد");
+
+    const me = data(await call("GET", "/api/v1/auth/me", { token }));
+    expectError(await call("DELETE", `/api/v1/users/${me.id ?? me.user?.id}`, { token }), 400, "ACTION_NOT_ALLOWED");
+    expectError(await call("DELETE", `/api/v1/users/${id}`, { token: adminToken }), 400, "PERMISSION_DENIED");
+    assert.deepEqual(data(await call("DELETE", `/api/v1/users/${id}`, { token })), { removed: true, unassigned: 0 });
+    // Gone from the list, signed out, can't sign in; the address can be used again
+    assert.equal(data(await call("GET", `/api/v1/users?search=${encodeURIComponent(adminEmail)}`, { token })).total, 0);
+    assert.equal((await call("GET", "/api/v1/users", { token: adminToken })).status, 401);
+    expectError(await call("POST", "/api/v1/auth/login", { body: { email: adminEmail, password: adminPassword } }), 400, "INVALID_CREDENTIALS");
+    const again = data(await call("POST", "/api/v1/users/add", { token, body: { name: "Again", email: adminEmail, roleId, password: adminPassword } }), 201);
+    data(await call("DELETE", `/api/v1/users/${again.id}`, { token }));
+    expectError(await call("PATCH", `/api/v1/users/${again.id}`, { token, body: { name: "Back" } }), 400, "USER_NOT_FOUND");
+    // With nobody left on it, the test role can go
+    data(await call("DELETE", `/api/v1/roles/${roleId}`, { token }));
   });
 });
 

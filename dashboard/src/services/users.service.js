@@ -7,6 +7,8 @@ export const usersService = {
   add: (payload) => apiFetch("/api/v1/users/add", { method: "POST", body: payload }),
   update: (id, payload) => apiFetch(`/api/v1/users/${id}`, { method: "PATCH", body: payload }),
   setPassword: (id, password) => apiFetch(`/api/v1/users/${id}/password`, { method: "POST", body: { password } }),
+  // Takes an admin off the team (kept for the history) -> { removed, unassigned }
+  remove: (id) => apiFetch(`/api/v1/users/${id}`, { method: "DELETE" }),
   resendInvite: (id) => apiFetch(`/api/v1/users/${id}/invite`, { method: "POST" }),
   // Super admin: turn off an admin's two-step verification (lost phone and backup codes)
   resetTwoFactor: (id) => apiFetch(`/api/v1/users/${id}/two-factor/disable`, { method: "POST" }),

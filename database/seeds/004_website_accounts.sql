@@ -15,7 +15,7 @@ ON CONFLICT (key) DO NOTHING;
 -- the first time it is added (the Permissions page wins after that).
 WITH added AS (
   INSERT INTO permissions (key, group_key, name_en, name_ar, sort_order) VALUES
-    ('members.delete', 'members', 'Delete website accounts', 'حذف حسابات الموقع', 85)
+    ('members.delete', 'delete', 'Delete website accounts', 'حذف حسابات الموقع', 610)
   ON CONFLICT (key) DO NOTHING
   RETURNING key
 )

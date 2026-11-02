@@ -15,6 +15,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { StateMessage } from "@/components/ui/state-message";
 import { Table, Td, Th } from "@/components/ui/table";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useAuth } from "@/features/auth/auth-provider";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
 import { systemService } from "@/services/system.service";
@@ -25,6 +26,7 @@ const show = (v) => (v === null || v === undefined || v === "" ? "—" : typeof 
 
 /** System -> Audit log: who changed what, newest first; a row opens its before / after. */
 export function AuditLogView() {
+  const { can } = useAuth();
   const t = useTranslations("auditLog");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -57,10 +59,12 @@ export function AuditLogView() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button variant="secondary" onClick={exportCsv} loading={exporting} disabled={!data?.total}>
+          (can("data.export") && (
+            <Button variant="secondary" onClick={exportCsv} loading={exporting} disabled={!data?.total}>
             <Download className="size-4" aria-hidden />
             {tc("exportCsv")}
           </Button>
+          ))
         }
       />
       <Panel>

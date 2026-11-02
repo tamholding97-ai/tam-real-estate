@@ -4,9 +4,9 @@
 
 WITH added AS (
   INSERT INTO permissions (key, group_key, name_en, name_ar, sort_order) VALUES
-    ('inquiries.view',   'inquiries', 'View inquiries and export them',                      'عرض الاستفسارات وتصديرها',                    150),
-    ('inquiries.manage', 'inquiries', 'Answer inquiries: assign, book viewings, close, notes', 'متابعة الاستفسارات: الإسناد وحجز المعاينات والإغلاق والملاحظات', 160),
-    ('inquiries.delete', 'inquiries', 'Delete inquiries',                                    'حذف الاستفسارات',                              170)
+    ('inquiries.view',   'inquiries', 'View inquiries and export them',                      'عرض الاستفسارات وتصديرها',                    100),
+    ('inquiries.manage', 'inquiries', 'Answer inquiries: assign, book viewings, close, notes', 'متابعة الاستفسارات: الإسناد وحجز المعاينات والإغلاق والملاحظات', 110),
+    ('inquiries.delete', 'delete', 'Delete inquiries',                                    'حذف الاستفسارات',                              600)
   ON CONFLICT (key) DO NOTHING
   RETURNING key
 ), defaults (role_key, permission_key) AS (
@@ -24,9 +24,9 @@ ON CONFLICT DO NOTHING;
 
 UPDATE permissions p SET group_key = v.group_key, name_en = v.name_en, name_ar = v.name_ar, sort_order = v.sort_order
 FROM (VALUES
-  ('inquiries.view',   'inquiries', 'View inquiries and export them',                        'عرض الاستفسارات وتصديرها',                                      150),
-  ('inquiries.manage', 'inquiries', 'Answer inquiries: assign, book viewings, close, notes', 'متابعة الاستفسارات: الإسناد وحجز المعاينات والإغلاق والملاحظات', 160),
-  ('inquiries.delete', 'inquiries', 'Delete inquiries',                                      'حذف الاستفسارات',                                                170)
+  ('inquiries.view',   'inquiries', 'View inquiries and export them',                        'عرض الاستفسارات وتصديرها',                                      100),
+  ('inquiries.manage', 'inquiries', 'Answer inquiries: assign, book viewings, close, notes', 'متابعة الاستفسارات: الإسناد وحجز المعاينات والإغلاق والملاحظات', 110),
+  ('inquiries.delete', 'delete', 'Delete inquiries',                                      'حذف الاستفسارات',                                                600)
 ) AS v (key, group_key, name_en, name_ar, sort_order)
 WHERE p.key = v.key;
 

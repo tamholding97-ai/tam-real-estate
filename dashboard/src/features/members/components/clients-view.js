@@ -15,6 +15,7 @@ import { StateMessage } from "@/components/ui/state-message";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table, Td, Th } from "@/components/ui/table";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useAuth } from "@/features/auth/auth-provider";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { membersService } from "@/services/members.service";
@@ -31,6 +32,7 @@ const SORTS = { createdAt: "desc", name: "asc", requests: "desc", lastLogin: "de
  * client's drawer.
  */
 export function ClientsView() {
+  const { can } = useAuth();
   const t = useTranslations("clients");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -71,10 +73,12 @@ export function ClientsView() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Button variant="secondary" onClick={exportCsv} loading={exporting} disabled={!data?.total}>
+          (can("data.export") && (
+            <Button variant="secondary" onClick={exportCsv} loading={exporting} disabled={!data?.total}>
             <Download aria-hidden />
             {tc("exportCsv")}
           </Button>
+          ))
         }
       />
 

@@ -4,7 +4,7 @@ import { Fragment, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/layout/page-header";
+import { TeamHeader } from "@/features/users/components/team-header";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Panel } from "@/components/ui/panel";
@@ -55,8 +55,8 @@ export function PermissionsView() {
   return (
     <>
       {confirmDialog}
-      <PageHeader
-        title={t("permissions.title")}
+      <TeamHeader
+        tab="permissions"
         description={canManage ? t("permissions.description") : t("permissions.readOnly")}
         actions={
           draft && (

@@ -9,6 +9,7 @@ import { queryOne, queryRows, withTransaction } from "@/lib/db";
 import { AppError, Errors } from "@/lib/errors";
 import { created, ok } from "@/lib/response";
 import { websiteAsset } from "@/lib/website";
+import { requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, parseWith, route } from "@/middleware/route";
 import { isUuid, likePattern, optionalQuery, queryWithDefault } from "@/utils/validation";
 
@@ -328,6 +329,8 @@ export const downloads = route(
     const select = `${DOWNLOAD_SELECT} ${filter} ORDER BY r.created_at DESC, r.id`;
     const presentRow = (r: DownloadRow) => presentDownload(r, locale);
     if (q.format === "csv") {
+      // Every CSV download needs the Export permission
+      requirePermission(user, "data.export");
       const rows = await queryRows<DownloadRow>(`${select} LIMIT ${CSV_MAX_ROWS}`, values);
       await audit(req, user.id, { action: "document.exportDownloads", entityType: "document", summary: `${rows.length} rows` });
       return csvResponse(

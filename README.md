@@ -86,7 +86,9 @@ What comes next is in [BUILD-PLAN.md](BUILD-PLAN.md).
 - Drop-down lists: property types, locations, amenities, viewing times, interests, article categories, sectors,
   partner types, albums and outcomes, each with English and Arabic labels, on / off and how often it's used
 - Legal pages (Terms / Privacy, versioned, "accept again")
-- Admins, Roles (Super Admin, Admin, Employee, Editor, Client), Permissions (matrix), Settings
+- Admin team: people (Arabic name, job title, phone; edit, new password, suspend, remove), Roles (Super Admin,
+  Admin, Employee, Editor, Client) and Permissions (a matrix in the prototype's areas, export and drop-down lists
+  included) as tabs of one page; Settings
 - Super admin: Maintenance mode, Background jobs
 - System: Audit log (who changed what, before / after), Error logs (API errors, slow requests)
 - English and Arabic (right-to-left), light / dark mode, searchable dropdowns, CSV exports
@@ -106,7 +108,7 @@ One phase at a time, each checked before the next ([BUILD-PLAN.md](BUILD-PLAN.md
 - **Phase 0** (the base) and **Phase 1** (what the old project, `C:\Users\Dell\dev\OLD\tam-real-estate`,
   already had: the 16th-draft website, website accounts, Properties and Website listings) are done.
 - **Phase 2** (the prototype's look: colours, fonts, shell, components, sign-in page, menu) is done.
-- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries, Clients, Properties, Company Profiles, Blog, Website sections, Saved Gallery, Drop-down lists (Live chat is built last).
+- **Phase 3:** the prototype's pages, in order of value. Done: Overview, Inquiries, Clients, Properties, Company Profiles, Blog, Website sections, Saved Gallery, Drop-down lists, Admin team (Live chat is built last).
 
 Clients sign in later to the dashboard's client portal (Client role). Background: the TAM development
 brief (`documents/TAM-Real-Estate-Development-Brief.docx`, not in git).

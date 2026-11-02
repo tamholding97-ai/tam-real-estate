@@ -73,7 +73,7 @@ export function CompanyProfilesView() {
         description={t("description")}
         actions={
           <>
-            {seeDownloads && (
+            {seeDownloads && can("data.export") && (
               <Button variant="secondary" onClick={exportCsv} loading={exporting}>
                 <Download aria-hidden />
                 {tc("exportCsv")}

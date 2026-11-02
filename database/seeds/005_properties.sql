@@ -5,9 +5,9 @@
 
 WITH added AS (
   INSERT INTO permissions (key, group_key, name_en, name_ar, sort_order) VALUES
-    ('properties.view',   'properties', 'View properties & units',           'عرض العقارات والوحدات',        200),
-    ('properties.manage', 'properties', 'Add and edit units, change availability', 'إضافة الوحدات وتعديلها وتغيير حالتها', 210),
-    ('website.content',   'website',    'Edit & publish website content',    'تحرير محتوى الموقع ونشره',      300)
+    ('properties.view',   'properties', 'View properties & units',           'عرض العقارات والوحدات',        300),
+    ('properties.manage', 'properties', 'Add and edit units, change availability', 'إضافة الوحدات وتعديلها وتغيير حالتها', 310),
+    ('website.content',   'content',    'Edit & publish website content and the Saved Gallery',    'تحرير محتوى الموقع والمعرض المحفوظ ونشره',      400)
   ON CONFLICT (key) DO NOTHING
   RETURNING key
 ), defaults (role_key, permission_key) AS (
@@ -26,9 +26,9 @@ ON CONFLICT DO NOTHING;
 
 UPDATE permissions p SET group_key = v.group_key, name_en = v.name_en, name_ar = v.name_ar, sort_order = v.sort_order
 FROM (VALUES
-  ('properties.view',   'properties', 'View properties & units',                 'عرض العقارات والوحدات',                200),
-  ('properties.manage', 'properties', 'Add and edit units, change availability', 'إضافة الوحدات وتعديلها وتغيير حالتها', 210),
-  ('website.content',   'website',    'Edit & publish website content',          'تحرير محتوى الموقع ونشره',              300)
+  ('properties.view',   'properties', 'View properties & units',                 'عرض العقارات والوحدات',                300),
+  ('properties.manage', 'properties', 'Add and edit units, change availability', 'إضافة الوحدات وتعديلها وتغيير حالتها', 310),
+  ('website.content',   'content',    'Edit & publish website content and the Saved Gallery',          'تحرير محتوى الموقع والمعرض المحفوظ ونشره',              400)
 ) AS v (key, group_key, name_en, name_ar, sort_order)
 WHERE p.key = v.key;
 

@@ -12,6 +12,8 @@ import {
   findUserById,
   insertActiveUser,
   insertInvitedUser,
+  markRemoved,
+  setProfile,
   setUserPassword,
   listUsers,
   updateUser,
@@ -33,6 +35,13 @@ export function presentUser(row: UserRow, locale: Locale): User {
     createdAt: toIso(row.created_at),
     lastLoginAt: toIso(row.last_login_at),
     twoFactorEnabled: Boolean(row.two_factor_enabled),
+    nameAr: row.name_ar ?? "",
+    titleEn: row.title_en ?? "",
+    titleAr: row.title_ar ?? "",
+    title: (locale === "ar" ? row.title_ar || row.title_en : row.title_en || row.title_ar) ?? "",
+    phone: row.phone ?? "",
+    createdBy: row.created_by_name ?? null,
+    openRequests: row.open_requests ?? 0,
     role:
       row.role_id && row.role_key
         ? presentRole(
@@ -69,6 +78,7 @@ export async function inviteUser(input: CreateUserBody, invitedBy: { id: string;
   let id: string;
   try {
     id = await insertInvitedUser(input);
+    await setProfile(id, input, invitedBy.id);
   } catch (error) {
     if (isUniqueViolation(error)) throw emailTaken();
     throw error;
@@ -79,11 +89,12 @@ export async function inviteUser(input: CreateUserBody, invitedBy: { id: string;
 }
 
 /** "Add admin": an active admin with the password the super admin chose; nothing is emailed. */
-export async function addUser(input: AddUserBody, locale: Locale) {
+export async function addUser(input: AddUserBody, addedBy: string, locale: Locale) {
   if (!isUuid(input.roleId) || !(await findAssignableRole(input.roleId))) throw roleNotFound();
   const passwordHash = await hashPassword(input.password);
   try {
     const id = await insertActiveUser({ name: input.name, email: input.email, roleId: input.roleId, passwordHash });
+    await setProfile(id, input, addedBy);
     return presentUser((await findUserById(id))!, locale);
   } catch (error) {
     if (isUniqueViolation(error)) throw emailTaken();
@@ -164,4 +175,24 @@ export async function changeUser(actor: { id: string; name: string }, id: string
     return { ...presentUser(row, locale), inviteDelivery: deliveryOf(await sendInviteLink(inviteeOf(row), actor, locale)) };
   }
   return presentUser(row, locale);
+}
+
+/**
+ * Takes an admin off the team (the prototype's "Remove"): not yourself, and never the last active super
+ * admin. They're signed out at once; their open requests are unassigned (how many is returned).
+ */
+export async function removeUser(actorId: string, id: string) {
+  if (!isUuid(id)) throw userNotFound();
+  if (id === actorId) throw Errors.notAllowed("You cannot remove yourself");
+  return withTransaction(async (tx) => {
+    const user = await findUserById(id, tx);
+    if (!user) throw userNotFound();
+    if (user.role_key === SUPER_ADMIN_ROLE && user.status === "active" && (await countOtherActiveSuperAdmins(id, tx)) === 0) {
+      throw Errors.notAllowed("At least one active admin with full access must remain");
+    }
+    const unassigned = await markRemoved(id, actorId, tx);
+    // Invite and reset links sent to them stop working
+    await invalidatePasswordLinks(id, tx);
+    return { user, unassigned };
+  });
 }

@@ -6,7 +6,7 @@ import { CSV_MAX_ROWS, csvResponse } from "@/lib/csv";
 import { isUniqueViolation, queryOne, queryRows, withTransaction, type Queryable } from "@/lib/db";
 import { AppError, Errors } from "@/lib/errors";
 import { ok } from "@/lib/response";
-import { hasPermission } from "@/middleware/auth.middleware";
+import { hasPermission, requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, route } from "@/middleware/route";
 import { anyTextFilter, dateRangeFilter } from "@/utils/sql-filters";
 import { email, isoDate, isUuid, optionalQuery, personName, phone, queryWithDefault, toIso } from "@/utils/validation";
@@ -196,6 +196,8 @@ export const list = route(
     const { sql, values } = listWhere(q, hasPermission(user, "members.manage"));
     const order = `${SORT_SQL[q.sortBy]} ${q.sortDir === "asc" ? "ASC" : "DESC"} NULLS LAST, m.id`;
     if (q.format === "csv") {
+      // Every CSV download needs the Export permission
+      requirePermission(user, "data.export");
       const rows = await queryRows<MemberRow>(`${SELECT} ${sql} ORDER BY ${order} LIMIT ${CSV_MAX_ROWS}`, values);
       await audit(req, user.id, { action: "member.export", entityType: "member", summary: `${rows.length} rows` });
       return csvResponse(`members-${new Date().toISOString().slice(0, 10)}`, ["Name", "Email", "Phone", "Status", "Source", "Joined", "Last sign-in", "Requests", "Agreed to be contacted"], rows.map((r) => [

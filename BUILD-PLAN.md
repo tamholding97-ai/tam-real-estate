@@ -122,10 +122,15 @@ The prototype file for each page is in brackets. The data each page needs is sho
     - The dashboard's forms and labels read them (listings, articles, Group Companies, Partners, Photos and
       Videos, inquiries, overview); the APIs check every code against them, including the website's viewing
       time. The website's own filters and contact form read them from Phase 4.
-11. **Admin team** (`pages/admin-team.js`):
-    - The base's Admins, Roles and Permissions in the prototype's layout.
-    - The prototype's permission areas (`PERMS` in `js/core.js`): inquiries, chat, clients, properties, content,
-      media, export, delete, lists, settings, team and activity log.
+11. **Admin team** (`pages/admin-team.js`), done: migration `012_admin_team`, seed `011_admin_team`:
+    - One page with People, Roles and Permissions tabs (/admins, /admins/roles, /admins/permissions; the old
+      addresses redirect). People: the prototype's table and drawer (contact, account, open requests; edit,
+      new password, turn off two-step, resend invite, suspend, remove).
+    - An admin's Arabic name, job title in both languages and phone. Removing keeps them hidden (history keeps
+      the name), frees their address and unassigns their open requests; never yourself or the last Super Admin.
+    - The prototype's permission areas (`PERMS` in `js/core.js`): inquiries, clients, properties, content (the
+      Saved Gallery included), export (new `data.export`, needed for every CSV), delete, lists (new
+      `lists.manage`), settings, team and activity log. Chat's permission comes with Live chat (6).
 12. **Activity log** (`pages/activity-log.js`): the base's audit log, with filters by area and person, and search.
 13. **My account** (`pages/my-account.js`): profile, password, two-step verification and theme.
 

@@ -614,8 +614,15 @@ const ROUTES: RouteDoc[] = [
     path: "/api/v1/users/{id}",
     tag: "Admins",
     access: "users.edit",
-    summary: "Change an admin (status needs users.suspend)",
-    body: { roleId: "…" },
+    summary: "Change an admin: role, name, email, Arabic name, job title, phone (status needs users.suspend)",
+    body: { roleId: "…", titleEn: "Leasing manager" },
+  },
+  {
+    method: "delete",
+    path: "/api/v1/users/{id}",
+    tag: "Admins",
+    access: "users.suspend",
+    summary: "Remove an admin from the team (kept for the history; their open requests are unassigned)",
   },
   {
     method: "post",

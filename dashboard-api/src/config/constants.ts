@@ -5,7 +5,8 @@ export type Locale = (typeof LOCALES)[number];
 // section (App versions, Maintenance mode).
 export const SUPER_ADMIN_ROLE = "super_admin";
 
-export const USER_STATUSES = ["active", "invited", "suspended"] as const;
+// removed: taken off the team (kept, hidden, so history keeps the name)
+export const USER_STATUSES = ["active", "invited", "suspended", "removed"] as const;
 /** active · suspended (temporary block) · deactivated (by an admin) · deleted (by the member, in the app) */
 export const MEMBER_STATUSES = ["active", "suspended", "deactivated", "deleted"] as const;
 /** mobile_app: signed up in the app · admin: added from the dashboard */

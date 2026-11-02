@@ -10,10 +10,24 @@ export const listUsersQuery = z.object({
   status: optionalQuery(z.enum(["active", "invited", "suspended"])),
 });
 
+// The Arabic name, job title and phone (optional)
+const profile = {
+  nameAr: z.string().trim().max(100).optional(),
+  titleEn: z.string().trim().max(80).optional(),
+  titleAr: z.string().trim().max(80).optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => v === "" || (/^\+?[\d\s()-]{7,}$/.test(v) && v.replace(/\D/g, "").length >= 7), "Use a phone number like +974 5555 1234")
+    .optional(),
+};
+
 export const createUserBody = z.object({
   name: z.string().trim().min(2, "Name is required").max(120),
   email,
   roleId: z.string().min(1, "Role is required"),
+  ...profile,
 });
 
 // "Add admin": active right away with the password the super admin chose (no invitation email)
@@ -27,6 +41,7 @@ export const updateUserBody = z
     roleId: z.string().min(1).optional(),
     name: z.string().trim().min(2, "Name is required").max(120).optional(),
     email: email.optional(),
+    ...profile,
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), "Nothing to update");
 

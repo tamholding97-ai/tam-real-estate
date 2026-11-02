@@ -4,26 +4,26 @@
 -- A project adds its own permissions in a later seed or migration (same INSERT … ON CONFLICT shape).
 
 INSERT INTO permissions (key, group_key, name_en, name_ar, sort_order) VALUES
-  ('users.view',            'users',         'View admins',                              'عرض المسؤولين',                          10),
-  ('users.create',          'users',         'Invite admins',                            'دعوة المسؤولين',                         20),
-  ('users.addDirect',       'users',         'Add admins and set their passwords',       'إضافة المسؤولين وتعيين كلمات مرورهم',     25),
-  ('users.edit',            'users',         'Change admin roles',                       'تغيير أدوار المسؤولين',                   30),
-  ('users.suspend',         'users',         'Suspend admins',                           'إيقاف المسؤولين',                         40),
-  ('roles.view',            'roles',         'View roles',                               'عرض الأدوار',                             50),
-  ('roles.manage',          'roles',         'Manage roles and permissions',             'إدارة الأدوار والصلاحيات',                60),
-  ('settings.view',         'settings',      'View settings',                            'عرض الإعدادات',                           110),
-  ('settings.manage',       'settings',      'Change settings',                          'تغيير الإعدادات',                         120),
-  ('errorLogs.view',        'system',        'View error logs',                          'عرض سجل الأخطاء',                         130),
-  ('auditLog.view',         'system',        'View the audit log',                       'عرض سجل التغييرات',                       135)
+  ('users.view',            'team',         'View admins',                              'عرض المسؤولين',                          900),
+  ('users.create',          'team',         'Invite admins',                            'دعوة المسؤولين',                         910),
+  ('users.addDirect',       'team',         'Add admins and set their passwords',       'إضافة المسؤولين وتعيين كلمات مرورهم',     920),
+  ('users.edit',            'team',         'Change admin roles',                       'تغيير أدوار المسؤولين',                   930),
+  ('users.suspend',         'team',         'Suspend admins',                           'إيقاف المسؤولين',                         940),
+  ('roles.view',            'team',         'View roles',                               'عرض الأدوار',                             950),
+  ('roles.manage',          'team',         'Manage roles and permissions',             'إدارة الأدوار والصلاحيات',                960),
+  ('settings.view',         'settings',      'View settings',                            'عرض الإعدادات',                           800),
+  ('settings.manage',       'settings',      'Change settings',                          'تغيير الإعدادات',                         810),
+  ('errorLogs.view',        'system',        'View error logs',                          'عرض سجل الأخطاء',                         1100),
+  ('auditLog.view',         'log',        'View the activity log',                       'عرض سجل النشاط',                       1000)
 ON CONFLICT (key) DO UPDATE
   SET group_key = EXCLUDED.group_key, name_en = EXCLUDED.name_en, name_ar = EXCLUDED.name_ar, sort_order = EXCLUDED.sort_order;
 
 INSERT INTO permissions (key, group_key, name_en, name_ar, sort_order) VALUES
-  ('members.view',          'members',       'View app users',                           'عرض مستخدمي التطبيق',                     70),
-  ('members.manage',        'members',       'Edit, suspend and deactivate app users',   'تعديل مستخدمي التطبيق وإيقافهم',          80),
-  ('notifications.send',    'notifications', 'Send notifications',                       'إرسال الإشعارات',                         90),
-  ('notifications.settings','notifications', 'Manage notification types',                'إدارة أنواع الإشعارات',                   95),
-  ('support.manage',        'content',       'Edit help, support and legal pages',       'تعديل صفحات المساعدة والدعم والشروط',     105)
+  ('members.view',          'clients',       'View app users',                           'عرض مستخدمي التطبيق',                     200),
+  ('members.manage',        'clients',       'Edit, suspend and deactivate app users',   'تعديل مستخدمي التطبيق وإيقافهم',          210),
+  ('notifications.send',    'notifications', 'Send notifications',                       'إرسال الإشعارات',                         1200),
+  ('notifications.settings','notifications', 'Manage notification types',                'إدارة أنواع الإشعارات',                   1210),
+  ('support.manage',        'content',       'Edit help, support and legal pages',       'تعديل صفحات المساعدة والدعم والشروط',     410)
 ON CONFLICT (key) DO UPDATE
   SET group_key = EXCLUDED.group_key, name_en = EXCLUDED.name_en, name_ar = EXCLUDED.name_ar, sort_order = EXCLUDED.sort_order;
 

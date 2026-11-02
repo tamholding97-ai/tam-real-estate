@@ -3,6 +3,7 @@ import { PAGE_SIZE_MAX } from "@/config/constants";
 import { CSV_MAX_ROWS, csvResponse } from "@/lib/csv";
 import { queryOne, queryRows } from "@/lib/db";
 import { ok } from "@/lib/response";
+import { requirePermission } from "@/middleware/auth.middleware";
 import { parseQuery, route } from "@/middleware/route";
 import { dateRangeFilter } from "@/utils/sql-filters";
 import { isoDate, isUuid, likePattern, optionalQuery, queryWithDefault } from "@/utils/validation";
@@ -60,7 +61,7 @@ const present = (r: Row) => ({
 
 // GET /api/v1/audit-log?search&action&userId&entityType&entityId&dateFrom&dateTo&page&pageSize&format=csv
 export const listRoute = route(
-  async ({ req }) => {
+  async ({ req, user }) => {
     const q = parseQuery(req, listQuery);
     const f = { where: [] as string[], values: [] as unknown[] };
     if (q.search) {
@@ -87,6 +88,8 @@ export const listRoute = route(
     dateRangeFilter(f, "a.at", q.dateFrom, q.dateTo);
     const where = f.where.length ? `WHERE ${f.where.join(" AND ")}` : "";
     if (q.format === "csv") {
+      // Every CSV download needs the Export permission
+      requirePermission(user, "data.export");
       const rows = await queryRows<Row>(`${SELECT} ${where} ORDER BY a.at DESC, a.id DESC LIMIT ${CSV_MAX_ROWS}`, f.values);
       return csvResponse(`audit-log-${new Date().toISOString().slice(0, 10)}`, ["When", "Admin", "Email", "Action", "About", "Summary", "Changes", "IP"], rows.map((r) => [
         r.at,

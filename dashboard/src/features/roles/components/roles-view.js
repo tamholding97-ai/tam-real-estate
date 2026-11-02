@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { AlertCircle, KeyRound, Pencil, Plus, PowerOff, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -13,10 +12,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { StateMessage } from "@/components/ui/state-message";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table, Td, Th } from "@/components/ui/table";
-import { Link } from "@/i18n/navigation";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useDeleteRole, useRoles, useUpdateRole } from "../hooks/use-roles";
+import { TeamHeader } from "@/features/users/components/team-header";
 import { RoleDialog } from "./role-dialog";
 
 /**
@@ -69,14 +68,11 @@ export function RolesView() {
 
   return (
     <>
-      <PageHeader
-        title={t("roles.title")}
+      <TeamHeader
+        tab="roles"
         description={t("roles.description")}
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/permissions" className="text-brand text-sm font-medium hover:underline">
-              {canManage ? t("roles.editPermissions") : t("roles.viewPermissions")}
-            </Link>
             {canManage && (
               <Button onClick={() => setEditing(null)}>
                 <Plus className="size-4" aria-hidden />

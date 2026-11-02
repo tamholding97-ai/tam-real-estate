@@ -13,9 +13,10 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { newPasswordField, PasswordRules } from "@/features/auth/components/password-rules";
 import { useRoles } from "@/features/roles/hooks/use-roles";
 import { useAddUser } from "../hooks/use-users";
+import { PROFILE_EMPTY, ProfileFields, profileSchema } from "./profile-fields";
 
 const FIELD_ERRORS = { EMAIL_ALREADY_EXISTS: "email", INVALID_EMAIL: "email", ROLE_NOT_FOUND: "roleId", WEAK_PASSWORD: "password" };
-const EMPTY = { name: "", email: "", roleId: "", password: "", confirmPassword: "" };
+const EMPTY = { name: "", email: "", roleId: "", password: "", confirmPassword: "", ...PROFILE_EMPTY };
 
 /** Super admin: add an admin who can sign in right away with the password set here (no invitation email). */
 export function AddUserDialog({ open, onClose }) {
@@ -29,6 +30,7 @@ export function AddUserDialog({ open, onClose }) {
       name: z.string().trim().min(2, t("validation.required")),
       email: z.string().trim().min(1, t("validation.required")).email(t("validation.email")),
       roleId: z.string().min(1, t("validation.required")),
+      ...profileSchema(t),
       password: newPasswordField(t),
       confirmPassword: z.string(),
     })
@@ -59,7 +61,7 @@ export function AddUserDialog({ open, onClose }) {
     });
 
   return (
-    <Dialog open={open} onClose={close} title={t("users.add.title")} description={t("users.add.description")} closeLabel={t("common.close")}>
+    <Dialog open={open} onClose={close} title={t("users.add.title")} description={t("users.add.description")} closeLabel={t("common.close")} wide>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <Field label={t("users.fields.name")} htmlFor="add-user-name" error={errors.name?.message}>
           <Input id="add-user-name" autoComplete="off" aria-invalid={!!errors.name} {...register("name")} />
@@ -77,6 +79,7 @@ export function AddUserDialog({ open, onClose }) {
             ))}
           </Select>
         </Field>
+        <ProfileFields register={register} errors={errors} idPrefix="add-user" />
         <Field label={t("auth.password")} htmlFor="add-user-password" error={errors.password?.message}>
           <Input
             id="add-user-password"

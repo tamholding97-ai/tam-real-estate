@@ -12,7 +12,7 @@ export default async function Page({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <RequirePermission permission="settings.manage">
+    <RequirePermission permission="lists.manage">
       <ListsView />
     </RequirePermission>
   );

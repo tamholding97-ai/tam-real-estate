@@ -25,7 +25,7 @@
       "notifications": "Notifications",
       "support": "Help & Support",
       "legal": "Legal pages",
-      "admins": "Users",
+      "admins": "Admin team",
       "roles": "Roles",
       "permissions": "Permissions",
       "appVersions": "App versions",
@@ -309,7 +309,7 @@
     "edit": {
       "button": "Edit {name}",
       "title": "Edit admin",
-      "description": "Correct their name or the email they sign in with.",
+      "description": "Their name, email, role, job title and phone.",
       "invitedHint": "Changing the email sends the invitation to the new address; the old link stops working.",
       "saved": "{name} was updated"
     },
@@ -419,17 +419,18 @@
       "permission": "Permission"
     },
     "groups": {
-      "users": "Admins",
-      "roles": "Roles",
-      "members": "Website accounts",
-      "notifications": "Notifications",
-      "feedback": "Feedback",
-      "content": "Content",
-      "settings": "Settings",
-      "system": "System",
+      "inquiries": "Inquiries and chats",
+      "clients": "Clients",
       "properties": "Properties",
-      "website": "Website",
-      "inquiries": "Inquiries"
+      "content": "Website content and photos",
+      "export": "Export",
+      "delete": "Deleting",
+      "lists": "Drop-down lists",
+      "settings": "Settings",
+      "team": "Users and roles",
+      "log": "Activity log",
+      "system": "System",
+      "notifications": "Notifications"
     }
   },
   "settings": {
@@ -2535,5 +2536,51 @@
       "outcome": "Used by the team when closing a request. Not shown on the website."
     },
     "loadFailed": "The drop-down lists couldn’t load"
+  },
+  "team": {
+    "title": "Admin team",
+    "sub": {
+      "team": "Everyone who can sign in to this dashboard, and their role.",
+      "roles": "The roles admins can have.",
+      "permissions": "What each role can do."
+    },
+    "tabs": {
+      "team": "People",
+      "roles": "Roles",
+      "permissions": "Permissions"
+    },
+    "col": {
+      "person": "Person"
+    },
+    "f": {
+      "nameAr": "Name in Arabic",
+      "title": "Job title",
+      "titleEn": "Job title",
+      "titleAr": "Job title in Arabic",
+      "phone": "Phone",
+      "email": "Work email"
+    },
+    "d": {
+      "contact": "Contact",
+      "account": "Account",
+      "added": "Added",
+      "addedBy": "{when} by {who}",
+      "twoFactor": "Two-step verification",
+      "on": "On",
+      "off": "Off",
+      "open": "Open requests assigned"
+    },
+    "you": "You",
+    "open": "Open {name}",
+    "edit": "Edit",
+    "newPassword": "Set a new password",
+    "twoFactorOff": "Turn off two-step",
+    "remove": "Remove user",
+    "removeQ": "Remove {name}?",
+    "removeP": "They won’t be able to sign in. Their past activity stays in the log, and their open requests become unassigned.",
+    "removed": "{name} removed",
+    "removedN": "{name} removed. {n, plural, one {# open request is} other {# open requests are}} unassigned now.",
+    "self": "You can’t disable, demote or remove your own account here.",
+    "vPhone": "Use a phone number like +974 5555 1234."
   }
 }
