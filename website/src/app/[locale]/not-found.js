@@ -1,11 +1,11 @@
 import { getLocale } from "next-intl/server";
 import { Ic } from "@/components/site/icons";
 import { href } from "@/lib/paths";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 export default async function NotFound() {
   const locale = await getLocale();
-  const { T } = texts(locale);
+  const { T } = await getTexts(locale);
   const ar = locale === "ar";
   return (
     <div className="view">

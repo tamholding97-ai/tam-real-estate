@@ -2,14 +2,13 @@ import { setRequestLocale } from "next-intl/server";
 import { CtaStrip, FeatureList } from "@/components/site/chrome";
 import { AboutMore, ContactForm, HomeSearch } from "@/components/site/home";
 import { Ic } from "@/components/site/icons";
-import { EMAIL, LINKS_PAGE, PHONE, PHONE_TEL } from "@/content/site";
 import { href } from "@/lib/paths";
 import { pageMetadata } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  return pageMetadata(locale, "/", { description: texts(locale).T("hero.lead") });
+  return pageMetadata(locale, "/", { description: (await getTexts(locale)).T("hero.lead") });
 }
 
 /** The hero title's words, each in its own span so they rise one after another (the draft's split) */
@@ -38,7 +37,16 @@ const SERVICES = [
 export default async function HomePage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { T, A, ALT } = texts(locale);
+  const { T, A, ALT, site } = await getTexts(locale);
+  // The dashboard's values, numbers and services, or the built-in ones
+  const values = site.values ?? ["v1", "v2", "v3"].map((k, i) => ({ icon: ["bond", "gem", "grow"][i], title: T(`${k}.t`), text: T(`${k}.d`) }));
+  const stats = site.stats ?? [
+    { prefix: "", value: 500, label: T("stat.props") },
+    { prefix: "+", value: 2000, label: T("stat.clients") },
+    { prefix: "", value: 15, label: T("stat.years") },
+  ];
+  const services = site.services ?? SERVICES.map(([k]) => ({ title: T(`${k}.t`), text: T(`${k}.d`), tags: [] }));
+  const partnerNames = site.partners.length ? site.partners.map((p) => p.name?.[locale] || p.name?.en).filter(Boolean) : [T("pt.cleany"), T("pt.saynd")];
 
   return (
     <div className="view" id="view-home">
@@ -104,7 +112,7 @@ export default async function HomePage({ params }) {
       <section className="about" id="about" aria-labelledby="aboutTitle">
         <div className="about__split">
           <div className="about__media rv-clip">
-            <img src="/img/about.webp" alt={ALT("alt.about")} width="1600" height="800" decoding="async" loading="lazy" />
+            <img src={site.aboutImg} alt={ALT("alt.about")} width="1600" height="800" decoding="async" loading="lazy" />
             <div className="est-badge">
               <svg className="est-badge__mark" viewBox="0 0 300 300" aria-hidden="true">
                 <path d="M36 288V108L150 22l114 86v180z" />
@@ -112,7 +120,7 @@ export default async function HomePage({ params }) {
               </svg>
               <div className="est-badge__txt">
                 <span className="est__k">{T("est.k")}</span>
-                <span className="est__y">2026</span>
+                <span className="est__y">{site.year}</span>
                 <span className="est__p">{T("est.place")}</span>
               </div>
             </div>
@@ -128,17 +136,13 @@ export default async function HomePage({ params }) {
         </div>
         <div className="wrap">
           <ul className="values">
-            {[
-              ["v1", "i-bond", null],
-              ["v2", "i-gem", ".1s"],
-              ["v3", "i-grow", ".2s"],
-            ].map(([k, ic, d]) => (
-              <li key={k} className="value rv" style={d ? { "--d": d } : undefined}>
+            {values.map((v, i) => (
+              <li key={i} className="value rv" style={i ? { "--d": `${i * 0.1}s` } : undefined}>
                 <span className="value__ic">
-                  <Ic id={ic} />
+                  <Ic id={`i-${v.icon}`} />
                 </span>
-                <h3>{T(`${k}.t`)}</h3>
-                <p>{T(`${k}.d`)}</p>
+                <h3>{v.title}</h3>
+                <p>{v.text}</p>
               </li>
             ))}
           </ul>
@@ -201,24 +205,15 @@ export default async function HomePage({ params }) {
           </svg>
         </div>
         <div className="wrap stats__grid">
-          <div className="stat rv">
-            <span className="stat__num" dir="ltr" data-count="500">
-              500
-            </span>
-            <span className="stat__label">{T("stat.props")}</span>
-          </div>
-          <div className="stat rv" style={{ "--d": ".12s" }}>
-            <span className="stat__num" dir="ltr" data-count="2000" data-prefix="+">
-              +2000
-            </span>
-            <span className="stat__label">{T("stat.clients")}</span>
-          </div>
-          <div className="stat rv" style={{ "--d": ".24s" }}>
-            <span className="stat__num" dir="ltr" data-count="15">
-              15
-            </span>
-            <span className="stat__label">{T("stat.years")}</span>
-          </div>
+          {stats.map((x, i) => (
+            <div key={i} className="stat rv" style={i ? { "--d": `${i * 0.12}s` } : undefined}>
+              <span className="stat__num" dir="ltr" data-count={x.value} data-prefix={x.prefix || undefined}>
+                {x.prefix}
+                {x.value}
+              </span>
+              <span className="stat__label">{x.label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -237,10 +232,10 @@ export default async function HomePage({ params }) {
             <p className="services__lead rv">{T("srv.lead")}</p>
             <p className="sindex__label rv">{T("srv.focus")}</p>
             <ul className="sindex rv" id="sindex">
-              {SERVICES.map(([k], i) => (
-                <li key={k} className={i === 0 ? "is-active" : undefined}>
+              {services.map((x, i) => (
+                <li key={i} className={i === 0 ? "is-active" : undefined}>
                   <button type="button" data-card={i}>
-                    <span>{T(`${k}.t`)}</span>
+                    <span>{x.title}</span>
                     <i />
                   </button>
                 </li>
@@ -248,19 +243,20 @@ export default async function HomePage({ params }) {
             </ul>
           </div>
           <div className="slist">
-            {SERVICES.map(([k, ic]) => (
-              <article key={k} className="service rv">
+            {services.map((x, i) => (
+              <article key={i} className="service rv">
                 <div className="service__top">
                   <span className="service__ic">
-                    <Ic id={ic} />
+                    <Ic id={SERVICES[i % SERVICES.length][1]} />
                   </span>
                 </div>
-                <h3>{T(`${k}.t`)}</h3>
-                <p>{T(`${k}.d`)}</p>
-                {k === "s3" && (
+                <h3>{x.title}</h3>
+                <p>{x.text}</p>
+                {(x.tags.length > 0 || (i === 2 && !site.services)) && (
                   <div className="partners">
-                    <span>{T("pt.cleany")}</span>
-                    <span>{T("pt.saynd")}</span>
+                    {(x.tags.length ? x.tags : partnerNames).map((name) => (
+                      <span key={name}>{name}</span>
+                    ))}
                   </div>
                 )}
               </article>
@@ -286,11 +282,11 @@ export default async function HomePage({ params }) {
                 </span>
                 <span>
                   <span className="k">{T("ct.phone")}</span>
-                  <a className="v" href={`tel:${PHONE_TEL}`} dir="ltr">
-                    {PHONE}
+                  <a className="v" href={`tel:${site.phoneTel}`} dir="ltr">
+                    {site.phone}
                   </a>
                 </span>
-                <button className="copy" type="button" data-copy={PHONE_TEL} aria-label={A("aria.copyPhone")}>
+                <button className="copy" type="button" data-copy={site.phoneTel} aria-label={A("aria.copyPhone")}>
                   <Ic id="i-copy" />
                   <span className="copy__tip" aria-live="polite" />
                 </button>
@@ -301,11 +297,11 @@ export default async function HomePage({ params }) {
                 </span>
                 <span>
                   <span className="k">{T("ct.email")}</span>
-                  <a className="v" href={`mailto:${EMAIL}`} dir="ltr">
-                    {EMAIL}
+                  <a className="v" href={`mailto:${site.email}`} dir="ltr">
+                    {site.email}
                   </a>
                 </span>
-                <button className="copy" type="button" data-copy={EMAIL} aria-label={A("aria.copyEmail")}>
+                <button className="copy" type="button" data-copy={site.email} aria-label={A("aria.copyEmail")}>
                   <Ic id="i-copy" />
                   <span className="copy__tip" aria-live="polite" />
                 </button>
@@ -329,7 +325,7 @@ export default async function HomePage({ params }) {
                 </span>
               </li>
             </ul>
-            <a className="btn btn--line rv" href={LINKS_PAGE} target="_blank" rel="noopener">
+            <a className="btn btn--line rv" href={site.linksPage} target="_blank" rel="noopener">
               <Ic id="i-link" />
               <span>{T("ct.links")}</span>
               <Ic id="i-ext" className="ic ic-dir" />

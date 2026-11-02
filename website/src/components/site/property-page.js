@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { EMAIL, PHONE, PHONE_TEL } from "@/content/site";
 import { accountApi } from "@/lib/account-api";
 import { href } from "@/lib/paths";
-import { texts } from "@/lib/text";
+import { useTexts } from "./content";
 import { pending, useAuth } from "./auth";
 import { Ic } from "./icons";
 import { useLightbox } from "./lightbox";
@@ -16,7 +15,7 @@ import { fullName, listingWaUrl } from "./property-card";
 // viewing (a free website account is needed; WhatsApp is open to everyone).
 
 export function PropertyGallery({ locale, id }) {
-  const t = texts(locale);
+  const t = useTexts(locale);
   const { open } = useLightbox();
   const l = useListing(id);
   if (!l?.photos.length) return null;
@@ -52,7 +51,7 @@ const todayStr = () => {
 };
 
 export function RequestCard({ locale, id }) {
-  const t = texts(locale);
+  const t = useTexts(locale);
   const { T, X } = t;
   const router = useRouter();
   const { user, setUser } = useAuth();
@@ -206,17 +205,17 @@ export function RequestCard({ locale, id }) {
             <small>{T("ct.hoursV")}</small>
           </div>
         </div>
-        <a className="pp-agent__row" href={`tel:${PHONE_TEL}`}>
+        <a className="pp-agent__row" href={`tel:${t.site.phoneTel}`}>
           <span className="pp-agent__ic">
             <Ic id="i-phone" />
           </span>
-          <span dir="ltr">{PHONE}</span>
+          <span dir="ltr">{t.site.phone}</span>
         </a>
-        <a className="pp-agent__row" href={`mailto:${EMAIL}`}>
+        <a className="pp-agent__row" href={`mailto:${t.site.email}`}>
           <span className="pp-agent__ic">
             <Ic id="i-mail" />
           </span>
-          <span dir="ltr">{EMAIL}</span>
+          <span dir="ltr">{t.site.email}</span>
         </a>
       </div>
     </aside>

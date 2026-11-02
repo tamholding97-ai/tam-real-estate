@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { EMAIL, LOCS, PTYPES, TYPE_IC, waUrl } from "@/content/site";
+import { TYPE_IC } from "@/content/site";
+import { waLink } from "@/lib/site-content";
 import { href } from "@/lib/paths";
 import { countFor } from "@/lib/properties";
-import { texts } from "@/lib/text";
+import { useTexts } from "./content";
 import { Dropdown } from "./dropdown";
 import { Ic } from "./icons";
 import { useListings } from "./listings";
@@ -16,7 +17,7 @@ import { useListings } from "./listings";
 const scrollToEl = (el) => window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 78), behavior: "smooth" });
 
 export function AboutMore({ locale }) {
-  const { T } = texts(locale);
+  const { T } = useTexts(locale);
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -49,16 +50,16 @@ export function AboutMore({ locale }) {
 export function useSearchOptions(t, mode) {
   const listings = useListings();
   const loc = [{ value: "all", text: t.X("locAll"), ic: "i-pin", n: countFor(listings, mode, "loc", "all") }].concat(
-    LOCS.map((k) => ({ value: k, text: t.X(`loc.${k}`), ic: "i-pin", n: countFor(listings, mode, "loc", k) })),
+    t.site.locations.map((k) => ({ value: k, text: t.X(`loc.${k}`), ic: "i-pin", n: countFor(listings, mode, "loc", k) })),
   );
   const type = [{ value: "all", text: t.X("typeAll"), ic: TYPE_IC.all, n: countFor(listings, mode, "type", "all") }].concat(
-    PTYPES.map((k) => ({ value: k, text: t.typeName(k), ic: TYPE_IC[k], n: countFor(listings, mode, "type", k) })),
+    t.site.types.map((k) => ({ value: k, text: t.typeName(k), ic: TYPE_IC[k] ?? "i-bldg", n: countFor(listings, mode, "type", k) })),
   );
   return { loc, type };
 }
 
 export function HomeSearch({ locale }) {
-  const t = texts(locale);
+  const t = useTexts(locale);
   const { T, A } = t;
   const router = useRouter();
   const [purpose, setPurpose] = useState("rent");
@@ -125,7 +126,6 @@ export function HomeSearch({ locale }) {
   );
 }
 
-const INTERESTS = ["invest", "buy", "lease", "manage", "wukair", "other"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
@@ -133,7 +133,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * pages fill it in with ?interest=…&msg=… (the properties page's "Tell us what you need").
  */
 export function ContactForm({ locale }) {
-  const t = texts(locale);
+  const t = useTexts(locale);
   const { T, M, P } = t;
   const [v, setV] = useState({ name: "", phone: "", email: "", interest: "invest", message: "" });
   const [err, setErr] = useState({});
@@ -147,9 +147,10 @@ export function ContactForm({ locale }) {
     const interest = q.get("interest");
     const msg = q.get("msg");
     if (interest || msg) {
-      setV((x) => ({ ...x, interest: INTERESTS.includes(interest) ? interest : x.interest, message: msg ?? x.message }));
+      setV((x) => ({ ...x, interest: t.site.interests.includes(interest) ? interest : x.interest, message: msg ?? x.message }));
       history.replaceState(null, "", window.location.pathname + window.location.hash);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once / when the address changes: the drop-down lists don't change while the page is open
   }, []);
 
   const set = (k) => (e) => {
@@ -223,7 +224,7 @@ export function ContactForm({ locale }) {
         <fieldset className="field">
           <legend>{T("fm.interest")}</legend>
           <div className="chips">
-            {INTERESTS.map((k) => (
+            {t.site.interests.map((k) => (
               <label key={k} className="chip">
                 <input type="radio" name="interest" value={k} checked={v.interest === k} onChange={() => setV({ ...v, interest: k })} />
                 <span>{T(`int.${k}`)}</span>
@@ -267,11 +268,11 @@ export function ContactForm({ locale }) {
           {text}
         </pre>
         <div className="sent__actions">
-          <a className="btn btn--solid" id="sendWa" href={waUrl(text)} target="_blank" rel="noopener">
+          <a className="btn btn--solid" id="sendWa" href={waLink(t.site, text)} target="_blank" rel="noopener">
             <Ic id="i-wa" />
             <span>{T("sent.wa")}</span>
           </a>
-          <a className="btn btn--line" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`${M("subject")} – ${v.name.trim()}`)}&body=${encodeURIComponent(text)}`}>
+          <a className="btn btn--line" href={`mailto:${t.site.email}?subject=${encodeURIComponent(`${M("subject")} – ${v.name.trim()}`)}&body=${encodeURIComponent(text)}`}>
             <Ic id="i-mail" />
             <span>{T("sent.mail")}</span>
           </a>

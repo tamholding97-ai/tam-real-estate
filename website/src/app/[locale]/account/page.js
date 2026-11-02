@@ -1,12 +1,12 @@
 import { setRequestLocale } from "next-intl/server";
 import { Account } from "@/components/site/account";
 import { pageMetadata } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const { T } = texts(locale);
-  return { ...pageMetadata(locale, "/account", { title: T("ac.signin"), description: T("ac.inSub") }), robots: { index: false } };
+  const { T } = await getTexts(locale);
+  return { ...(await pageMetadata(locale, "/account", { title: T("ac.signin"), description: T("ac.inSub") })), robots: { index: false } };
 }
 
 export default async function AccountPage({ params }) {

@@ -1,6 +1,6 @@
-import { EMAIL, LINKS_PAGE, PHONE, PHONE_TEL, SOCIAL } from "@/content/site";
 import { href } from "@/lib/paths";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
+import { extraLinks, linkFor } from "@/lib/site-content";
 import { Ic } from "./icons";
 
 // The parts around every page: the moving background, the scroll bar, the first-visit loader, the
@@ -20,8 +20,8 @@ export function Backdrop() {
   );
 }
 
-export function Loader({ locale }) {
-  const { T } = texts(locale);
+export async function Loader({ locale }) {
+  const { T, site } = await getTexts(locale);
   return (
     <>
       <div className="loader" id="loader" aria-hidden="true">
@@ -30,7 +30,7 @@ export function Loader({ locale }) {
           <span className="loader__glow" />
           <div className="loader__center">
             <span className="loader__mask">
-              <img className="loader__logo" src="/img/logo.webp" alt="" width="440" height="252" />
+              <img className="loader__logo" src={site.logo} alt="" width="440" height="252" />
             </span>
             <div className="loader__track">
               <div className="loader__line">
@@ -51,14 +51,14 @@ export function Loader({ locale }) {
         </div>
       </div>
       <div className="curtain" id="curtain" aria-hidden="true">
-        <img src="/img/logo.webp" alt="" width="440" height="252" />
+        <img src={site.logo} alt="" width="440" height="252" />
       </div>
     </>
   );
 }
 
-export function Footer({ locale }) {
-  const { T } = texts(locale);
+export async function Footer({ locale }) {
+  const { T, site } = await getTexts(locale);
   const quick = [
     ["home", "nav.home"],
     ["about", "nav.about"],
@@ -77,7 +77,7 @@ export function Footer({ locale }) {
       <div className="wrap">
         <div className="footer__top">
           <div className="footer__brand">
-            <img src="/img/logo-white.webp" alt="TAM Real Estate W.L.L." width="440" height="252" loading="lazy" />
+            <img src={site.logoWhite} alt="TAM Real Estate W.L.L." width="440" height="252" loading="lazy" />
             <p>{T("ft.tagline")}</p>
             <a className="made" href="https://sayndtech.com" target="_blank" rel="noopener">
               <span className="made__txt">
@@ -92,9 +92,22 @@ export function Footer({ locale }) {
           <div>
             <h4>{T("ft.quick")}</h4>
             <ul className="flinks">
-              {quick.map(([token, key]) => (
-                <li key={token}>
-                  <a href={href(locale, token)}>{T(key)}</a>
+              {/* Link Control's footer links: the website's own (renamed or hidden there), then any others */}
+              {quick.map(([token, key]) => {
+                const link = linkFor(site.footer, token, T(key));
+                return (
+                  link.show && (
+                    <li key={token}>
+                      <a href={href(locale, token)}>{link.label}</a>
+                    </li>
+                  )
+                );
+              })}
+              {extraLinks(site.footer).map((x) => (
+                <li key={x.href}>
+                  <a href={x.href} {...(x.tab ? { target: "_blank", rel: "noopener" } : {})}>
+                    {x.label}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -104,14 +117,14 @@ export function Footer({ locale }) {
             <ul className="fcontact">
               <li>
                 <Ic id="i-phone" />
-                <a href={`tel:${PHONE_TEL}`} dir="ltr">
-                  {PHONE}
+                <a href={`tel:${site.phoneTel}`} dir="ltr">
+                  {site.phone}
                 </a>
               </li>
               <li>
                 <Ic id="i-mail" />
-                <a href={`mailto:${EMAIL}`} dir="ltr">
-                  {EMAIL}
+                <a href={`mailto:${site.email}`} dir="ltr">
+                  {site.email}
                 </a>
               </li>
               <li>
@@ -127,7 +140,7 @@ export function Footer({ locale }) {
           <div className="ffollow">
             <h4>{T("ft.follow")}</h4>
             <ul className="socials">
-              {SOCIAL.map((s) => (
+              {site.social.map((s) => (
                 <li key={s.name}>
                   <a href={s.href} target="_blank" rel="noopener">
                     <span className={`soc ${s.cls}`}>
@@ -140,7 +153,7 @@ export function Footer({ locale }) {
                 </li>
               ))}
             </ul>
-            <a className="btn btn--light btn--sm links-all" href={LINKS_PAGE} target="_blank" rel="noopener">
+            <a className="btn btn--light btn--sm links-all" href={site.linksPage} target="_blank" rel="noopener">
               <Ic id="i-link" />
               <span>{T("ft.links")}</span>
               <Ic id="i-ext" className="ic ic-dir" />
@@ -153,8 +166,8 @@ export function Footer({ locale }) {
 }
 
 /** The call-to-action band at the end of several pages */
-export function CtaStrip({ locale, id }) {
-  const { T } = texts(locale);
+export async function CtaStrip({ locale, id }) {
+  const { T } = await getTexts(locale);
   return (
     <section className="cta-strip" aria-labelledby={id}>
       <div className="wrap">
@@ -210,8 +223,8 @@ export function HouseMark({ className }) {
 }
 
 /** "Home / <page>" above a page's title */
-export function Crumbs({ locale, children, light, rv = true }) {
-  const { T } = texts(locale);
+export async function Crumbs({ locale, children, light, rv = true }) {
+  const { T } = await getTexts(locale);
   return (
     <nav className={`crumbs${light ? " crumbs--light" : ""}${rv ? " rv" : ""}`} aria-label="Breadcrumb">
       <a href={href(locale, "home")}>{T("nav.home")}</a>

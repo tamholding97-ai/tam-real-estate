@@ -1,4 +1,4 @@
-import { waUrl } from "@/content/site";
+import { waLink } from "@/lib/site-content";
 import { propertyHref } from "@/lib/paths";
 import { modeOf } from "@/lib/properties";
 import { texts } from "@/lib/text";
@@ -7,7 +7,7 @@ import { Ic } from "./icons";
 // A property's card in the list and under "More properties" (the draft's cardHTML).
 
 export const fullName = (t, l) => t.L(l.name) + (l.sub ? ` – ${t.L(l.sub)}` : "");
-export const listingWaUrl = (t, l) => waUrl(t.X("waMsg", { p: `${fullName(t, l)}, ${t.L(l.area)}` }));
+export const listingWaUrl = (t, l) => waLink(t.site, t.X("waMsg", { p: `${fullName(t, l)}, ${t.L(l.area)}` }));
 
 export function Badges({ t, l }) {
   return (
@@ -64,9 +64,9 @@ function Specs({ t, l }) {
   );
 }
 
-/** mode: the listing type being browsed (all / rent / buy) */
-export function PropertyCard({ locale, l, i, mode = "all" }) {
-  const t = texts(locale);
+/** mode: the listing type being browsed (all / rent / buy); `t`: the texts with the dashboard's content (the caller's) */
+export function PropertyCard({ locale, l, i, mode = "all", t: given }) {
+  const t = given ?? texts(locale);
   const name = t.L(l.name);
   const main = modeOf(l, mode);
   const link = propertyHref(locale, l.id);

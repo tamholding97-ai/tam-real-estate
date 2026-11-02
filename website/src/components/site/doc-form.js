@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { downloadDocument } from "@/lib/account-api";
 import { href } from "@/lib/paths";
-import { texts } from "@/lib/text";
+import { useTexts } from "./content";
 import { Ic } from "./icons";
 
 // A Company Profile document's form: name, email and phone (all required), then the file downloads.
@@ -13,7 +13,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[0-9+()\s.-]+$/;
 
 export function DocForm({ locale, docKey }) {
-  const { T, M } = texts(locale);
+  const { T, M } = useTexts(locale);
   const [v, setV] = useState({ name: "", email: "", phone: "", website: "" });
   const [err, setErr] = useState({});
   const [serverErr, setServerErr] = useState("");

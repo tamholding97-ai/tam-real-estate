@@ -1,5 +1,5 @@
-import { DOCS, POSTS } from "@/content/site";
 import { routing } from "@/i18n/routing";
+import { getTexts } from "@/lib/content";
 import { getListings } from "@/lib/listings";
 import { urlOf } from "@/lib/seo";
 
@@ -11,14 +11,15 @@ const PAGES = [
   ["/properties/rent", 0.8],
   ["/properties/sale", 0.8],
   ["/blog", 0.6],
-  ...POSTS.map((p) => [`/blog/${p.slug}`, 0.5]),
   ["/company-profile", 0.6],
-  ...DOCS.map((d) => [`/company-profile/${d.key}`, 0.4]),
 ];
 
 export default async function sitemap() {
   const listings = (await getListings()).map((l) => [`/property/${l.id}`, 0.8]);
-  return [...PAGES, ...listings].flatMap(([path, priority]) =>
+  // The articles and documents shown now (edited in the dashboard)
+  const { posts, docs } = await getTexts("en");
+  const more = [...posts.map((p) => [`/blog/${p.slug}`, 0.5]), ...docs.map((d) => [`/company-profile/${d.key}`, 0.4])];
+  return [...PAGES, ...more, ...listings].flatMap(([path, priority]) =>
     routing.locales.map((locale) => ({
       url: urlOf(locale, path),
       changeFrequency: path === "/" ? "weekly" : "monthly",

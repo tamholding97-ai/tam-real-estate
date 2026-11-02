@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { accountApi } from "@/lib/account-api";
 import { href, propertyHref } from "@/lib/paths";
-import { texts } from "@/lib/text";
+import { useTexts } from "./content";
 import { pending, useAuth } from "./auth";
 import { Ic } from "./icons";
 import { useListings } from "./listings";
@@ -30,7 +30,7 @@ function Password({ id, autoComplete, value, onChange, describedBy, X }) {
 }
 
 export function Account({ locale }) {
-  const t = texts(locale);
+  const t = useTexts(locale);
   const { T, X } = t;
   const router = useRouter();
   const { user, ready, setUser } = useAuth();

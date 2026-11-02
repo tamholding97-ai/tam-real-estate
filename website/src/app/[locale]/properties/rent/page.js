@@ -1,9 +1,9 @@
 import { pageMetadata } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const { X } = texts(locale);
+  const { X } = await getTexts(locale);
   return pageMetadata(locale, "/properties/rent", { title: X("h.rent"), description: X("l.rent"), image: "/img/living.webp" });
 }
 

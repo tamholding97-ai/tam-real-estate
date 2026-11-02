@@ -1,4 +1,5 @@
 import { stat, readFile, writeFile } from "node:fs/promises";
+import { refreshWebsite } from "@/lib/website";
 import path from "node:path";
 import { z } from "zod";
 import { env } from "@/config/env";
@@ -194,6 +195,7 @@ export const create = route(async ({ req, user, locale }) => {
     [key, fields.titleEn, fields.titleAr, fields.shortEn, fields.shortAr, fields.descriptionEn, fields.descriptionAr, file.name, file.kind, file.size, file.pages, fields.cover, fields.isActive, user.id],
   );
   await audit(req, user.id, { action: "document.create", entityType: "document", entityId: row!.id, summary: fields.titleEn });
+  await refreshWebsite(["documents"]);
   return created(present(await findDocument(row!.id), locale));
 }, content);
 
@@ -224,6 +226,7 @@ export const update = route<{ id: string }>(async ({ req, params, user, locale }
     summary: after.titleEn,
     changes: diff(present(before, locale), after, ["titleEn", "titleAr", "shortEn", "shortAr", "descriptionEn", "descriptionAr", "isActive", "cover"]),
   });
+  await refreshWebsite(["documents"]);
   return ok(after);
 }, content);
 
@@ -237,6 +240,7 @@ export const replaceFile = route<{ id: string }>(async ({ req, params, user, loc
     [params.id, file.name, file.kind, file.size, file.pages, user.id],
   );
   await audit(req, user.id, { action: "document.replaceFile", entityType: "document", entityId: params.id, summary: `${doc.title_en}: ${file.name}`, changes: { file: [doc.file_name, file.name] } });
+  await refreshWebsite(["documents"]);
   return ok(present(await findDocument(params.id), locale));
 }, content);
 
@@ -247,6 +251,7 @@ export const reorder = route(async ({ req, user, locale }) => {
     for (const [i, id] of ids.entries()) await tx.query(`UPDATE website_documents SET sort_order = $2 WHERE id = $1`, [id, (i + 1) * 10]);
   });
   await audit(req, user.id, { action: "document.reorder", entityType: "document" });
+  await refreshWebsite(["documents"]);
   const rows = await queryRows<DocumentRow>(`${SELECT} WHERE d.deleted_at IS NULL ORDER BY d.sort_order, d.created_at`);
   return ok(rows.map((r) => present(r, locale)));
 }, content);
@@ -256,6 +261,7 @@ export const remove = route<{ id: string }>(async ({ req, params, user }) => {
   const doc = await findDocument(params.id);
   await queryOne(`UPDATE website_documents SET deleted_at = now(), is_active = false, updated_by = $2 WHERE id = $1`, [params.id, user.id]);
   await audit(req, user.id, { action: "document.delete", entityType: "document", entityId: params.id, summary: doc.title_en });
+  await refreshWebsite(["documents"]);
   return ok({ deleted: true });
 }, content);
 

@@ -4,18 +4,18 @@ import { ProjectGallery } from "@/components/site/gallery";
 import { Ic } from "@/components/site/icons";
 import { href } from "@/lib/paths";
 import { pageMetadata } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const { T } = texts(locale);
+  const { T } = await getTexts(locale);
   return pageMetadata(locale, "/project", { title: T("feat.title"), description: T("feat.p"), image: "/img/promenade.webp" });
 }
 
 export default async function ProjectPage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { T, ALT } = texts(locale);
+  const { T, ALT } = await getTexts(locale);
 
   return (
     <div className="view" id="view-project">

@@ -11,6 +11,7 @@ import {
   websiteRegister,
 } from "./website.service";
 import { listPublicListings } from "./website.listings";
+import { websiteContent } from "./website.content";
 import { assertWebsiteOrigin, clearSessionCookie, endWebsiteSession, readWebsiteSession, setSessionCookie } from "./website.session";
 import { documentDownloadBody, propertyRequestBody, websiteLoginBody, websiteRegisterBody } from "./website.validation";
 
@@ -67,6 +68,10 @@ export const createRequestRoute = route(async (ctx) => {
 // website's server (it keeps a copy for a minute, or until the dashboard says they changed); still
 // answers in maintenance mode, so the website keeps its properties.
 export const listingsRoute = publicRoute(async () => ok(await listPublicListings()), { skipMaintenance: true });
+
+// GET /api/v1/website/content -> { sections, items, articles, lists, documents }: what the website shows
+// besides the properties (the website keeps a copy and refreshes it when the dashboard saves)
+export const contentRoute = publicRoute(async () => ok(await websiteContent()), { skipMaintenance: true });
 
 // GET /api/v1/website/documents  -> the Company Profile page's documents
 export const documentsRoute = publicRoute(async ({ locale }) => ok(await listDocuments(locale)), { empty: [] });

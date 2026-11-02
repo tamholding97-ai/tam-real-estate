@@ -3,6 +3,7 @@ import Script from "next/script";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { AuthProvider } from "@/components/site/auth";
+import { ContentProvider } from "@/components/site/content";
 import { Backdrop, Footer, Loader } from "@/components/site/chrome";
 import { SiteEffects } from "@/components/site/effects";
 import { Header } from "@/components/site/header";
@@ -12,7 +13,7 @@ import { ListingsProvider } from "@/components/site/listings";
 import { getDirection, routing } from "@/i18n/routing";
 import { getListings } from "@/lib/listings";
 import { SITE_URL } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getContent, getTexts } from "@/lib/content";
 import "@/styles/globals.css";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
@@ -30,15 +31,18 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const { T } = texts(locale);
+  const { T, site } = await getTexts(locale);
   const name = T("ld.name");
+  // General Settings' search and sharing details, when filled in
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: name, template: `%s · ${name}` },
+    title: { default: site.seo.title || name, template: `%s · ${name}` },
+    ...(site.seo.image && { openGraph: { images: [site.seo.image] } }),
     description:
-      locale === "ar"
+      site.seo.description ||
+      (locale === "ar"
         ? "تم العقارية: الاستثمار العقاري والوساطة وإدارة الأملاك والاستشارات في لوسيل، قطر. الشريك الحصري للوكير ووك."
-        : "TAM Real Estate: real estate investment, brokerage, property management and consulting in Lusail, Qatar. Exclusive partner of Al Wukair Walk.",
+        : "TAM Real Estate: real estate investment, brokerage, property management and consulting in Lusail, Qatar. Exclusive partner of Al Wukair Walk."),
     icons: { icon: "/img/favicon.png" },
   };
 }
@@ -49,8 +53,8 @@ export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const { T, A } = texts(locale);
-  const listings = await getListings();
+  const { T, A, site } = await getTexts(locale);
+  const [listings, content] = await Promise.all([getListings(), getContent()]);
 
   return (
     <html lang={locale} dir={getDirection(locale)} suppressHydrationWarning>
@@ -67,17 +71,34 @@ export default async function LocaleLayout({ children, params }) {
         </a>
         <Backdrop />
         <Loader locale={locale} />
-        <ListingsProvider listings={listings}>
-          <AuthProvider locale={locale}>
-            <LightboxProvider labels={{ gallery: A("aria.gallery"), close: A("aria.close"), prev: A("aria.prev"), next: A("aria.next") }}>
-              <Header locale={locale} />
-              <div className="site" id="main">
-                {children}
-                <Footer locale={locale} />
-              </div>
-            </LightboxProvider>
-          </AuthProvider>
-        </ListingsProvider>
+        <ContentProvider content={content}>
+          <ListingsProvider listings={listings}>
+            <AuthProvider locale={locale}>
+              <LightboxProvider labels={{ gallery: A("aria.gallery"), close: A("aria.close"), prev: A("aria.prev"), next: A("aria.next") }}>
+                {site.maintenance ? (
+                  // General Settings' maintenance mode: only the message
+                  <main className="site maint" id="main">
+                    <div className="wrap maint__in">
+                      <img src={site.logo} alt={T("ld.name")} width="440" height="252" />
+                      <p>{site.maintenanceMessage}</p>
+                      <a className="btn btn--solid" href={`tel:${site.phoneTel}`} dir="ltr">
+                        {site.phone}
+                      </a>
+                    </div>
+                  </main>
+                ) : (
+                  <>
+                    <Header locale={locale} />
+                    <div className="site" id="main">
+                      {children}
+                      <Footer locale={locale} />
+                    </div>
+                  </>
+                )}
+              </LightboxProvider>
+            </AuthProvider>
+          </ListingsProvider>
+        </ContentProvider>
         <SiteEffects />
         {GA_ID && (
           <>

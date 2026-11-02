@@ -1,5 +1,5 @@
 import { routing } from "@/i18n/routing";
-import { texts } from "./text";
+import { getTexts } from "./content";
 
 export const SITE_URL = (process.env.SITE_URL || "http://localhost:3011").replace(/\/$/, "");
 
@@ -10,8 +10,8 @@ export const urlOf = (locale, path) => `${SITE_URL}/${locale}${path === "/" ? ""
  * A page's title, description, its address in each language (search engines show the right one) and
  * the sharing preview. `path` is the address without the language ("/" for home).
  */
-export function pageMetadata(locale, path, { title, description, image } = {}) {
-  const name = texts(locale).T("ld.name");
+export async function pageMetadata(locale, path, { title, description, image } = {}) {
+  const name = (await getTexts(locale)).T("ld.name");
   return {
     title: title ? title : { absolute: name },
     description,

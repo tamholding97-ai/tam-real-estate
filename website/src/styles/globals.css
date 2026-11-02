@@ -1339,3 +1339,9 @@ html[dir="rtl"] .lb__next .ic{transform:scaleX(-1)}
   .pgrid .wa-btn svg{width:17px;height:17px}
 }
 @media (max-width:330px){.pgrid,.pgrid.is-list{grid-template-columns:minmax(0,1fr)}}
+
+/* General Settings' maintenance mode: the logo, the message and the phone number, centred */
+.maint{min-height:100svh;display:grid;place-items:center;padding:48px 0}
+.maint__in{display:grid;justify-items:center;gap:22px;text-align:center;max-width:560px}
+.maint__in img{width:180px;height:auto}
+.maint__in p{font-size:1.15rem;line-height:1.7}

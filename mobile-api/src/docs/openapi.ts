@@ -738,6 +738,14 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/v1/website/content": {
+      get: {
+        tags: ["Website"],
+        summary: "Everything the website shows besides the properties, as edited in the dashboard",
+        description: "Read by the website's server: { sections, items, articles, lists, documents }. Sections and items are the dashboard's JSON; texts are { en, ar }; only shown items, articles and documents. Answers in maintenance mode too.",
+        responses: { 200: ok("Content", { type: "object" }, { sections: { general: {} }, items: { gallery: [] }, articles: [], lists: { ptype: [] }, documents: [] }) },
+      },
+    },
     "/api/v1/website/listings": {
       get: {
         tags: ["Website"],

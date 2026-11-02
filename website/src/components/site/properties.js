@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AMEN, AMEN_IC, BANNER, IMG, PRICE_STEPS, TYPE_IC } from "@/content/site";
+import { AMEN_IC, BANNER, IMG, PRICE_STEPS, TYPE_IC } from "@/content/site";
 import { href, stripLocale } from "@/lib/paths";
 import { NO_FILTERS, matches, sortListings } from "@/lib/properties";
-import { texts } from "@/lib/text";
+import { useTexts } from "./content";
 import { Dropdown } from "./dropdown";
 import { useSearchOptions } from "./home";
 import { Ic } from "./icons";
@@ -20,13 +20,14 @@ const modeOfPath = (pathname) => {
   const p = stripLocale(pathname);
   return p.endsWith("/rent") ? "rent" : p.endsWith("/sale") ? "buy" : "all";
 };
-const fromQuery = (q) => ({
+// amenities: the codes the search offers (the drop-down list's)
+const fromQuery = (q, amenities) => ({
   ...NO_FILTERS,
   loc: q.get("loc") || "all",
   type: q.get("type") || "all",
   beds: q.get("beds") || "any",
   q: q.get("q") || "",
-  amen: (q.get("amen") || "").split(",").filter((a) => AMEN.includes(a)),
+  amen: (q.get("amen") || "").split(",").filter((a) => amenities.includes(a)),
   excl: q.get("excl") === "1",
 });
 const toQuery = (P, adv) => ({
@@ -50,13 +51,13 @@ function PropertiesWithQuery({ locale }) {
 }
 
 export function PropertiesView({ locale, query = "" }) {
-  const t = texts(locale);
+  const t = useTexts(locale);
   const { T, X, A } = t;
   const pathname = usePathname();
   const router = useRouter();
   const listings = useListings();
   const mode = modeOfPath(pathname);
-  const [P, setP] = useState(() => fromQuery(new URLSearchParams(query)));
+  const [P, setP] = useState(() => fromQuery(new URLSearchParams(query), t.site.amenities));
   const [adv, setAdvState] = useState(() => new URLSearchParams(query).get("adv") === "1");
   const [advDone, setAdvDone] = useState(adv);
   const [sort, setSort] = useState("featured");
@@ -73,10 +74,11 @@ export function PropertiesView({ locale, query = "" }) {
     if (query === lastQuery.current) return;
     lastQuery.current = query;
     const q = new URLSearchParams(query);
-    const next = fromQuery(q);
+    const next = fromQuery(q, t.site.amenities);
     setP(next);
     setQInput(next.q);
     setAdv(q.get("adv") === "1");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once / when the address changes: the drop-down lists don't change while the page is open
   }, [query]);
 
   // Grid or list, remembered on this device
@@ -283,7 +285,7 @@ export function PropertiesView({ locale, query = "" }) {
                   <fieldset className="pfa-sec">
                     <legend className="pfa-h">{T("pf.amen")}</legend>
                     <div className="atiles">
-                      {AMEN.map((a) => (
+                      {t.site.amenities.map((a) => (
                         <label key={a} className="atile">
                           <input
                             type="checkbox"
@@ -380,7 +382,7 @@ export function PropertiesView({ locale, query = "" }) {
           </div>
           <div className={`pgrid${view === "list" ? " is-list" : ""}`} hidden={!list.length}>
             {list.map((l, i) => (
-              <PropertyCard key={`${l.id}-${mode}`} locale={locale} l={l} i={i} mode={mode} />
+              <PropertyCard t={t} key={`${l.id}-${mode}`} locale={locale} l={l} i={i} mode={mode} />
             ))}
           </div>
           <div className="pempty" hidden={!!list.length}>

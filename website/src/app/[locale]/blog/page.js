@@ -2,18 +2,18 @@ import { setRequestLocale } from "next-intl/server";
 import { BlogList } from "@/components/site/blog";
 import { Crumbs, CtaStrip } from "@/components/site/chrome";
 import { pageMetadata } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const { T } = texts(locale);
+  const { T } = await getTexts(locale);
   return pageMetadata(locale, "/blog", { title: T("bl.title"), description: T("bl.lead") });
 }
 
 export default async function BlogPage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { T } = texts(locale);
+  const { T } = await getTexts(locale);
   return (
     <div className="view" id="view-blog">
       <section className="phead" aria-labelledby="blogTitle">

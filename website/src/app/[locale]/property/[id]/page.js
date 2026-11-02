@@ -8,7 +8,7 @@ import { routing } from "@/i18n/routing";
 import { getListing, getListings } from "@/lib/listings";
 import { href } from "@/lib/paths";
 import { pageMetadata } from "@/lib/seo";
-import { texts } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
 // Built ahead of time; a property added later is built on its first visit
 export async function generateStaticParams() {
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
   const { locale, id } = await params;
   const l = await getListing(id);
   if (!l) return {};
-  const { L } = texts(locale);
+  const { L } = await getTexts(locale);
   return pageMetadata(locale, `/property/${id}`, { title: L(l.name) + (l.sub ? ` – ${L(l.sub)}` : ""), description: L(l.desc), image: l.photos[0]?.src });
 }
 
@@ -30,7 +30,7 @@ export default async function PropertyPage({ params }) {
   const listings = await getListings();
   const l = listings.find((x) => x.id === id);
   if (!l) notFound();
-  const t = texts(locale);
+  const t = await getTexts(locale);
   const { T, X, L } = t;
   const name = L(l.name);
   const main = l.purposes[0];
@@ -160,7 +160,7 @@ export default async function PropertyPage({ params }) {
             <h2>{T("pp.similar")}</h2>
             <div className="pgrid">
               {similar.map((x, i) => (
-                <PropertyCard key={x.id} locale={locale} l={x} i={i} />
+                <PropertyCard key={x.id} locale={locale} l={x} i={i} t={t} />
               ))}
             </div>
           </section>

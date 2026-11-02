@@ -2,24 +2,23 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ShareArticle } from "@/components/site/blog";
 import { Ic } from "@/components/site/icons";
-import { POST_BODY } from "@/content/text";
-import { IMG, POSTS, findPost, thumb } from "@/content/site";
 import { routing } from "@/i18n/routing";
 import { href, postHref } from "@/lib/paths";
 import { pageMetadata, urlOf } from "@/lib/seo";
-import { plain, texts } from "@/lib/text";
+import { plain } from "@/lib/text";
+import { getTexts } from "@/lib/content";
 
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => POSTS.map((p) => ({ locale, slug: p.slug })));
+// The articles shown now; one added later is built on its first visit
+export async function generateStaticParams() {
+  const { posts } = await getTexts("en");
+  return routing.locales.flatMap((locale) => posts.map((p) => ({ locale, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }) {
   const { locale, slug } = await params;
-  const i = findPost(slug);
-  if (i < 0) return {};
-  const { T } = texts(locale);
-  const p = POSTS[i];
-  return pageMetadata(locale, `/blog/${slug}`, { title: plain(T(`${p.key}.title`)), description: T(`${p.key}.ex`), image: IMG[p.img] });
+  const p = (await getTexts(locale)).posts.find((x) => x.slug === slug);
+  if (!p) return {};
+  return pageMetadata(locale, `/blog/${slug}`, { title: plain(p.title), description: p.excerpt, image: p.cover });
 }
 
 /** The article's body with its first and last paragraphs styled and an id on each heading (the table of contents) */
@@ -43,13 +42,11 @@ function prepare(html) {
 export default async function ArticlePage({ params }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const i = findPost(slug);
-  if (i < 0) notFound();
-  const { T } = texts(locale);
-  const post = POSTS[i];
-  const k = post.key;
-  const { body, headings } = prepare(POST_BODY[locale === "ar" ? "ar" : "en"][i]);
-  const title = plain(T(`${k}.title`));
+  const { T, posts } = await getTexts(locale);
+  const post = posts.find((x) => x.slug === slug);
+  if (!post) notFound();
+  const { body, headings } = prepare(post.html);
+  const title = plain(post.title);
 
   return (
     <div className="view" id="view-article">
@@ -61,11 +58,11 @@ export default async function ArticlePage({ params }) {
                 <Ic id="i-arrow" className="ic ic-back" />
                 <span>{T("art.all")}</span>
               </a>
-              <p className="art-cat">{T(`${k}.cat`)}</p>
+              <p className="art-cat">{post.cat}</p>
               <h1 className="art-title" id="artTitle">
-                {T(`${k}.title`)}
+                <span dangerouslySetInnerHTML={{ __html: post.title }} />
               </h1>
-              <p className="art-dek">{T(`${k}.ex`)}</p>
+              <p className="art-dek">{post.excerpt}</p>
               <div className="art-byline">
                 <span className="art-avatar">
                   <img src="/img/logo.webp" alt="" width="440" height="252" />
@@ -73,7 +70,7 @@ export default async function ArticlePage({ params }) {
                 <span className="art-byline__t">
                   <strong>TAM Real Estate</strong>
                   <small>
-                    <span>{T("art.team")}</span> · <span>{T(`${k}.read`)}</span>
+                    <span>{T("art.team")}</span> · <span>{post.read}</span>
                   </small>
                 </span>
               </div>
@@ -82,7 +79,7 @@ export default async function ArticlePage({ params }) {
         </header>
         <figure className="wrap art-hero">
           <div className="art-hero__in">
-            <img src={IMG[post.img]} alt="" decoding="async" />
+            <img src={post.cover} alt="" decoding="async" />
           </div>
         </figure>
         <div className="wrap">
@@ -134,16 +131,16 @@ export default async function ArticlePage({ params }) {
             </a>
           </div>
           <ul className="art-list">
-            {POSTS.filter((p) => p.slug !== slug).map((p) => (
+            {posts.filter((p) => p.slug !== slug).slice(0, 3).map((p) => (
               <li key={p.slug} className="art-item">
                 <a href={postHref(locale, p.slug)}>
                   <span className="art-item__img">
-                    <img src={thumb(p.img)} alt="" decoding="async" loading="lazy" />
+                    <img src={p.cover} alt="" decoding="async" loading="lazy" />
                   </span>
                   <span className="art-item__t">
-                    <small>{T(`${p.key}.cat`)}</small>
-                    <strong>{T(`${p.key}.title`)}</strong>
-                    <span>{T(`${p.key}.ex`)}</span>
+                    <small>{p.cat}</small>
+                    <strong dangerouslySetInnerHTML={{ __html: p.title }} />
+                    <span>{p.excerpt}</span>
                   </span>
                   <span className="art-item__go" aria-hidden="true">
                     <Ic id="i-arrow" className="ic ic-dir" />

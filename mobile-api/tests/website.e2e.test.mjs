@@ -151,6 +151,17 @@ describe("website sign-in", () => {
   });
 });
 
+describe("Website content", () => {
+  test("the sections, shown items, articles, lists and documents the website shows", async () => {
+    const c = data(await browser().call("GET", `${W}/content`));
+    assert.ok(c.sections.general?.name?.en, "run the seeds: the sections are filled");
+    assert.equal(c.sections.general.notifyEmail, undefined, "the team's email isn't public");
+    assert.ok(Array.isArray(c.items.gallery) && Array.isArray(c.articles) && Array.isArray(c.documents));
+    assert.ok(c.lists.ptype.some((i) => i.code === "apartment" && i.label.ar));
+    assert.ok(c.articles.every((a) => a.slug && a.title.en && a.body.en));
+  });
+});
+
 describe("Property listings", () => {
   test("the listings on the website, in Recommended order, without hidden ones", async () => {
     const list = data(await browser().call("GET", `${W}/listings`));
