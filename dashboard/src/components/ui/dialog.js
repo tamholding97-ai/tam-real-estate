@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "./button";
 
@@ -38,9 +39,11 @@ export function Dialog({ open, onClose, title, description, children, closeLabel
 
   if (!open) return null;
 
-  // A dialog taller than the screen scrolls (the whole dialog, so lists opening inside it aren't cut off)
-  return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+  // A dialog taller than the screen scrolls (the whole dialog, so lists opening inside it aren't cut off).
+  // Rendered on <body>: opened from the top bar (its blur traps fixed children) or a drawer, it still
+  // covers the whole screen, above the drawer (z-80).
+  return createPortal(
+    <div className="fixed inset-0 z-[90] overflow-y-auto">
       <div className="bg-scrim fixed inset-0" onClick={onClose} aria-hidden />
       <div className="pointer-events-none relative flex min-h-full items-center justify-center p-4">
         <div
@@ -64,6 +67,7 @@ export function Dialog({ open, onClose, title, description, children, closeLabel
           <div className="px-6 pb-6 pt-4">{children}</div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

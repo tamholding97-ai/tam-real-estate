@@ -274,7 +274,7 @@ export const Select = forwardRef(function Select(
         createPortal(
           <div
             ref={listRef}
-            className="border-line bg-surface fixed z-[70] flex max-h-80 flex-col overflow-hidden rounded-lg border shadow-[0_16px_40px_-12px_rgb(19_35_43/0.35)]"
+            className="border-line bg-surface fixed z-[95] flex max-h-80 flex-col overflow-hidden rounded-lg border shadow-[0_16px_40px_-12px_rgb(19_35_43/0.35)]"
             style={{ left: place.left, top: place.top, bottom: place.bottom, width: place.width }}
             onKeyDown={onKeyDown}
           >
