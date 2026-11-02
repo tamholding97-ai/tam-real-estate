@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { systemService } from "@/services/system.service";
 
@@ -18,8 +19,16 @@ export function useRunJob() {
   return useMutation({ mutationFn: systemService.runJob, onSettled: () => queryClient.invalidateQueries({ queryKey: ["jobs"] }) });
 }
 
-export const useAuditLog = (query) => useQuery({ queryKey: ["audit-log", query], queryFn: () => systemService.auditLog(query), placeholderData: keepPreviousData });
+// Names and roles come in the dashboard's language
+export function useAuditLog(query) {
+  const locale = useLocale();
+  return useQuery({ queryKey: ["audit-log", locale, query], queryFn: () => systemService.auditLog(query), placeholderData: keepPreviousData });
+}
 export const useAuditActions = () => useQuery({ queryKey: ["audit-log", "actions"], queryFn: systemService.auditActions, staleTime: 60_000 });
+export function useAuditPeople() {
+  const locale = useLocale();
+  return useQuery({ queryKey: ["audit-log", "people", locale], queryFn: systemService.auditPeople, staleTime: 60_000 });
+}
 
 export const useLegal = () => useQuery({ queryKey: ["legal"], queryFn: systemService.legal });
 

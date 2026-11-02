@@ -11,8 +11,10 @@ export const systemService = {
   runJob: (name) => apiFetch(`/api/v1/jobs/${name}`, { method: "POST", body: {} }),
   // { search, action, userId, entityType, entityId, dateFrom, dateTo, page, pageSize } -> { items, total, page, pageSize }
   auditLog: (query) => apiFetch("/api/v1/audit-log", { query }),
-  auditLogCsv: (query) => apiDownload("/api/v1/audit-log", { query: { ...query, format: "csv", page: undefined, pageSize: undefined }, filename: `audit-log-${new Date().toISOString().slice(0, 10)}.csv` }),
+  auditLogCsv: (query) => apiDownload("/api/v1/audit-log", { query: { ...query, format: "csv", page: undefined, pageSize: undefined }, filename: `activity-log-${new Date().toISOString().slice(0, 10)}.csv` }),
   auditActions: () => apiFetch("/api/v1/audit-log/actions"),
+  // Everyone in the log, removed admins too (the "Who" filter)
+  auditPeople: () => apiFetch("/api/v1/audit-log/people"),
   // { items: [{ kind, current, versions }] }
   legal: () => apiFetch("/api/v1/legal"),
   // kind: terms | privacy; { titleEn, titleAr, bodyEn, bodyAr, requiresAcceptance } -> the new version

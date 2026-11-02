@@ -131,7 +131,10 @@ The prototype file for each page is in brackets. The data each page needs is sho
     - The prototype's permission areas (`PERMS` in `js/core.js`): inquiries, clients, properties, content (the
       Saved Gallery included), export (new `data.export`, needed for every CSV), delete, lists (new
       `lists.manage`), settings, team and activity log. Chat's permission comes with Live chat (6).
-12. **Activity log** (`pages/activity-log.js`): the base's audit log, with filters by area and person, and search.
+12. **Activity log** (`pages/activity-log.js`), done: the base's audit log in the prototype's layout: who did what
+    (a phrase per action, its summary under it), when, and its area. Search, area and person filters (dates and the
+    exact action under Filters); a row opens its before / after. The area comes from the action
+    (`dashboard-api/src/modules/audit/audit-log.ts`); an admin's change to their own account is "Sign-in & account".
 13. **My account** (`pages/my-account.js`): profile, password, two-step verification and theme.
 
 ## Phase 4: the website shows what the dashboard edits

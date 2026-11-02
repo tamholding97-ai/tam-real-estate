@@ -129,6 +129,13 @@ describe("roles, admins and permissions", () => {
     assert.ok(log.items.some((r) => r.action === "user.add"), JSON.stringify(log.items.map((r) => r.action)));
     const actions = data(await call("GET", "/api/v1/audit-log/actions", { token }));
     assert.ok(actions.items.includes("role.create"));
+    // In the prototype's areas, with who did it and their role
+    const team = data(await call("GET", `/api/v1/audit-log?area=team&search=${encodeURIComponent(adminEmail)}`, { token }));
+    assert.ok(team.items.length && team.items.every((r) => r.area === "team"));
+    assert.equal(typeof team.items[0].by.role, "string");
+    assert.equal(data(await call("GET", `/api/v1/audit-log?area=media&search=${encodeURIComponent(adminEmail)}`, { token })).total, 0);
+    expectError(await call("GET", "/api/v1/audit-log?area=nope", { token }), 400, "VALIDATION_ERROR");
+    assert.ok(data(await call("GET", "/api/v1/audit-log/people", { token })).items.some((p) => p.id === team.items[0].by.id));
   });
 
   test("admins as CSV", async () => {

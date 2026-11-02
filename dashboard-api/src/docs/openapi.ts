@@ -760,11 +760,12 @@ const ROUTES: RouteDoc[] = [
     path: "/api/v1/audit-log",
     tag: "System",
     access: "auditLog.view",
-    summary: "Who changed what, newest first",
+    summary: "The activity log: who changed what, newest first, with each entry's area (inquiries, chat, clients, properties, downloads, content, media, settings, team, account)",
     csv: true,
     query: [
       ...PAGE,
       "search",
+      "area",
       "action",
       "userId",
       "entityType",
@@ -779,6 +780,13 @@ const ROUTES: RouteDoc[] = [
     tag: "System",
     access: "auditLog.view",
     summary: "The actions recorded so far (for the filter)",
+  },
+  {
+    method: "get",
+    path: "/api/v1/audit-log/people",
+    tag: "System",
+    access: "auditLog.view",
+    summary: "Everyone in the log, removed admins too (for the filter)",
   },
   {
     method: "get",

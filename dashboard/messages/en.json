@@ -1380,14 +1380,14 @@
     "ran": "{name} ran"
   },
   "auditLog": {
-    "title": "Audit log",
-    "description": "Who changed what in the dashboard, newest first. Open a row to see before and after.",
+    "title": "Activity log",
+    "description": "Every change made in this dashboard, newest first.",
     "loadFailed": "Couldn't load the audit log",
-    "search": "Search by summary or admin",
+    "search": "Search the log",
     "allActions": "All actions",
     "from": "From",
     "to": "To",
-    "empty": "Nothing recorded yet.",
+    "empty": "Nothing logged for these filters.",
     "system": "System",
     "details": "Show details",
     "field": "Field",
@@ -1398,6 +1398,156 @@
       "by": "By",
       "action": "Action",
       "summary": "Summary"
+    },
+    "cols": {
+      "when": "When",
+      "who": "Who",
+      "what": "What happened",
+      "area": "Area"
+    },
+    "areaAll": "All areas",
+    "whoAll": "Everyone",
+    "areaLabel": "Area",
+    "whoLabel": "Who",
+    "removed": "Removed",
+    "exactAction": "Exact action",
+    "a": {
+      "article": {
+        "create": "Added an article",
+        "update": "Edited an article",
+        "delete": "Deleted an article"
+      },
+      "document": {
+        "create": "Added a company profile",
+        "update": "Edited a company profile",
+        "delete": "Deleted a company profile",
+        "replaceFile": "Replaced a company profile’s file",
+        "reorder": "Reordered the company profiles",
+        "exportDownloads": "Exported the company profile downloads"
+      },
+      "file": {
+        "upload": "Uploaded a picture",
+        "remove": "Removed a picture"
+      },
+      "help": {
+        "create": "Added a help article",
+        "update": "Edited a help article",
+        "delete": "Deleted a help article"
+      },
+      "inquiry": {
+        "assigned": "Assigned an inquiry",
+        "contacted": "Marked an inquiry contacted",
+        "scheduled": "Booked a viewing",
+        "closed": "Closed an inquiry",
+        "reopened": "Reopened an inquiry",
+        "note": "Added a note to an inquiry",
+        "delete": "Deleted an inquiry",
+        "export": "Exported inquiries"
+      },
+      "job": {
+        "run": "Ran a background job"
+      },
+      "legal": {
+        "publish": "Published new terms"
+      },
+      "list": {
+        "save": "Saved a drop-down list"
+      },
+      "listing": {
+        "create": "Added a property",
+        "update": "Edited a property",
+        "delete": "Deleted a property",
+        "duplicate": "Duplicated a property",
+        "reorder": "Reordered the properties"
+      },
+      "maintenance": {
+        "on": "Turned maintenance mode on",
+        "off": "Turned maintenance mode off"
+      },
+      "media": {
+        "upload": "Uploaded a photo to the Saved Gallery",
+        "addVideo": "Added a video link",
+        "update": "Edited a photo or video",
+        "replace": "Replaced a photo everywhere",
+        "delete": "Deleted from the Saved Gallery"
+      },
+      "member": {
+        "update": "Edited a client account",
+        "activate": "Enabled a client account",
+        "suspend": "Suspended a client account",
+        "deactivate": "Disabled a client account",
+        "delete": "Deleted a client account",
+        "unlock": "Unlocked a client account",
+        "setPassword": "Set a client’s new password",
+        "twoFactorOff": "Turned off a client’s two-step verification",
+        "export": "Exported clients"
+      },
+      "notification": {
+        "send": "Sent a notification"
+      },
+      "notificationType": {
+        "update": "Changed a notification type"
+      },
+      "permissions": {
+        "update": "Changed the permissions"
+      },
+      "project": {
+        "update": "Edited a project"
+      },
+      "role": {
+        "create": "Added a role",
+        "update": "Edited a role",
+        "delete": "Deleted a role"
+      },
+      "settings": {
+        "update": "Changed the settings"
+      },
+      "site": {
+        "section": {
+          "save": "Saved a website section"
+        },
+        "item": {
+          "create": "Added a website item",
+          "update": "Edited a website item",
+          "delete": "Deleted a website item",
+          "reorder": "Reordered a website list"
+        }
+      },
+      "support": {
+        "contactUpdate": "Changed the support contacts"
+      },
+      "unit": {
+        "create": "Added a unit",
+        "update": "Edited a unit",
+        "delete": "Deleted a unit"
+      },
+      "user": {
+        "add": "Added a user",
+        "invite": "Invited a user",
+        "reinvite": "Sent a new invite",
+        "update": "Edited a user",
+        "activate": "Reactivated a user",
+        "suspend": "Suspended a user",
+        "remove": "Removed a user",
+        "setPassword": "Set a user’s new password",
+        "export": "Exported the users",
+        "twoFactorOn": "Turned on two-step verification",
+        "twoFactorOff": "Turned off two-step verification",
+        "twoFactorReset": "Reset a user’s two-step verification",
+        "backupCodes": "Made new backup codes"
+      }
+    },
+    "areas": {
+      "inquiries": "Inquiries",
+      "chat": "Chat",
+      "clients": "Clients",
+      "properties": "Properties",
+      "downloads": "Company Profiles",
+      "content": "Website content",
+      "media": "Saved Gallery",
+      "settings": "Settings",
+      "team": "Users",
+      "account": "Sign-in & account"
     }
   },
   "legal": {
