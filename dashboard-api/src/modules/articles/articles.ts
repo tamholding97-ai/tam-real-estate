@@ -7,6 +7,7 @@ import { created, ok } from "@/lib/response";
 import { refreshWebsite, websiteAsset } from "@/lib/website";
 import { parseBody, route } from "@/middleware/route";
 import { assertInList, listCode } from "@/modules/lists/lists";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import { isUuid } from "@/utils/validation";
 
 // The blog (the prototype's Blog page): articles in English and Arabic with a cover, a category, a read
@@ -74,10 +75,10 @@ interface ArticleRow {
   updated_by_name: string | null;
 }
 
-const SELECT = `SELECT a.*, u.name AS updated_by_name FROM articles a LEFT JOIN users u ON u.id = a.updated_by`;
+const SELECT = `SELECT a.*, u.name AS updated_by_name, ${stampSql("a")} FROM articles a LEFT JOIN users u ON u.id = a.updated_by`;
 const pick = (en: string, ar: string, locale: Locale) => (locale === "ar" ? ar || en : en);
 
-const present = (r: ArticleRow, locale: Locale) => ({
+const present = (r: ArticleRow & StampRow, locale: Locale) => ({
   id: r.id,
   slug: r.slug,
   category: r.category,
@@ -96,6 +97,7 @@ const present = (r: ArticleRow, locale: Locale) => ({
   publishedAt: r.published_at.toISOString(),
   updatedAt: r.updated_at.toISOString(),
   updatedBy: r.updated_by_name,
+  ...presentStamp(r),
 });
 
 async function findArticle(id: string) {

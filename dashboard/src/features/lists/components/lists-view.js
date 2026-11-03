@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useUrlParams } from "@/hooks/use-url-params";
 import { cn } from "@/lib/cn";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { useLists, useSaveList } from "../hooks/use-lists";
 
 // The lists, as in the prototype (js/lists.js): where each is used and what its counts mean
@@ -57,6 +58,10 @@ const clean = (items) =>
  * Drop-down Lists, as in the prototype: the lists down the side, the chosen one's choices (English and
  * Arabic label, code, how often it's used, on / off, order, remove when unused), saved as one.
  */
+/** A list's last save: the newest change among its choices (they're saved together) */
+const lastChange = (items) =>
+  items?.reduce((last, i) => (i.stamp?.updatedAt && (!last || i.stamp.updatedAt > last.updatedAt) ? i.stamp : last), null) ?? null;
+
 export function ListsView() {
   const t = useTranslations("lists");
   const tc = useTranslations("common");
@@ -340,9 +345,12 @@ export function ListsView() {
           </Panel>
 
           <div className="border-line bg-surface/95 sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 shadow-[var(--shadow-float)] backdrop-blur">
-            <p className={cn("text-[0.9rem]", dirty ? "text-warning font-semibold" : "text-muted")}>
-              {ts(dirty ? "unsaved" : "clean")}
-            </p>
+            <div>
+              <p className={cn("text-[0.9rem]", dirty ? "text-warning font-semibold" : "text-muted")}>
+                {ts(dirty ? "unsaved" : "clean")}
+              </p>
+              <RecordStamp stamp={lastChange(saved)} created={false} className="mt-0.5" />
+            </div>
             <div className="flex gap-2">
               {dirty && (
                 <Button variant="secondary" size="sm" onClick={() => setDraft(toDraft(saved))}>

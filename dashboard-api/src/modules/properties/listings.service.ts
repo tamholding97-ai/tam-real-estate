@@ -1,6 +1,7 @@
 import type { Locale } from "@/config/constants";
 import { db, isUniqueViolation, queryOne, queryRows, withTransaction } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import { websiteAsset, websitePage } from "@/lib/website";
 import { assertInList, firstChoice } from "@/modules/lists/lists";
 import { isUuid } from "@/utils/validation";
@@ -46,10 +47,11 @@ interface ListingRow {
   requests_90: number;
   updated_at: Date;
 }
+type ListingStampRow = ListingRow & StampRow;
 
 const pick = (en: string, ar: string, locale: Locale) => (locale === "ar" ? ar || en : en);
 
-const presentListing = (r: ListingRow, locale: Locale) => ({
+const presentListing = (r: ListingStampRow, locale: Locale) => ({
   id: r.id,
   slug: r.slug,
   name: pick(r.name_en, r.name_ar, locale),
@@ -88,10 +90,11 @@ const presentListing = (r: ListingRow, locale: Locale) => ({
   photos: r.photos.map((p) => ({ ...p, preview: websiteAsset(p.src), previewThumb: websiteAsset(p.thumb ?? p.src) })),
   requests: { viewings: r.viewings, enquiries: r.enquiries, last90Days: r.requests_90 },
   updatedAt: r.updated_at.toISOString(),
+  ...presentStamp(r),
 });
 
 const SELECT = `
-  SELECT l.*,
+  SELECT l.*, ${stampSql("l")},
          (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.kind = 'viewing') AS viewings,
          (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.kind = 'enquiry') AS enquiries,
          (SELECT count(*)::int FROM property_requests pr WHERE pr.listing_id = l.id AND pr.created_at > now() - interval '90 days') AS requests_90
@@ -270,9 +273,9 @@ export async function removeListing(id: string) {
 }
 
 /** "Recommended" order on the website (the ids in the new order). */
-export async function reorderListings(ids: string[], locale: Locale) {
+export async function reorderListings(ids: string[], locale: Locale, userId: string) {
   await withTransaction(async (tx) => {
-    for (const [i, id] of ids.entries()) await tx.query(`UPDATE listings SET sort_order = $2 WHERE id = $1`, [id, (i + 1) * 10]);
+    for (const [i, id] of ids.entries()) await tx.query(`UPDATE listings SET sort_order = $2, updated_by = $3 WHERE id = $1`, [id, (i + 1) * 10, userId]);
   });
   return getListings(locale);
 }

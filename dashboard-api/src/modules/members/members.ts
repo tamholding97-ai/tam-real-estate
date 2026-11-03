@@ -10,6 +10,7 @@ import { hasPermission, requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, route } from "@/middleware/route";
 import { anyTextFilter, dateRangeFilter } from "@/utils/sql-filters";
 import { email, isoDate, isUuid, optionalQuery, personName, phone, queryWithDefault, toIso } from "@/utils/validation";
+import { auditStampSql, presentStamp, type StampRow } from "@/lib/stamp";
 import { MEMBER_SEGMENTS, SEGMENT_SQL, segmentCounts } from "./member-segments";
 
 // App users ("members"; the dashboard can call them something else, see the project's spec): the list
@@ -56,7 +57,7 @@ const statusBody = z.object({ status: z.enum(["active", "suspended", "deactivate
 
 // ---------------------------------------------------------------- reading
 
-interface MemberRow {
+interface MemberRow extends StampRow {
   id: string;
   name: string;
   email: string | null;
@@ -92,7 +93,8 @@ const SELECT = `
          m.last_login_at, m.last_active_at, m.app_time_seconds::text, m.status_changed_at, m.status_changed_by,
          u.name AS status_changed_by_name, m.closed_by_member_at, m.close_reason,
          m.contact_consent_at, COALESCE(m.locked_until > now(), false) AS locked, m.locked_until, m.failed_logins,
-         (SELECT count(*)::int FROM property_requests pr WHERE pr.member_id = m.id) AS requests, m.locale, m.created_at
+         (SELECT count(*)::int FROM property_requests pr WHERE pr.member_id = m.id) AS requests, m.locale, m.created_at,
+         ${auditStampSql("member", "m", null)}
   FROM members m LEFT JOIN users u ON u.id = m.status_changed_by`;
 
 const present = (r: MemberRow) => ({
@@ -119,6 +121,7 @@ const present = (r: MemberRow) => ({
   /** The member deleted their account in the app (and why, if they said) */
   closedByMember: r.status === "deleted" && Boolean(r.closed_by_member_at),
   closeReason: r.close_reason,
+  ...presentStamp(r),
   /** Website: agreed to be contacted at sign-up */
   contactConsentAt: toIso(r.contact_consent_at),
   /** Website: sign-in locked after 8 wrong passwords (until lockedUntil, or "Unlock") */

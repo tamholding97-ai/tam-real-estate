@@ -12,6 +12,7 @@ import { Input, Select, controlClass } from "@/components/ui/input";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
 import { UNIT_STATUSES } from "../constants";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { useCreateUnit, useDeleteUnit, useUpdateUnit } from "../hooks/use-properties";
 
 const TYPES = ["apartment", "villa", "retail", "fnb", "clinic", "sports", "drivethru", "office"];
@@ -189,6 +190,7 @@ export function UnitDialog({ unit, projects, onClose }) {
             {error}
           </p>
         )}
+        {unit?.stamp && <RecordStamp stamp={unit.stamp} />}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {unit ? (
             <Button

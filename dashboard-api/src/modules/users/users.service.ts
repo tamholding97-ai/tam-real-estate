@@ -20,6 +20,7 @@ import {
 } from "./users.repository";
 import type { User, UserRow } from "./users.types";
 import type { AddUserBody, CreateUserBody, ListUsersQuery, SetUserPasswordBody, UpdateUserBody } from "./users.validation";
+import { presentStamp } from "@/lib/stamp";
 import { hashPassword } from "@/lib/password";
 
 const userNotFound = () => new AppError("USER_NOT_FOUND", "User not found");
@@ -41,6 +42,7 @@ export function presentUser(row: UserRow, locale: Locale): User {
     title: (locale === "ar" ? row.title_ar || row.title_en : row.title_en || row.title_ar) ?? "",
     phone: row.phone ?? "",
     createdBy: row.created_by_name ?? null,
+    ...presentStamp(row),
     openRequests: row.open_requests ?? 0,
     role:
       row.role_id && row.role_key

@@ -56,6 +56,12 @@
       "inquiries": "{count, plural, one {# new inquiry} other {# new inquiries}}"
     }
   },
+  "stamp": {
+    "addedBy": "Added by <n>{who}</n> · <d>{when}</d>",
+    "added": "Added <d>{when}</d>",
+    "changedBy": "Last changed by <n>{who}</n> · <d>{when}</d>",
+    "changed": "Last changed <d>{when}</d>"
+  },
   "common": {
     "loading": "Loading…",
     "retry": "Try again",

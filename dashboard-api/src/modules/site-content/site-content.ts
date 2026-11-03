@@ -9,6 +9,7 @@ import { assertInList } from "@/modules/lists/lists";
 import { keepVideo } from "@/modules/media/library";
 import { parseBody, parseWith, route } from "@/middleware/route";
 import { isUuid } from "@/utils/validation";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import { ITEM_SCHEMAS, ITEM_SECTIONS, LIST_FIELDS, SECTION_KEYS, SECTION_SCHEMAS, sectionPermission, type ItemSection, type SectionKey } from "./schemas";
 
 // Website sections: the settings-style sections (one JSON document each, every save kept in the history)
@@ -101,15 +102,16 @@ interface ItemRow {
   updated_at: Date;
 }
 
-const presentItem = (r: ItemRow) => ({ id: r.id, data: r.data, isVisible: r.is_visible, updatedAt: r.updated_at.toISOString() });
+const presentItem = (r: ItemRow & StampRow) => ({ id: r.id, data: r.data, isVisible: r.is_visible, updatedAt: r.updated_at.toISOString(), ...presentStamp(r) });
+const ITEM_COLUMNS = `id, data, is_visible, sort_order, updated_at, ${stampSql("site_items")}`;
 const listItems = (section: ItemSection) =>
-  queryRows<ItemRow>(`SELECT id, data, is_visible, sort_order, updated_at FROM site_items WHERE section = $1 ORDER BY sort_order, created_at`, [section]);
+  queryRows<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM site_items WHERE section = $1 ORDER BY sort_order, created_at`, [section]);
 const content = { permission: "website.content" };
 const itemBody = (section: ItemSection) => z.object({ data: ITEM_SCHEMAS[section] as z.ZodType<Record<string, unknown>>, isVisible: z.boolean().default(true) });
 
 async function findItem(section: ItemSection, id: string) {
   const row = isUuid(id)
-    ? await queryOne<ItemRow>(`SELECT id, data, is_visible, sort_order, updated_at FROM site_items WHERE section = $1 AND id = $2`, [section, id])
+    ? await queryOne<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM site_items WHERE section = $1 AND id = $2`, [section, id])
     : null;
   if (!row) throw new AppError("ITEM_NOT_FOUND", "Item not found");
   return row;
@@ -126,7 +128,7 @@ export const createItem = route<{ section: string }>(async ({ req, params, user 
   const row = await queryOne<ItemRow>(
     `INSERT INTO site_items (section, data, is_visible, sort_order, created_by, updated_by)
      VALUES ($1, $2, $3, (SELECT COALESCE(max(sort_order), 0) + 10 FROM site_items WHERE section = $1), $4, $4)
-     RETURNING id, data, is_visible, sort_order, updated_at`,
+     RETURNING ${ITEM_COLUMNS}`,
     [section, JSON.stringify(body.data), body.isVisible, user.id],
   );
   if (section === "gallery") await keepVideo(body.data, user.id, db);
@@ -142,7 +144,7 @@ export const updateItem = route<{ section: string; id: string }>(async ({ req, p
   const before = await findItem(section, params.id);
   if (body.data) await checkListField(section, body.data, before.data);
   const row = await queryOne<ItemRow>(
-    `UPDATE site_items SET data = $3, is_visible = $4, updated_by = $5 WHERE section = $1 AND id = $2 RETURNING id, data, is_visible, sort_order, updated_at`,
+    `UPDATE site_items SET data = $3, is_visible = $4, updated_by = $5 WHERE section = $1 AND id = $2 RETURNING ${ITEM_COLUMNS}`,
     [section, params.id, JSON.stringify(body.data ?? before.data), body.isVisible ?? before.is_visible, user.id],
   );
   if (section === "gallery" && body.data) await keepVideo(body.data, user.id, db);
@@ -162,7 +164,7 @@ export const orderItems = route<{ section: string }>(async ({ req, params, user 
   const section = itemSection(params.section);
   const { ids } = await parseBody(req, z.object({ ids: z.array(z.string().uuid()).min(1).max(500) }));
   await withTransaction(async (tx) => {
-    for (const [i, id] of ids.entries()) await tx.query(`UPDATE site_items SET sort_order = $3 WHERE section = $1 AND id = $2`, [section, id, (i + 1) * 10]);
+    for (const [i, id] of ids.entries()) await tx.query(`UPDATE site_items SET sort_order = $3, updated_by = $4 WHERE section = $1 AND id = $2`, [section, id, (i + 1) * 10, user.id]);
   });
   await audit(req, user.id, { action: "site.item.reorder", entityType: "site_item", summary: section });
   await refreshWebsite(["site"]);

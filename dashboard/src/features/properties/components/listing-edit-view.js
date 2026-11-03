@@ -35,6 +35,7 @@ import { LibraryButton } from "@/features/media/components/media-picker";
 import { attachmentsService } from "@/services/attachments.service";
 import { useDeleteListing, useListing, useUpdateListing } from "../hooks/use-properties";
 import { SiteCard, missingForWebsite } from "./site-card";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { useChoices } from "@/features/lists/hooks/use-lists";
 
 // The highlight icons (as on the website). Locations, types and amenities are drop-down lists.
@@ -544,7 +545,10 @@ export function ListingEditView({ id }) {
 
           {/* Stays at the bottom of the screen while editing */}
           <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-[var(--shadow-float)] backdrop-blur">
-            <p className={cn("text-[0.9rem]", dirty ? "font-semibold text-warning" : "text-muted")}>{dirty ? t("unsaved") : t("clean")}</p>
+            <div>
+              <p className={cn("text-[0.9rem]", dirty ? "font-semibold text-warning" : "text-muted")}>{dirty ? t("unsaved") : t("clean")}</p>
+              <RecordStamp stamp={data?.stamp} className="mt-0.5" />
+            </div>
             {formError && (
               <p role="alert" className="w-full text-[0.88rem] text-danger sm:order-last">
                 {formError}

@@ -27,6 +27,7 @@ import { cn } from "@/lib/cn";
 import { mediaService } from "@/services/media.service";
 import { useMediaChange, useMediaItem } from "../hooks/use-media";
 import { MediaVisual, PHOTO_ACCEPT, useMediaName, useUseLink, videoHost } from "./media-parts";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { VIDEO_FIELDS, posterUpload } from "./video-dialog";
 
 const PHOTO_FIELDS = [{ k: "alt", type: "bi", label: "mg.alt", hint: "mg.altHint", max: 140 }];
@@ -293,6 +294,7 @@ function MediaBody({ m, onClose, shell }) {
             ],
           ]}
         />
+        <RecordStamp stamp={m.stamp} created={false} className="mt-3" />
       </DrawerSection>
 
       <DrawerSection title={t("mg.usedIn")}>

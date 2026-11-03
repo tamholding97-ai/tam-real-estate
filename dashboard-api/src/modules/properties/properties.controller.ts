@@ -112,7 +112,7 @@ export const deleteListingRoute = route<{ id: string }>(async ({ req, params, us
 
 // PUT /api/v1/website/listings/order  { ids: [...] } -> the list in its new order
 export const orderListingsRoute = route(async ({ req, user, locale }) => {
-  const result = await reorderListings((await parseBody(req, reorderListingsBody)).ids, locale);
+  const result = await reorderListings((await parseBody(req, reorderListingsBody)).ids, locale, user.id);
   await audit(req, user.id, { action: "listing.reorder", entityType: "listing" });
   await refreshWebsite(["listings"]);
   return ok(result);

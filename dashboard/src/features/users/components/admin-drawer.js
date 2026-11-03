@@ -16,6 +16,7 @@ import { useRemoveUser, useResendInvite, useUpdateUser } from "../hooks/use-user
 import { EditUserDialog } from "./edit-user-dialog";
 import { inviteToast } from "./invite-toast";
 import { SetPasswordDialog } from "./set-password-dialog";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { StatusBadge } from "./status-badge";
 
 /**
@@ -165,6 +166,7 @@ export function AdminDrawer({ user, onClose, onChanged }) {
           {FEATURES.adminTwoFactor && row(t("team.d.twoFactor"), t(user.twoFactorEnabled ? "team.d.on" : "team.d.off"))}
           {row(t("team.d.open"), user.openRequests)}
         </dl>
+        <RecordStamp stamp={user.stamp} created={false} className="mt-3" />
       </DrawerSection>
 
       {self && (

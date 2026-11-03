@@ -56,6 +56,12 @@
       "inquiries": "{count, plural, one {استفسار جديد واحد} two {استفساران جديدان} few {# استفسارات جديدة} other {# استفسارًا جديدًا}}"
     }
   },
+  "stamp": {
+    "addedBy": "أضافه <n>{who}</n> · <d>{when}</d>",
+    "added": "أُضيف <d>{when}</d>",
+    "changedBy": "آخر تعديل بواسطة <n>{who}</n> · <d>{when}</d>",
+    "changed": "آخر تعديل <d>{when}</d>"
+  },
   "common": {
     "loading": "جارٍ التحميل…",
     "retry": "إعادة المحاولة",

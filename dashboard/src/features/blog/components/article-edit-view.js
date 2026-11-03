@@ -20,6 +20,7 @@ import { WEBSITE_URL } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { attachmentsService } from "@/services/attachments.service";
 import { useChoices } from "@/features/lists/hooks/use-lists";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { useArticle, useCreateArticle, useUpdateArticle } from "../hooks/use-articles";
 
 const TEXTS = ["titleEn", "titleAr", "excerptEn", "excerptAr", "bodyEn", "bodyAr"];
@@ -196,7 +197,10 @@ export function ArticleEditView({ id }) {
           </Panel>
 
           <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-[var(--shadow-float)] backdrop-blur">
-            <p className={cn("text-[0.9rem]", dirty ? "font-semibold text-warning" : "text-muted")}>{dirty ? t("unsaved") : t("clean")}</p>
+            <div>
+              <p className={cn("text-[0.9rem]", dirty ? "font-semibold text-warning" : "text-muted")}>{dirty ? t("unsaved") : t("clean")}</p>
+              <RecordStamp stamp={data?.stamp} className="mt-0.5" />
+            </div>
             {formError && (
               <p role="alert" className="w-full text-[0.88rem] text-danger sm:order-last">
                 {formError}

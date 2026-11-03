@@ -31,6 +31,7 @@ import {
 } from "../hooks/use-inquiries";
 import { replyFor, whatsappNumber } from "../reply-templates";
 import { useChoiceLabel, useChoices, useLists } from "@/features/lists/hooks/use-lists";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { CLOSED_WEEKDAYS, DAY, KindPill, StagePill, firstName, isoDay, toDate, useDates } from "./inquiry-parts";
 
 const textarea = cn(controlClass, "h-auto min-h-[72px] py-2 leading-relaxed");
@@ -257,6 +258,7 @@ function RequestSection({ q }) {
           ))}
         </dl>
       )}
+      <RecordStamp stamp={q.stamp} created={false} />
       {q.message ? (
         <div className="rounded-[14px] border border-line border-s-[3px] border-s-gold bg-surface-2 px-4 py-3.5 leading-relaxed whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">
           <span dir="auto">{q.message}</span>

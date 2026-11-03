@@ -12,6 +12,7 @@ import { created, ok } from "@/lib/response";
 import { websiteAsset } from "@/lib/website";
 import { requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, parseWith, route } from "@/middleware/route";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import { isUuid, likePattern, optionalQuery, queryWithDefault } from "@/utils/validation";
 
 // Company Profiles (the prototype's page): the documents on the website's Company Profile page (title,
@@ -116,14 +117,14 @@ interface DocumentRow {
 
 const SELECT = `
   SELECT d.id, d.key, d.title_en, d.title_ar, d.short_en, d.short_ar, d.description_en, d.description_ar, d.file_name, d.file_type,
-         d.file_size::text, d.pages, d.cover, d.is_active, d.sort_order, d.file_updated_at,
+         d.file_size::text, d.pages, d.cover, d.is_active, d.sort_order, d.file_updated_at, ${stampSql("d")},
          (SELECT count(*)::int FROM document_requests r WHERE r.document_key = d.key) AS downloads,
          (SELECT count(*)::int FROM document_requests r WHERE r.document_key = d.key AND r.created_at > now() - interval '30 days') AS downloads_30
   FROM website_documents d`;
 
 const pick = (en: string, ar: string, locale: Locale) => (locale === "ar" ? ar || en : en);
 
-const present = (r: DocumentRow, locale: Locale) => ({
+const present = (r: DocumentRow & StampRow, locale: Locale) => ({
   id: r.id,
   key: r.key,
   title: pick(r.title_en, r.title_ar, locale),
@@ -136,6 +137,7 @@ const present = (r: DocumentRow, locale: Locale) => ({
   descriptionEn: r.description_en,
   descriptionAr: r.description_ar,
   file: { name: r.file_name, type: r.file_type, size: Number(r.file_size), pages: r.pages, updatedAt: r.file_updated_at.toISOString() },
+  ...presentStamp(r),
   cover: r.cover,
   coverPreview: r.cover ? websiteAsset(r.cover) : null,
   isActive: r.is_active,
@@ -189,8 +191,8 @@ export const create = route(async ({ req, user, locale }) => {
   const file = await saveUpload(form, key);
   const row = await queryOne<{ id: string }>(
     `INSERT INTO website_documents (key, title_en, title_ar, short_en, short_ar, description_en, description_ar, file_name, file_type, file_size, pages,
-                                    cover, is_active, sort_order, updated_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, (SELECT COALESCE(max(sort_order), 0) + 10 FROM website_documents), $14)
+                                    cover, is_active, sort_order, updated_by, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, (SELECT COALESCE(max(sort_order), 0) + 10 FROM website_documents), $14, $14)
      RETURNING id`,
     [key, fields.titleEn, fields.titleAr, fields.shortEn, fields.shortAr, fields.descriptionEn, fields.descriptionAr, file.name, file.kind, file.size, file.pages, fields.cover, fields.isActive, user.id],
   );
@@ -248,7 +250,7 @@ export const replaceFile = route<{ id: string }>(async ({ req, params, user, loc
 export const reorder = route(async ({ req, user, locale }) => {
   const { ids } = await parseBody(req, orderBody);
   await withTransaction(async (tx) => {
-    for (const [i, id] of ids.entries()) await tx.query(`UPDATE website_documents SET sort_order = $2 WHERE id = $1`, [id, (i + 1) * 10]);
+    for (const [i, id] of ids.entries()) await tx.query(`UPDATE website_documents SET sort_order = $2, updated_by = $3 WHERE id = $1`, [id, (i + 1) * 10, user.id]);
   });
   await audit(req, user.id, { action: "document.reorder", entityType: "document" });
   await refreshWebsite(["documents"]);

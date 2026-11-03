@@ -4,6 +4,7 @@ import { AppError } from "@/lib/errors";
 import { websiteAsset } from "@/lib/website";
 import { textFilter } from "@/utils/sql-filters";
 import { isUuid } from "@/utils/validation";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import type { UnitBody, UnitsQuery, UpdateProjectBody, UpdateUnitBody } from "./properties.validation";
 
 // Properties: the projects TAM leases, sells and manages (occupancy from their unit counts per kind)
@@ -25,8 +26,9 @@ interface ProjectRow {
   units: Record<string, number> | null;
   updated_at: Date;
 }
+type ProjectStampRow = ProjectRow & StampRow;
 
-const presentProject = (r: ProjectRow, locale: Locale) => {
+const presentProject = (r: ProjectStampRow, locale: Locale) => {
   const total = r.mix.reduce((n, m) => n + m.total, 0);
   const occupied = r.mix.reduce((n, m) => n + m.occupied, 0);
   return {
@@ -48,11 +50,12 @@ const presentProject = (r: ProjectRow, locale: Locale) => {
     /** Units in the unit list per status */
     unitsByStatus: r.units ?? {},
     updatedAt: r.updated_at.toISOString(),
+    ...presentStamp(r),
   };
 };
 
 const PROJECT_SELECT = `
-  SELECT p.id, p.code, p.name_en, p.name_ar, p.location_en, p.location_ar, p.kind, p.image, p.mix, p.updated_at,
+  SELECT p.id, p.code, p.name_en, p.name_ar, p.location_en, p.location_ar, p.kind, p.image, p.mix, p.updated_at, ${stampSql("p")},
          (SELECT jsonb_object_agg(s.status, s.n) FROM (SELECT status, count(*)::int AS n FROM units u
             WHERE u.project_id = p.id AND u.deleted_at IS NULL GROUP BY status) s) AS units
   FROM projects p`;
@@ -104,8 +107,9 @@ interface UnitRow {
   notes: string;
   updated_at: Date;
 }
+type UnitStampRow = UnitRow & StampRow;
 
-const presentUnit = (r: UnitRow, locale: Locale) => ({
+const presentUnit = (r: UnitStampRow, locale: Locale) => ({
   id: r.id,
   project: { id: r.project_id, code: r.project_code, name: pick(r.project_name_en, r.project_name_ar, locale) },
   code: r.code,
@@ -119,11 +123,12 @@ const presentUnit = (r: UnitRow, locale: Locale) => ({
   // The client renting, owning or bought it: comes with Clients
   client: null,
   updatedAt: r.updated_at.toISOString(),
+  ...presentStamp(r),
 });
 
 const UNIT_SELECT = `
   SELECT u.id, u.project_id, p.code AS project_code, p.name_en AS project_name_en, p.name_ar AS project_name_ar,
-         u.code, u.type, u.bedrooms, u.size_sqm, u.rent_monthly, u.sale_price, u.status, u.notes, u.updated_at
+         u.code, u.type, u.bedrooms, u.size_sqm, u.rent_monthly, u.sale_price, u.status, u.notes, u.updated_at, ${stampSql("u")}
   FROM units u JOIN projects p ON p.id = u.project_id`;
 
 const UNIT_SORT: Record<UnitsQuery["sortBy"], string> = {

@@ -4,6 +4,7 @@ import { db, queryOne, queryRows, withTransaction, type Queryable } from "@/lib/
 import { AppError } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { refreshWebsite } from "@/lib/website";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import { parseBody, route } from "@/middleware/route";
 
 // Drop-down lists (the prototype's Drop-down Lists page): property types, locations, amenities, viewing
@@ -44,15 +45,15 @@ async function usage(list: ListKey, q: Queryable = db) {
   return new Map((await queryRows<{ code: string; n: number }>(sql, [], q)).map((r) => [r.code, r.n]));
 }
 
-async function presentList(list: ListKey, rows: ItemRow[], q?: Queryable) {
+async function presentList(list: ListKey, rows: (ItemRow & StampRow)[], q?: Queryable) {
   const used = await usage(list, q);
   return rows
     .filter((r) => r.list === list)
-    .map((r) => ({ code: r.code, en: r.label_en, ar: r.label_ar, isActive: r.is_active, used: USAGE[list] ? (used.get(r.code) ?? 0) : null }));
+    .map((r) => ({ code: r.code, en: r.label_en, ar: r.label_ar, isActive: r.is_active, used: USAGE[list] ? (used.get(r.code) ?? 0) : null, ...presentStamp(r) }));
 }
 
 const allRows = (q: Queryable = db) =>
-  queryRows<ItemRow>(`SELECT list, code, label_en, label_ar, is_active FROM list_items ORDER BY list, sort_order, code`, [], q);
+  queryRows<ItemRow & StampRow>(`SELECT list, code, label_en, label_ar, is_active, ${stampSql("list_items", { createdAt: false })} FROM list_items ORDER BY list, sort_order, code`, [], q);
 
 /**
  * Throws unless each code is a choice of the list that's turned on, or one the record already had (`keep`).
@@ -129,7 +130,7 @@ export const saveList = route<{ key: string }>(
           taken.add(code);
         }
         await tx.query(
-          `INSERT INTO list_items (list, code, label_en, label_ar, is_active, sort_order, updated_by) VALUES ($1, $2, $3, $4, $5, $6, $7)
+          `INSERT INTO list_items (list, code, label_en, label_ar, is_active, sort_order, updated_by, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
            ON CONFLICT (list, code) DO UPDATE SET label_en = $3, label_ar = $4, is_active = $5, sort_order = $6, updated_by = $7, updated_at = now()`,
           [list, code, item.en, item.ar, item.isActive, (i + 1) * 10, user.id],
         );

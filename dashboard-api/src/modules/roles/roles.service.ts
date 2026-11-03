@@ -14,6 +14,7 @@ import {
   updateRole,
 } from "./roles.repository";
 import type { Role, RoleRow, RoleWithCounts } from "./roles.types";
+import { presentStamp } from "@/lib/stamp";
 import type { CreateRoleBody, UpdateRoleBody } from "./roles.validation";
 
 const notFound = () => new AppError("ROLE_NOT_FOUND", "Role not found");
@@ -35,6 +36,7 @@ export function presentRole(row: RoleRow, locale: Locale): Role {
     status: row.status,
     isActive: row.status === "active",
     isSystem: row.key === SUPER_ADMIN_ROLE,
+    ...presentStamp(row),
   };
 }
 

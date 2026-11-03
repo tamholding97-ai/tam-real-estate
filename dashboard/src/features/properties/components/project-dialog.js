@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { useUpdateProject } from "../hooks/use-properties";
 
 const KINDS = ["mixed", "residential", "managed"];
@@ -189,6 +190,7 @@ export function ProjectDialog({ project, onClose }) {
             {error}
           </p>
         )}
+        {project?.stamp && <RecordStamp stamp={project.stamp} />}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             {tc("cancel")}

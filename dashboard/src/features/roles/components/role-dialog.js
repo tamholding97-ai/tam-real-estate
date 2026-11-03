@@ -12,6 +12,7 @@ import { Field } from "@/components/ui/field";
 import { controlClass, Input, Select } from "@/components/ui/input";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { useCreateRole, useUpdateRole } from "../hooks/use-roles";
 
 const EMPTY = { nameEn: "", nameAr: "", descriptionEn: "", descriptionAr: "", isActive: true, copyPermissionsFrom: "" };
@@ -117,6 +118,7 @@ export function RoleDialog({ open, role, roles, onClose }) {
             {errors.root.message}
           </p>
         )}
+        {role?.stamp && <RecordStamp stamp={role.stamp} />}
         <div className="mt-2 flex justify-end gap-2">
           <Button variant="secondary" onClick={close}>
             {t("common.cancel")}

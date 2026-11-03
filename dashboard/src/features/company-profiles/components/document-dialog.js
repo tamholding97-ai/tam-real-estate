@@ -16,6 +16,7 @@ import { useErrorMessage } from "@/hooks/use-error-message";
 import { cn } from "@/lib/cn";
 import { attachmentsService } from "@/services/attachments.service";
 import { useCreateDocument, useUpdateDocument } from "../hooks/use-documents";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { FILE_ACCEPT, useFileSize } from "./document-parts";
 
 const textarea = cn(controlClass, "h-auto min-h-[84px] py-2 leading-relaxed");
@@ -127,6 +128,7 @@ export function DocumentDialog({ doc, onClose }) {
             {error}
           </p>
         )}
+        {doc?.stamp && <RecordStamp stamp={doc.stamp} />}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             {tc("cancel")}

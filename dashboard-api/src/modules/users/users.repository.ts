@@ -1,11 +1,13 @@
 import { db, queryOne, queryRows, type Queryable } from "@/lib/db";
 import { SUPER_ADMIN_ROLE } from "@/config/constants";
 import { likePattern } from "@/utils/validation";
+import { auditStampSql } from "@/lib/stamp";
 import type { UserProfile, UserRow, UserStatus } from "./users.types";
 
 export const USER_SELECT = `
   SELECT u.id, u.name, u.email, u.status, u.role_id, u.created_at, u.last_login_at, u.two_factor_enabled,
          u.name_ar, u.title_en, u.title_ar, u.phone, cb.name AS created_by_name,
+         ${auditStampSql("user", "u", "u.created_by")},
          (SELECT count(*)::int FROM property_requests pr WHERE pr.assigned_to = u.id AND pr.stage <> 'closed') AS open_requests,
          r.key AS role_key, r.name_en AS role_name_en, r.name_ar AS role_name_ar,
          r.description_en AS role_description_en, r.description_ar AS role_description_ar, r.status AS role_status

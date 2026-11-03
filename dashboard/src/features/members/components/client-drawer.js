@@ -21,6 +21,7 @@ import { membersService } from "@/services/members.service";
 import { useChangeMemberStatus, useDeleteMember, useMemberSection, useUnlockMember } from "../hooks/use-members";
 import { ClientStatePill, clientState } from "./client-parts";
 import { MemberDialog } from "./member-dialog";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { SetPasswordDialog } from "./website-account-dialogs";
 
 const moreLink = "group inline-flex items-center gap-[7px] py-1 text-[0.84rem] font-semibold text-accent";
@@ -169,6 +170,7 @@ export function ClientDrawer({ id, onClose }) {
                 </div>
               ))}
             </dl>
+            <RecordStamp stamp={m.stamp} created={false} className="mt-3" />
           </DrawerSection>
 
           <ClientRequests id={m.id} count={m.requests} />

@@ -1,8 +1,9 @@
 import { queryOne, queryRows, type Queryable, db } from "@/lib/db";
 import { SUPER_ADMIN_ROLE } from "@/config/constants";
+import { stampSql } from "@/lib/stamp";
 import type { RoleRow, RoleStatus } from "./roles.types";
 
-const ROLE_COLUMNS = "r.id, r.key, r.name_en, r.name_ar, r.description_en, r.description_ar, r.status";
+const ROLE_COLUMNS = `r.id, r.key, r.name_en, r.name_ar, r.description_en, r.description_ar, r.status, ${stampSql("r")}`;
 
 /** Every role that isn't deleted (the permissions matrix shows active and inactive ones). */
 export function listRoles(q: Queryable = db) {
@@ -53,8 +54,8 @@ export async function insertRole(
   q: Queryable = db,
 ) {
   const row = await queryOne<{ id: string }>(
-    `INSERT INTO roles (key, name_en, name_ar, description_en, description_ar, status, updated_by, sort_order)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, (SELECT COALESCE(max(sort_order), 0) + 10 FROM roles))
+    `INSERT INTO roles (key, name_en, name_ar, description_en, description_ar, status, updated_by, created_by, sort_order)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $7, (SELECT COALESCE(max(sort_order), 0) + 10 FROM roles))
      RETURNING id`,
     [values.key, values.nameEn, values.nameAr, values.descriptionEn, values.descriptionAr, values.isActive ? "active" : "inactive", userId],
     q,

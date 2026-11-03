@@ -1,10 +1,11 @@
+import type { Stamp, StampRow } from "@/lib/stamp";
 import type { Role } from "@/modules/roles/roles.types";
 import type { USER_STATUSES } from "@/config/constants";
 
 export type UserStatus = (typeof USER_STATUSES)[number];
 
 /** A users row joined with its role (see USER_SELECT). */
-export interface UserRow {
+export interface UserRow extends StampRow {
   id: string;
   name: string;
   email: string;
@@ -29,6 +30,7 @@ export interface UserRow {
 
 /** What the API returns for an admin. Never includes the password hash. */
 export interface User {
+  stamp: Stamp;
   id: string;
   name: string;
   email: string;

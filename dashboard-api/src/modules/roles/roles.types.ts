@@ -1,6 +1,7 @@
+import type { Stamp, StampRow } from "@/lib/stamp";
 export type RoleStatus = "active" | "inactive" | "deleted";
 
-export interface RoleRow {
+export interface RoleRow extends StampRow {
   id: string;
   key: string;
   name_en: string;
@@ -11,6 +12,7 @@ export interface RoleRow {
 }
 
 export interface Role {
+  stamp: Stamp;
   id: string;
   key: string;
   name: string;

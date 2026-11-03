@@ -17,6 +17,7 @@ import { cn } from "@/lib/cn";
 import { siteContentService } from "@/services/site-content.service";
 import { useChoiceLabel, useLists } from "@/features/lists/hooks/use-lists";
 import { useItemChange, useItems, useSaveSection, useSection } from "../hooks/use-site-content";
+import { RecordStamp } from "@/components/ui/record-stamp";
 import { FieldList, setAt, validate } from "./fields";
 
 /**
@@ -193,6 +194,7 @@ function ItemDialog({ def, item, ctx, onClose }) {
           ctx={ctx}
           idPrefix={`it-${def.section}`}
         />
+        {item.stamp && <RecordStamp stamp={item.stamp} />}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             {tc("cancel")}

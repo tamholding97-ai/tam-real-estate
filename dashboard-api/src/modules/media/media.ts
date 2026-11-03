@@ -10,6 +10,7 @@ import { uploadPictureFor } from "@/modules/attachments/attachments.service";
 import { markRemoved } from "@/modules/attachments/attachments.repository";
 import { isUuid } from "@/utils/validation";
 import { nameFromFile, pictureAddresses, VIDEO_LINK } from "./library";
+import { presentStamp, stampSql, type StampRow } from "@/lib/stamp";
 import { replaceAddresses, usageIndex, usesOf, type Use } from "./usage";
 
 // The Saved Gallery (the prototype's media library): the website's own photos, every picture uploaded in
@@ -19,7 +20,7 @@ import { replaceAddresses, usageIndex, usesOf, type Use } from "./usage";
 
 const content = { permission: "website.content" };
 
-interface MediaRow {
+interface MediaRow extends StampRow {
   id: string;
   type: "photo" | "video";
   origin: "site" | "upload" | "link";
@@ -39,7 +40,7 @@ interface MediaRow {
   added_by_name: string | null;
 }
 
-const SELECT = `SELECT m.*, u.name AS added_by_name FROM media m LEFT JOIN users u ON u.id = m.created_by`;
+const SELECT = `SELECT m.*, u.name AS added_by_name, ${stampSql("m")} FROM media m LEFT JOIN users u ON u.id = m.created_by`;
 
 /** Every address a photo can be kept under (its sizes); a video's link */
 const addressesOf = (m: Pick<MediaRow, "type" | "src" | "urls" | "url">) => (m.type === "video" ? [m.url] : [m.src, ...Object.values(m.urls)]);
@@ -64,6 +65,7 @@ const present = (m: MediaRow, uses: Use[]) => ({
   height: m.height,
   addedAt: m.created_at.toISOString(),
   addedBy: m.added_by_name,
+  ...presentStamp(m),
   updatedAt: m.updated_at.toISOString(),
   used: uses.length,
   uses,

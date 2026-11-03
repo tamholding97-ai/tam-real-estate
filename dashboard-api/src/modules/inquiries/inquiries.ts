@@ -9,6 +9,7 @@ import { websiteAsset } from "@/lib/website";
 import { requirePermission } from "@/middleware/auth.middleware";
 import { parseBody, parseQuery, route } from "@/middleware/route";
 import { assertInList, listCode } from "@/modules/lists/lists";
+import { presentStamp, requestStampSql, type StampRow } from "@/lib/stamp";
 import { isoDate, isUuid, likePattern, optionalQuery, queryWithDefault } from "@/utils/validation";
 
 // Inquiries (the prototype's Inquiries page and drawer): the viewing requests and enquiries that
@@ -52,7 +53,7 @@ const refOf = (kind: string, refNo: string | number) => `${kind === "viewing" ? 
 const pick = (en: string, ar: string, locale: Locale) => (locale === "ar" ? ar || en : en);
 const day = (column: string) => `to_char(${column}, 'YYYY-MM-DD')`;
 
-interface InquiryRow {
+interface InquiryRow extends StampRow {
   id: string;
   ref_no: string;
   kind: "viewing" | "enquiry";
@@ -92,7 +93,8 @@ const SELECT = `
          ${day("pr.scheduled_date")} AS scheduled_date, pr.scheduled_slot, to_char(pr.scheduled_time, 'HH24:MI') AS scheduled_time,
          pr.scheduled_with, sw.name AS scheduled_with_name, pr.schedule_note,
          pr.assigned_to, asg.name AS assigned_to_name, pr.first_reply_at, pr.closed_at, pr.created_at,
-         m.id AS member_id, m.name AS member_name, m.email AS member_email, m.phone AS member_phone, m.status AS member_status
+         m.id AS member_id, m.name AS member_name, m.email AS member_email, m.phone AS member_phone, m.status AS member_status,
+         ${requestStampSql("pr")}
   FROM property_requests pr
   JOIN members m ON m.id = pr.member_id
   LEFT JOIN listings l ON l.id = pr.listing_id
@@ -126,6 +128,7 @@ const present = (r: InquiryRow, locale: Locale) => ({
   firstReplyAt: r.first_reply_at?.toISOString() ?? null,
   closedAt: r.closed_at?.toISOString() ?? null,
   createdAt: r.created_at.toISOString(),
+  ...presentStamp(r),
   client: { id: r.member_id, name: r.member_name, email: r.member_email, phone: r.member_phone, deleted: r.member_status === "deleted" },
 });
 
