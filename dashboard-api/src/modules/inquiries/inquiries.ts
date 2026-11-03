@@ -434,13 +434,16 @@ export const note = route<{ id: string }>(
   { permission: "inquiries.manage" },
 );
 
-// DELETE /api/v1/inquiries/:id -> { deleted: true } (also gone from the visitor's "My requests")
+// DELETE /api/v1/inquiries/:id -> { deleted: true } (also gone from the visitor's "My requests"). The request
+// is kept in the database, marked deleted (property_requests_all.deleted_at / deleted_by), and hidden everywhere.
 export const remove = route<{ id: string }>(
   async ({ req, params, user }) => {
     if (!isUuid(params.id)) throw notFound();
     const row = await queryOne<{ kind: string; ref_no: string; member_name: string }>(
-      `DELETE FROM property_requests pr USING members m WHERE pr.id = $1 AND m.id = pr.member_id RETURNING pr.kind, pr.ref_no::text, m.name AS member_name`,
-      [params.id],
+      `UPDATE property_requests_all pr SET deleted_at = now(), deleted_by = $2
+       FROM members m WHERE pr.id = $1 AND pr.deleted_at IS NULL AND m.id = pr.member_id
+       RETURNING pr.kind, pr.ref_no::text, m.name AS member_name`,
+      [params.id, user.id],
     );
     if (!row) throw notFound();
     await audit(req, user.id, { action: "inquiry.delete", entityType: "inquiry", entityId: params.id, summary: `${refOf(row.kind, row.ref_no)} · ${row.member_name}` });
