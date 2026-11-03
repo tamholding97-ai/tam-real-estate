@@ -280,7 +280,7 @@ function ReplySection({ q }) {
     const item = lists?.slot?.find((i) => i.code === code);
     return item ? (lang === "ar" ? item.ar || item.en : item.en).replace(/\s*[(（][^)）]*[)）]\s*$/, "") : code;
   };
-  const reply = replyFor(q, user?.name ?? "", slotLabel);
+  const reply = replyFor(q, user ?? {}, slotLabel);
   const wa = `https://wa.me/${whatsappNumber(q.client.phone)}?text=${encodeURIComponent(reply.text)}`;
   const mail = `mailto:${encodeURIComponent(q.client.email ?? "")}?subject=${encodeURIComponent(reply.subject)}&body=${encodeURIComponent(reply.text)}`;
   const copy = async () => {

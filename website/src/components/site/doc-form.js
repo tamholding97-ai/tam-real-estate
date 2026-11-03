@@ -5,6 +5,7 @@ import { downloadDocument } from "@/lib/account-api";
 import { href } from "@/lib/paths";
 import { useTexts } from "./content";
 import { Ic } from "./icons";
+import { PhoneField } from "./phone-field";
 
 // A Company Profile document's form: name, email and phone (all required), then the file downloads.
 // No account needed; the team gets an email (Website API).
@@ -13,7 +14,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[0-9+()\s.-]+$/;
 
 export function DocForm({ locale, docKey }) {
-  const { T, M } = useTexts(locale);
+  const { T, M, lang } = useTexts(locale);
   const [v, setV] = useState({ name: "", email: "", phone: "", website: "" });
   const [err, setErr] = useState({});
   const [serverErr, setServerErr] = useState("");
@@ -98,7 +99,10 @@ export function DocForm({ locale, docKey }) {
         </div>
         <div className="field">
           <label htmlFor="d-phone">{T("doc.phone")}</label>
-          {input("phone", "tel", { inputMode: "tel", autoComplete: "tel", dir: "ltr", maxLength: 30, placeholder: "+974 5555 5555" })}
+          <PhoneField id="d-phone" lang={lang} M={M} value={v.phone} onChange={(phone) => set("phone")({ target: { value: phone } })} invalid={!!err.phone} />
+          <p className="err" id="e-dphone">
+            {err.phone}
+          </p>
         </div>
         <button className="btn btn--solid doc-submit" type="submit" disabled={busy}>
           <Ic id="i-down" />

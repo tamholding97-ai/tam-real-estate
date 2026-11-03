@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TYPE_IC } from "@/content/site";
 import { waLink } from "@/lib/site-content";
+import { PhoneField } from "./phone-field";
 import { href } from "@/lib/paths";
 import { countFor } from "@/lib/properties";
 import { useTexts } from "./content";
@@ -214,7 +215,10 @@ export function ContactForm({ locale }) {
           </div>
           <div className="field">
             <label htmlFor="f-phone">{T("fm.phone")}</label>
-            {field("phone", "f-phone", "tel", { inputMode: "tel", autoComplete: "tel", dir: "ltr", placeholder: "+974 5555 5555" })}
+            <PhoneField id="f-phone" lang={t.lang} M={M} value={v.phone} onChange={(phone) => set("phone")({ target: { value: phone } })} invalid={!!err.phone} />
+            <p className="err" id="e-phone">
+              {err.phone}
+            </p>
           </div>
         </div>
         <div className="field">

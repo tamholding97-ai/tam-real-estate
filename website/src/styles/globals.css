@@ -1345,3 +1345,24 @@ html[dir="rtl"] .lb__next .ic{transform:scaleX(-1)}
 .maint__in{display:grid;justify-items:center;gap:22px;text-align:center;max-width:560px}
 .maint__in img{width:180px;height:auto}
 .maint__in p{font-size:1.15rem;line-height:1.7}
+
+/* Phone field: country code (flag + dial code, list to pick from) and the number (components/site/phone-field.js) */
+.tel{position:relative;display:flex;gap:8px}
+.tel>input{flex:1;min-width:0}
+.tel__cc{flex:none;display:flex;align-items:center;gap:8px;font:inherit;font-size:1rem;color:var(--ink);background:rgba(255,255,255,.78);border:1px solid var(--line-2);border-radius:14px;padding:0 12px;cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .3s,box-shadow .3s,background .3s}
+.tel__cc:hover{border-color:var(--teal)}
+.tel__cc:focus-visible,.tel__cc[aria-expanded="true"]{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(18,180,201,.16)}
+.tel__cc[aria-invalid="true"]{border-color:var(--error)}
+.tel__flag{width:22px;height:15px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(6,48,74,.12);background:var(--line)}
+.tel__chev{width:15px;height:15px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tel__pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:30;width:min(320px,100%);background:#fff;border:1px solid var(--line-2);border-radius:14px;box-shadow:0 22px 44px -18px rgba(6,48,74,.45);overflow:hidden}
+.field .tel__search{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#fff;padding:12px 14px;font-size:.95rem;box-shadow:none}
+.field .tel__search:focus{box-shadow:none;border-color:var(--line)}
+.tel__list{list-style:none;margin:0;padding:4px 0;max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+.tel__opt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border:0;background:none;font:inherit;font-size:.95rem;color:var(--ink);text-align:start;cursor:pointer}
+.tel__opt:hover,.tel__opt:focus-visible{background:rgba(18,180,201,.08);outline:none}
+.tel__opt.is-on{background:rgba(18,180,201,.14);font-weight:600}
+.tel__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tel__dial{color:var(--mute);font-variant-numeric:tabular-nums;direction:ltr}
+.tel__sep{height:1px;background:var(--line);margin:4px 0}
+.tel__none{padding:12px 14px;color:var(--mute);font-size:.92rem}

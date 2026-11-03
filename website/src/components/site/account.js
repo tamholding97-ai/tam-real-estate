@@ -7,6 +7,7 @@ import { href, propertyHref } from "@/lib/paths";
 import { useTexts } from "./content";
 import { pending, useAuth } from "./auth";
 import { Ic } from "./icons";
+import { PhoneField } from "./phone-field";
 import { useListings } from "./listings";
 import { fullName } from "./property-card";
 
@@ -215,17 +216,7 @@ export function Account({ locale }) {
               </div>
               <div className="field">
                 <label htmlFor="up-phone">{T("doc.phone")}</label>
-                <input
-                  id="up-phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  dir="ltr"
-                  maxLength={30}
-                  placeholder="+974 5555 5555"
-                  value={upV.phone}
-                  onChange={(e) => setUpV({ ...upV, phone: e.target.value })}
-                />
+                <PhoneField id="up-phone" lang={t.lang} M={t.M} value={upV.phone} onChange={(phone) => setUpV({ ...upV, phone })} />
               </div>
               <div className="field">
                 <label htmlFor="up-pass">{T("ac.password")}</label>
