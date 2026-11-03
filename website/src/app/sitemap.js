@@ -10,6 +10,7 @@ const PAGES = [
   ["/properties", 0.9],
   ["/properties/rent", 0.8],
   ["/properties/sale", 0.8],
+  ["/links", 0.4],
   ["/blog", 0.6],
   ["/company-profile", 0.6],
 ];

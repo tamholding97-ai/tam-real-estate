@@ -129,3 +129,15 @@ export const extraLinks = (links) => (links ?? []).filter((x) => x.on && !x.href
 
 /** A WhatsApp chat with TAM (Contact & Working Hours' number), with a first message filled in */
 export const waLink = (site, text) => `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+
+/** Link Control's "Our Links page" is this website's own /links page (then it opens in the same tab) */
+export function isOwnLinksPage(url) {
+  try {
+    const u = new URL(url);
+    const own = new URL(process.env.SITE_URL || "https://tam.com.qa");
+    const host = (h) => h.replace(/^www\./, "");
+    return host(u.hostname) === host(own.hostname) && /^\/(en\/|ar\/)?links\/?$/.test(u.pathname);
+  } catch {
+    return false;
+  }
+}

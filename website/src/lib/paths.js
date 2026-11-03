@@ -14,6 +14,7 @@ const ROUTES = {
   rent: ["/properties/rent", ""],
   sale: ["/properties/sale", ""],
   account: ["/account", ""],
+  links: ["/links", ""],
 };
 
 /** The address of a page or home section, e.g. href("ar", "rent") → /ar/properties/rent */

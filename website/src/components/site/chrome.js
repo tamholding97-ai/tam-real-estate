@@ -1,6 +1,6 @@
 import { href } from "@/lib/paths";
 import { getTexts } from "@/lib/content";
-import { extraLinks, linkFor } from "@/lib/site-content";
+import { extraLinks, isOwnLinksPage, linkFor } from "@/lib/site-content";
 import { Ic } from "./icons";
 
 // The parts around every page: the moving background, the scroll bar, the first-visit loader, the
@@ -59,6 +59,8 @@ export async function Loader({ locale }) {
 
 export async function Footer({ locale }) {
   const { T, site } = await getTexts(locale);
+  // Our Links: this website's own page opens here, in the visitor's language; any other address in a new tab
+  const ownLinks = isOwnLinksPage(site.linksPage);
   const quick = [
     ["home", "nav.home"],
     ["about", "nav.about"],
@@ -153,7 +155,7 @@ export async function Footer({ locale }) {
                 </li>
               ))}
             </ul>
-            <a className="btn btn--light btn--sm links-all" href={site.linksPage} target="_blank" rel="noopener">
+            <a className="btn btn--light btn--sm links-all" href={ownLinks ? href(locale, "links") : site.linksPage} {...(ownLinks ? {} : { target: "_blank", rel: "noopener" })}>
               <Ic id="i-link" />
               <span>{T("ft.links")}</span>
               <Ic id="i-ext" className="ic ic-dir" />
