@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { AppError } from "@/lib/errors";
 import { created, ok } from "@/lib/response";
+import { authenticate } from "@/middleware/auth.middleware";
 import { parseBody, publicRoute, route } from "@/middleware/route";
 import {
   createPropertyRequest,
@@ -53,6 +55,19 @@ export const websiteLogoutRoute = publicRoute(
 
 // GET /api/v1/website/me  -> the signed-in visitor (401 AUTH_REQUIRED when not signed in)
 export const websiteMeRoute = route(async ({ member }) => ok(await getWebsiteMe(member.id)));
+
+// GET /api/v1/website/session  -> { user }: the signed-in visitor, or { user: null } for a guest. The website
+// asks on every page; a guest is an answer, not an error (no 401 in the browser's console). A blocked
+// account still gets its error, as from /me.
+export const websiteSessionRoute = publicRoute(async ({ req }) => {
+  try {
+    const member = await authenticate(req);
+    return ok({ user: await getWebsiteMe(member.id) });
+  } catch (error) {
+    if (error instanceof AppError && error.code === "AUTH_REQUIRED") return ok({ user: null });
+    throw error;
+  }
+});
 
 // GET /api/v1/website/requests  -> My requests, newest first
 export const myRequestsRoute = route(async ({ member }) => ok(await listMyRequests(member.id)), { empty: [] });

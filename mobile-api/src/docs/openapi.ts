@@ -718,6 +718,9 @@ export const openApiSpec = {
     "/api/v1/website/auth/logout": {
       post: { tags: ["Website"], summary: "Sign out (clears the cookie; always succeeds)", responses: { 200: ok("Signed out", { type: "object" }, { loggedOut: true }) } },
     },
+    "/api/v1/website/session": {
+      get: { tags: ["Website"], summary: "Who is signed in: { user } (the visitor) or { user: null } for a guest. Never 401 for a guest", responses: { 200: ok("The visitor, or null", { type: "object" }, { user: null }) } },
+    },
     "/api/v1/website/me": {
       get: { tags: ["Website"], summary: "The signed-in visitor", responses: { 200: ok("The visitor", { type: "object" }), 401: errors(401, [["AUTH_REQUIRED", "Not signed in"]]) } },
     },

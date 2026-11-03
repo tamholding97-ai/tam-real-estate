@@ -153,7 +153,8 @@ export function PropertiesView({ locale, query = "" }) {
     <div className="view" id="view-properties">
       <section className="pbanner" aria-labelledby="prTitle">
         <Banner img={IMG[BANNER[k]]} />
-        <div className="wrap pbanner__inner" id="prBannerText">
+        {/* Its transform and opacity are set by the scroll effects (effects.js) before this hydrates */}
+        <div className="wrap pbanner__inner" id="prBannerText" suppressHydrationWarning>
           <nav className="crumbs crumbs--light" aria-label="Breadcrumb">
             <a href={href(locale, "home")}>{T("nav.home")}</a>
             <span aria-hidden="true">/</span>
@@ -461,7 +462,7 @@ function Banner({ img }) {
   }, [img]);
   return (
     <div className="pbanner__bg" aria-hidden="true">
-      <div className="pbanner__move" id="prBannerMove">
+      <div className="pbanner__move" id="prBannerMove" suppressHydrationWarning>
         {srcs.map((s, i) => (
           <img key={i} ref={refs[i]} className={`pbanner__img${i === front ? " is-on" : ""}`} src={s ?? undefined} alt="" decoding="async" />
         ))}

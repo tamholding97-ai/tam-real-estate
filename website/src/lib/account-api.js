@@ -31,6 +31,8 @@ export const accountApi = {
   logout: (locale) => call("POST", "/auth/logout", { locale }),
   /** The signed-in visitor, or { ok: false, code: "AUTH_REQUIRED" } */
   me: (locale) => call("GET", "/me", { locale }),
+  /** Who is signed in: { user } or { user: null } (no 401 for a guest) */
+  session: (locale) => call("GET", "/session", { locale }),
   /** My requests, newest first */
   myRequests: (locale) => call("GET", "/requests", { locale }),
   /** { propertySlug, preferredDate: "YYYY-MM-DD", timeSlot: morning | afternoon | evening, message? } */

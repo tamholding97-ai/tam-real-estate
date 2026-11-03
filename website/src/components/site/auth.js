@@ -13,8 +13,8 @@ export function AuthProvider({ locale, children }) {
   const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
-    const r = await accountApi.me(locale);
-    setUser(r.ok ? r.data : null);
+    const r = await accountApi.session(locale);
+    setUser(r.ok ? r.data.user : null);
     setReady(true);
   }, [locale]);
 

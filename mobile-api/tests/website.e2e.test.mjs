@@ -82,6 +82,8 @@ describe("website account: sign-up, requests, sign-out", () => {
   test("me", async () => {
     assert.equal(data(await visitor.call("GET", `${W}/me`)).email, EMAIL);
     expectError(await browser().call("GET", `${W}/me`), 401, "AUTH_REQUIRED");
+    assert.equal(data(await browser().call("GET", `${W}/session`)).user, null);
+    assert.equal(data(await visitor.call("GET", `${W}/session`)).user.email, EMAIL);
   });
 
   test("a viewing request: today or later, with a time of day", async () => {
