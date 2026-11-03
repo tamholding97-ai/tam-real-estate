@@ -435,7 +435,8 @@ export function SiteEffects() {
       const loader = $("#loader");
       if (loader) {
         loader.classList.add("done");
-        setTimeout(() => loader.remove(), 1600);
+        // Hidden, not removed: React owns the element (removing it breaks the page when the language changes)
+        setTimeout(() => loader.classList.add("gone"), 1600);
       }
       heroGo();
       if (window.location.hash) setTimeout(() => goTo(window.location.hash, false), 700);

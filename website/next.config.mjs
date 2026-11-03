@@ -19,9 +19,13 @@ const nextConfig = {
   // Development: /api/v1/* (website accounts, requests, downloads) goes to the mobile API, so the
   // sign-in cookie is the website's own, as on the server (where nginx does this). WEBSITE_API_URL
   // empty: no rewrite (production).
+  // /favicon.ico (browsers ask for it on their own) is the site's icon.
   async rewrites() {
     const api = process.env.WEBSITE_API_URL;
-    return api ? [{ source: "/api/v1/:path*", destination: `${api.replace(/\/$/, "")}/api/v1/:path*` }] : [];
+    return [
+      { source: "/favicon.ico", destination: "/img/favicon.png" },
+      ...(api ? [{ source: "/api/v1/:path*", destination: `${api.replace(/\/$/, "")}/api/v1/:path*` }] : []),
+    ];
   },
 };
 

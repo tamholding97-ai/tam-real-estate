@@ -87,6 +87,7 @@ html[dir="rtl"] .progress{transform-origin:100% 50%}
 .loader{display:none}
 .js .loader{display:block;position:fixed;inset:0;z-index:100}
 .loader.done{pointer-events:none}
+.js .loader.gone{display:none}
 .loader__layer{position:absolute;inset:0;will-change:transform;transition:transform 1.2s cubic-bezier(.76,0,.24,1)}
 .loader__layer--b{background:linear-gradient(165deg,#12B4C9 0%,#0F7392 38%,var(--navy) 100%);transition-delay:.14s}
 .loader__layer--a{display:grid;place-items:center;overflow:hidden;color:var(--ink);background:radial-gradient(120% 90% at 50% 40%,#FFFFFF 0%,#EEF5F9 52%,#DCEAF2 100%)}
