@@ -1352,7 +1352,7 @@ html[dir="rtl"] .lb__next .ic{transform:scaleX(-1)}
 .tel__cc{flex:none;display:flex;align-items:center;gap:8px;font:inherit;font-size:1rem;color:var(--ink);background:rgba(255,255,255,.78);border:1px solid var(--line-2);border-radius:14px;padding:0 12px;cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .3s,box-shadow .3s,background .3s}
 .tel__cc:hover{border-color:var(--teal)}
 .tel__cc:focus-visible,.tel__cc[aria-expanded="true"]{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(18,180,201,.16)}
-.tel__cc[aria-invalid="true"]{border-color:var(--error)}
+.tel:has(input[aria-invalid="true"]) .tel__cc{border-color:var(--error)}
 .tel__flag{width:22px;height:15px;flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(6,48,74,.12);background:var(--line)}
 .tel__chev{width:15px;height:15px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tel__pop{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:30;width:min(320px,100%);background:#fff;border:1px solid var(--line-2);border-radius:14px;box-shadow:0 22px 44px -18px rgba(6,48,74,.45);overflow:hidden}

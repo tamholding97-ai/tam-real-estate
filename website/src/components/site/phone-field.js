@@ -135,7 +135,6 @@ export function PhoneField({ id, value, onChange, lang, M, invalid, placeholder 
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-invalid={invalid || undefined}
         onClick={() => (open ? close() : setOpen(true))}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" && !open) {
