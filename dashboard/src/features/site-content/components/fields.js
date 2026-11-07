@@ -284,7 +284,7 @@ function RowsField({ f, path, label, hint, error, rows, data, onChange, errs, ct
         {hint && <span className="mt-1 block text-[0.86rem] text-muted">{hint}</span>}
       </legend>
       {rows.map((row, i) => (
-        <div key={i} className="grid gap-3 rounded-2xl border border-line bg-surface-2 p-3.5">
+        <div key={i} data-row={f.k} className="grid gap-3 rounded-2xl border border-line bg-surface-2 p-3.5">
           <div className="flex items-center gap-2">
             <span className="font-display w-5 text-center text-muted" aria-hidden>
               {i + 1}
@@ -311,7 +311,7 @@ function RowsField({ f, path, label, hint, error, rows, data, onChange, errs, ct
         </div>
       ))}
       {error && <p className="text-[0.86rem] text-danger">{error}</p>}
-      {(!f.max || rows.length < f.max) && (
+      {!f.noAddButton && (!f.max || rows.length < f.max) && (
         <div>
           <Button size="sm" variant="secondary" onClick={() => onChange(path, [...rows, f.blank()])}>
             <Plus aria-hidden />

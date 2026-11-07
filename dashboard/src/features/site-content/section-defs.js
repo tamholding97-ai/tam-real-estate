@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { RefreshCw } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -114,9 +114,37 @@ export const ABOUT = {
     },
     {
       t: "ab.s.text",
+      s: "ab.s.textHint",
+      side: ({ draft, setDraft, t }) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            setDraft({ ...draft, paragraphs: [...(draft.paragraphs ?? []), { text: { en: "", ar: "" } }] });
+            // The new paragraph is at the end of the list: bring it into view, ready to type
+            requestAnimationFrame(() => {
+              const added = [...document.querySelectorAll('[data-row="paragraphs"]')].at(-1);
+              added?.scrollIntoView({ behavior: "smooth", block: "center" });
+              added?.querySelector("textarea")?.focus({ preventScroll: true });
+            });
+          }}
+        >
+          <Plus aria-hidden />
+          {t("ab.addParagraph")}
+        </Button>
+      ),
       fields: [
-        { k: "p1", type: "bi", label: "ab.f.p1", req: true, area: true, rows: 6, max: 1600 },
-        { k: "p2", type: "bi", label: "ab.f.p2", area: true, rows: 6, max: 3200, hint: "ab.f.p2Hint" },
+        {
+          k: "paragraphs",
+          type: "rows",
+          label: "ab.f.paragraphs",
+          item: "ab.paragraph",
+          min: 1,
+          minErr: "ab.v.paragraphs",
+          // Added with the button at the top of the panel
+          noAddButton: true,
+          fields: [{ k: "text", type: "bi", label: "ab.f.pText", req: true, area: true, rows: 6, max: 3200 }],
+        },
       ],
     },
     {

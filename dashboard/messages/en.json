@@ -2321,6 +2321,7 @@
         "founded": "Founded",
         "foundedHint": "The badge on the section photo.",
         "text": "Text",
+        "textHint": "The first paragraph always shows. The others appear when a visitor presses “Learn More About Us”.",
         "values": "Values",
         "valuesHint": "Up to six, each with an icon.",
         "photo": "Photo"
@@ -2331,9 +2332,8 @@
         "motto": "Motto",
         "year": "Year founded",
         "place": "Place",
-        "p1": "First paragraph",
-        "p2": "Second paragraph",
-        "p2Hint": "Shown when a visitor presses “Learn More About Us”.",
+        "paragraphs": "Paragraphs",
+        "pText": "Text",
         "values": "Values",
         "vTitle": "Value",
         "vText": "Short description",
@@ -2341,8 +2341,11 @@
       },
       "v": {
         "year": "Enter a year between 1900 and 2100.",
+        "paragraphs": "Add at least one paragraph.",
         "values": "Add at least one value."
       },
+      "addParagraph": "Add paragraph",
+      "paragraph": "Paragraph {n}",
       "addValue": "Add value",
       "value": "Value {n}"
     },

@@ -18,31 +18,39 @@ import { useListings } from "./listings";
 const scrollToEl = (el) => window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 78), behavior: "smooth" });
 
 export function AboutMore({ locale }) {
-  const { T } = useTexts(locale);
+  const { T, site } = useTexts(locale);
   const [open, setOpen] = useState(false);
+  // The first paragraph always shows; the others open with "Learn More" (no button when there are none)
+  const [first, ...more] = site.aboutParagraphs ?? [T("about.p1"), T("about.p2")];
   return (
     <>
       <div className="prose rv">
-        <p>{T("about.p1")}</p>
-        <div className={`more${open ? " open" : ""}`} id="aboutMore">
-          <div>
-            <p>{T("about.p2")}</p>
+        <p>{first}</p>
+        {more.length > 0 && (
+          <div className={`more${open ? " open" : ""}`} id="aboutMore">
+            <div>
+              {more.map((text, i) => (
+                <p key={i}>{text}</p>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
-      <button
-        className="btn btn--line rv"
-        type="button"
-        aria-expanded={open}
-        aria-controls="aboutMore"
-        onClick={() => {
-          setOpen(!open);
-          if (open) scrollToEl(document.getElementById("about"));
-        }}
-      >
-        <span>{T(open ? "about.less" : "about.more")}</span>
-        <Ic id="i-arrow" className="ic ic-dir" />
-      </button>
+      {more.length > 0 && (
+        <button
+          className="btn btn--line rv"
+          type="button"
+          aria-expanded={open}
+          aria-controls="aboutMore"
+          onClick={() => {
+            setOpen(!open);
+            if (open) scrollToEl(document.getElementById("about"));
+          }}
+        >
+          <span>{T(open ? "about.less" : "about.more")}</span>
+          <Ic id="i-arrow" className="ic ic-dir" />
+        </button>
+      )}
     </>
   );
 }

@@ -313,6 +313,12 @@ describe("website sections", () => {
     assert.deepEqual(saved.data, about.data);
     expectError(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, year: 1800 } } }), 400, "VALIDATION_ERROR");
     expectError(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, values: [] } } }), 400, "VALIDATION_ERROR");
+    // About's text: as many paragraphs as wanted, at least one, each in both languages
+    const many = Array.from({ length: 5 }, (_, i) => ({ text: { en: `Paragraph ${i + 1}`, ar: `الفقرة ${i + 1}` } }));
+    assert.equal(data(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, paragraphs: many } } })).data.paragraphs.length, 5);
+    expectError(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, paragraphs: [] } } }), 400, "VALIDATION_ERROR");
+    expectError(await call("PUT", "/api/v1/website/sections/about", { token, body: { data: { ...about.data, paragraphs: [{ text: { en: "Only English", ar: "" } }] } } }), 400, "VALIDATION_ERROR");
+    await call("PUT", "/api/v1/website/sections/about", { token, body: { data: about.data } });
     expectError(await call("GET", "/api/v1/website/sections/nope", { token }), 400, "SECTION_NOT_FOUND");
     const history = data(await call("GET", "/api/v1/website/sections/about/history", { token }));
     assert.ok(history.length >= 1);

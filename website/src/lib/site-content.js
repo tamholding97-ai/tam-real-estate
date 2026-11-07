@@ -26,7 +26,7 @@ export function textOverrides(content, lang) {
   put("hero.title", escape(pick(g.heroTitle, lang)));
   put("hero.lead", pick(g.heroLead, lang));
   const a = s.about ?? {};
-  for (const k of ["eyebrow", "title", "motto", "p1", "p2"]) put(`about.${k}`, pick(a[k], lang));
+  for (const k of ["eyebrow", "title", "motto"]) put(`about.${k}`, pick(a[k], lang));
   put("est.place", pick(a.place, lang));
   const c = s.contact ?? {};
   put("ct.officeV", pick(c.office, lang));
@@ -84,6 +84,8 @@ export function siteOf(content, lang) {
     logoWhite: g.logoWhite || IMG.white,
     aboutImg: a.img || IMG.about,
     year: a.year || 2026,
+    /** About's text: the paragraphs in this language (null: the built-in two) */
+    aboutParagraphs: a.paragraphs?.length ? a.paragraphs.map((x) => pick(x.text, lang)).filter(Boolean) : null,
     /** About's values: [{ icon, title, text }] (null: the built-in three) */
     values: a.values?.length ? a.values.map((v) => ({ icon: v.i, title: pick(v.t, lang), text: pick(v.d, lang) })) : null,
     /** The numbers band: [{ prefix, value, label }] (null: the built-in three) */
